@@ -37,13 +37,15 @@ public final class BitIlaFromLongIla {
                 final long[] array, final long arrayOffsetInBits, final long ilaStartInBits, final long lengthInBits)
                 throws IOException {
             final long ilaStartInLongs = ilaStartInBits / Long.SIZE;
-            final long ilaEndInLongs = (ilaStartInBits + lengthInBits) / Long.SIZE;
-            final int lengthInLongs = (int) (ilaEndInLongs - ilaStartInLongs) + 1;
+            final int ilaStartOffsetInBits = (int) (ilaStartInBits % Long.SIZE);
+            final int sourceOffsetInBits = firstLongOffsetInBits + ilaStartOffsetInBits;
+            final long requiredLengthInLongs = (sourceOffsetInBits + lengthInBits + Long.SIZE - 1) / Long.SIZE;
+            final int lengthInLongs = (int) requiredLengthInLongs;
             final long[] tempArray = new long[lengthInLongs];
 
             longIla.get(tempArray, 0, ilaStartInLongs, lengthInLongs);
 
-            BitIlaUtil.copy(array, arrayOffsetInBits, tempArray, firstLongOffsetInBits, lengthInBits);
+            BitIlaUtil.copy(array, arrayOffsetInBits, tempArray, sourceOffsetInBits, lengthInBits);
         }
 
         @Override

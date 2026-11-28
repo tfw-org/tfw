@@ -175,7 +175,9 @@ public final class BitIlaUtil {
         rightOffsetInBits -= leadingPartialSize;
         leftOffsetInBits -= leadingPartialSize;
 
-        bitFunction.partialLong(left, leftOffsetInBits, right, rightOffsetInBits, leadingPartialSize);
+        if (leadingPartialSize > 0) {
+            bitFunction.partialLong(left, leftOffsetInBits, right, rightOffsetInBits, leadingPartialSize);
+        }
     }
 
     private static void forwardBitFunction(
@@ -215,7 +217,9 @@ public final class BitIlaUtil {
 
         final long trailingPartialSize = lengthInBits % Long.SIZE;
 
-        bitFunction.partialLong(left, leftOffsetInBits, right, rightOffsetInBits, trailingPartialSize);
+        if (trailingPartialSize > 0) {
+            bitFunction.partialLong(left, leftOffsetInBits, right, rightOffsetInBits, trailingPartialSize);
+        }
     }
 
     public static long getPartialLong(final long[] array, final long offsetInBits, final long lengthInBits) {

@@ -67,4 +67,30 @@ final class BitIlaFromLongIlaTest {
             }
         }
     }
+
+    @Test
+    void getEndingAtLongBoundaryTest() throws IOException {
+        final long source = 0x0123456789ABCDEFL;
+        final long[] actualArray = new long[1];
+        final LongIla longIla = LongIlaFromArray.create(new long[] {source});
+
+        try (BitIla bitIla = BitIlaFromLongIla.create(longIla, 0, Long.SIZE)) {
+            bitIla.get(actualArray, 0, 0, Long.SIZE);
+
+            assertThat(actualArray).containsExactly(source);
+        }
+    }
+
+    @Test
+    void getAcrossLongBoundaryWithNonzeroStartTest() throws IOException {
+        final long[] source = {0x0000000000000001L, 0x8000000000000000L};
+        final long[] actualArray = new long[1];
+        final LongIla longIla = LongIlaFromArray.create(source);
+
+        try (BitIla bitIla = BitIlaFromLongIla.create(longIla, 0, 128)) {
+            bitIla.get(actualArray, 0, 63, 2);
+
+            assertThat(actualArray).containsExactly(0xC000000000000000L);
+        }
+    }
 }

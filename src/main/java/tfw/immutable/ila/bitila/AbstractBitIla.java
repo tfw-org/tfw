@@ -2,6 +2,7 @@ package tfw.immutable.ila.bitila;
 
 import java.io.IOException;
 import tfw.check.Argument;
+import tfw.check.Arguments;
 import tfw.check.ClosedManager;
 
 public abstract class AbstractBitIla implements BitIla {
@@ -31,8 +32,8 @@ public abstract class AbstractBitIla implements BitIla {
         Argument.assertNotNull(array, "array");
         Argument.assertNotLessThan(arrayOffsetInBits, 0, "offset");
         Argument.assertLessThan(arrayOffsetInBits, MAX_BITS_IN_ARRAY, "arrayOffsetInBits", "MAX_BITS_IN_ARRAY");
-        Argument.assertLessThan(
-                arrayOffsetInBits + lengthInBits, array.length * (long) Long.SIZE, "offset", "array.length");
+        Arguments.checkLessThanOrEqual(
+                arrayOffsetInBits + lengthInBits, "offset", array.length * (long) Long.SIZE, "array.length");
         Argument.assertNotLessThan(ilaStartInBits, 0, "start");
         Argument.assertNotLessThan(lengthInBits, 0, "length");
         Argument.assertLessThan(lengthInBits, MAX_BITS_IN_ARRAY, "lengthInBits", "MAX_BITS_IN_ARRAY");
