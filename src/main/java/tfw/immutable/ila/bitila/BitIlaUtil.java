@@ -2,6 +2,7 @@ package tfw.immutable.ila.bitila;
 
 import java.math.BigInteger;
 import tfw.check.Argument;
+import tfw.check.Arguments;
 
 public final class BitIlaUtil {
     private static final BitFunction COPY_BIT_FUNCTION = new BitFunction() {
@@ -221,7 +222,7 @@ public final class BitIlaUtil {
         Argument.assertNotNull(array, "array");
         Argument.assertNotLessThan(offsetInBits, 0, "offsetInBits");
         Argument.assertNotLessThan(lengthInBits, 0, "lengthInBits");
-        Argument.assertNotGreaterThan(lengthInBits, Long.SIZE, "lengthInBits");
+        Arguments.checkLessThanOrEqual(lengthInBits, "lengthInBits", Long.SIZE);
         Argument.assertNotGreaterThan(
                 offsetInBits + lengthInBits,
                 array.length * (long) Long.SIZE,

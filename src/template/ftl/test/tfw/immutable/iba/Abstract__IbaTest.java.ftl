@@ -75,6 +75,8 @@ class Abstract${NAME}IbaTest {
                     .isInstanceOf(IllegalArgumentException.class);
             assertThatThrownBy(() -> tabi.get(array, 0, BIG_INTEGER_ZERO, 6))
                     .isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() -> tabi.get(array, 9, BIG_INTEGER_ZERO, 2))
+                    .isInstanceOf(IllegalArgumentException.class);
         }
     }
 

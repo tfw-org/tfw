@@ -105,4 +105,17 @@ class BitIbaFromLongIbaTest {
             assertThat(actualArray).containsExactly(source);
         }
     }
+
+    @Test
+    void getAcrossLongBoundaryWithFirstLongOffsetTest() throws Exception {
+        final long[] source = {0x0000000000000001L, 0x8000000000000000L};
+        final long[] actualArray = new long[1];
+        final LongIba longIba = LongIbaFromArray.create(source);
+
+        try (BitIba bitIba = BitIbaFromLongIba.create(longIba, 63, BigInteger.valueOf(2))) {
+            bitIba.get(actualArray, 0, BIG_INTEGER_ZERO, 2);
+
+            assertThat(actualArray).containsExactly(0xC000000000000000L);
+        }
+    }
 }
