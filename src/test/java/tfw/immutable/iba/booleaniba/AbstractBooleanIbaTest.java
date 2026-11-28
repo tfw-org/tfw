@@ -65,17 +65,23 @@ class AbstractBooleanIbaTest {
             final boolean[] array = new boolean[10];
 
             assertThatThrownBy(() -> tabi.get(null, 0, BIG_INTEGER_ZERO, 1))
-                    .isInstanceOf(IllegalArgumentException.class);
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("array (=null) == null not allowed!");
             assertThatThrownBy(() -> tabi.get(array, -1, BIG_INTEGER_ZERO, 1))
-                    .isInstanceOf(IllegalArgumentException.class);
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("arrayOffset (=-1) < 0 not allowed!");
             assertThatThrownBy(() -> tabi.get(array, 0, BIG_INTEGER_NEGATIVE_ONE, 1))
-                    .isInstanceOf(IllegalArgumentException.class);
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("ibaStart (=-1) < 0 not allowed!");
             assertThatThrownBy(() -> tabi.get(array, 0, BIG_INTEGER_ZERO, -1))
-                    .isInstanceOf(IllegalArgumentException.class);
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("length (=-1) < 0 not allowed!");
             assertThatThrownBy(() -> tabi.get(array, 0, BIG_INTEGER_ZERO, 6))
-                    .isInstanceOf(IllegalArgumentException.class);
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("length (=6) > ibaLength-ibaStart (=5) not allowed!");
             assertThatThrownBy(() -> tabi.get(array, 9, BIG_INTEGER_ZERO, 2))
-                    .isInstanceOf(IllegalArgumentException.class);
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("length (=2) > arrayLength-arrayOffset (=1) not allowed!");
         }
     }
 
