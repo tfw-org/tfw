@@ -55,4 +55,42 @@ final class BitIlaUtilTest {
         assertThatThrownBy(() -> BitIlaUtil.getPartialLong(new long[2], 0, Long.SIZE + 1))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    void copyOverlappingReverseWithPartialLongTest() {
+        final long[] actual = {0x0123456789ABCDEFL, 0xFEDCBA9876543210L};
+        final long[] expected = actual.clone();
+
+        for (int i = 64; i >= 0; i--) {
+            BitIlaUtil.setBit(expected, i + 1, BitIlaUtil.getBit(actual, i));
+        }
+
+        BitIlaUtil.copy(actual, 1, actual, 0, 65);
+
+        assertThat(actual).containsExactly(expected);
+    }
+
+    @Test
+    void copyOverlappingReverseAtLongBoundaryTest() {
+        final long[] actual = {0x0123456789ABCDEFL, 0xFEDCBA9876543210L};
+        final long[] expected = actual.clone();
+
+        for (int i = 63; i >= 0; i--) {
+            BitIlaUtil.setBit(expected, i + 1, BitIlaUtil.getBit(actual, i));
+        }
+
+        BitIlaUtil.copy(actual, 1, actual, 0, 64);
+
+        assertThat(actual).containsExactly(expected);
+    }
+
+    @Test
+    void copyForwardWithTrailingPartialLongTest() {
+        final long[] source = {0x0123456789ABCDEFL, 0xFEDCBA9876543210L};
+        final long[] actual = new long[2];
+
+        BitIlaUtil.copy(actual, 0, source, 0, 65);
+
+        assertThat(actual).containsExactly(source[0], source[1] & Long.MIN_VALUE);
+    }
 }
