@@ -95,6 +95,61 @@ final class BitIlaUtilTest {
     }
 
     @Test
+    void copyForwardWithZeroTrailingPartialTest() {
+        final long[] left = new long[1];
+        final long[] right = new long[1];
+        final int[] partialLongCalls = {0};
+        final int[] forwardAlignedFullLongCalls = {0};
+
+        final BitIlaUtil.BitFunction bitFunction = new BitIlaUtil.BitFunction() {
+            @Override
+            public void partialLong(
+                    long[] left, long leftOffsetInBits, long[] right, long rightOffsetInBits, long lengthInBits) {
+                partialLongCalls[0]++;
+            }
+
+            @Override
+            public void forwardAlignedFullLongs(
+                    long[] left, int leftOffsetInLongs, long[] right, int rightOffsetInLongs, int lengthInLongs) {
+                forwardAlignedFullLongCalls[0]++;
+            }
+
+            @Override
+            public void forwardMisalignedFullLongs(
+                    long[] left,
+                    int leftOffsetInLongs,
+                    long[] right,
+                    int rightOffsetInLongs,
+                    int lengthInLongs,
+                    int rightOffsetMod64) {
+                throw new UnsupportedOperationException("Forward misaligned copying is not expected in this test");
+            }
+
+            @Override
+            public void reverseAlignedFullLongs(
+                    long[] left, int leftOffsetInLongs, long[] right, int rightOffsetInLongs, int lengthInLongs) {
+                throw new UnsupportedOperationException("Reverse aligned copying is not expected in this test");
+            }
+
+            @Override
+            public void reverseMisalignedFullLongs(
+                    long[] left,
+                    int leftOffsetInLongs,
+                    long[] right,
+                    int rightOffsetInLongs,
+                    int lengthInLongs,
+                    int rightOffsetMod64) {
+                throw new UnsupportedOperationException("Reverse misaligned copying is not expected in this test");
+            }
+        };
+
+        BitIlaUtil.performBitFunction(bitFunction, left, 0, right, 0, Long.SIZE);
+
+        assertThat(forwardAlignedFullLongCalls[0]).isEqualTo(1);
+        assertThat(partialLongCalls[0]).isZero();
+    }
+
+    @Test
     void copyOverlappingReverseWithZeroLeadingPartialTest() {
         final long[] array = new long[3];
         final int[] partialLongCalls = {0};
