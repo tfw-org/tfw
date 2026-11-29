@@ -109,7 +109,9 @@ final class BitIlaUtilTest {
 
             @Override
             public void forwardAlignedFullLongs(
-                    long[] left, int leftOffsetInLongs, long[] right, int rightOffsetInLongs, int lengthInLongs) {}
+                    long[] left, int leftOffsetInLongs, long[] right, int rightOffsetInLongs, int lengthInLongs) {
+                throw new UnsupportedOperationException("Forward aligned copying is not expected in this test");
+            }
 
             @Override
             public void forwardMisalignedFullLongs(
@@ -118,7 +120,9 @@ final class BitIlaUtilTest {
                     long[] right,
                     int rightOffsetInLongs,
                     int lengthInLongs,
-                    int rightOffsetMod64) {}
+                    int rightOffsetMod64) {
+                throw new UnsupportedOperationException("Forward misaligned copying is not expected in this test");
+            }
 
             @Override
             public void reverseAlignedFullLongs(
@@ -133,7 +137,9 @@ final class BitIlaUtilTest {
                     long[] right,
                     int rightOffsetInLongs,
                     int lengthInLongs,
-                    int rightOffsetMod64) {}
+                    int rightOffsetMod64) {
+                throw new UnsupportedOperationException("Reverse misaligned copying is not expected in this test");
+            }
         };
 
         BitIlaUtil.performBitFunction(bitFunction, array, 64, array, 0, 128);
