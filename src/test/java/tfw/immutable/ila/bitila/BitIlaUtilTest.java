@@ -93,4 +93,52 @@ final class BitIlaUtilTest {
 
         assertThat(actual).containsExactly(source[0], source[1] & Long.MIN_VALUE);
     }
+
+    @Test
+    void copyOverlappingReverseWithZeroLeadingPartialTest() {
+        final long[] array = new long[3];
+        final int[] partialLongCalls = {0};
+        final int[] reverseAlignedFullLongCalls = {0};
+
+        final BitIlaUtil.BitFunction bitFunction = new BitIlaUtil.BitFunction() {
+            @Override
+            public void partialLong(
+                    long[] left, long leftOffsetInBits, long[] right, long rightOffsetInBits, long lengthInBits) {
+                partialLongCalls[0]++;
+            }
+
+            @Override
+            public void forwardAlignedFullLongs(
+                    long[] left, int leftOffsetInLongs, long[] right, int rightOffsetInLongs, int lengthInLongs) {}
+
+            @Override
+            public void forwardMisalignedFullLongs(
+                    long[] left,
+                    int leftOffsetInLongs,
+                    long[] right,
+                    int rightOffsetInLongs,
+                    int lengthInLongs,
+                    int rightOffsetMod64) {}
+
+            @Override
+            public void reverseAlignedFullLongs(
+                    long[] left, int leftOffsetInLongs, long[] right, int rightOffsetInLongs, int lengthInLongs) {
+                reverseAlignedFullLongCalls[0]++;
+            }
+
+            @Override
+            public void reverseMisalignedFullLongs(
+                    long[] left,
+                    int leftOffsetInLongs,
+                    long[] right,
+                    int rightOffsetInLongs,
+                    int lengthInLongs,
+                    int rightOffsetMod64) {}
+        };
+
+        BitIlaUtil.performBitFunction(bitFunction, array, 64, array, 0, 128);
+
+        assertThat(reverseAlignedFullLongCalls[0]).isEqualTo(1);
+        assertThat(partialLongCalls[0]).isZero();
+    }
 }
