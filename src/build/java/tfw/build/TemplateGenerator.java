@@ -122,6 +122,7 @@ public final class TemplateGenerator {
 
     private static final List<Path> MIGRATED_MAIN_DIRECTORIES = Arrays.asList(
             Paths.get("tfw", "immutable", "iba"),
+            Paths.get("tfw", "immutable", "ibaf"),
             Paths.get("tfw", "immutable", "iis"),
             Paths.get("tfw", "immutable", "iisf"),
             Paths.get("tfw", "immutable", "ilmf"),
@@ -131,6 +132,7 @@ public final class TemplateGenerator {
 
     private static final List<Path> MIGRATED_TEST_DIRECTORIES = Arrays.asList(
             Paths.get("tfw", "immutable", "iba"),
+            Paths.get("tfw", "immutable", "ibaf"),
             Paths.get("tfw", "immutable", "iis"),
             Paths.get("tfw", "immutable", "iisf"),
             Paths.get("tfw", "immutable", "ilm"),
@@ -145,6 +147,7 @@ public final class TemplateGenerator {
         final Map<String, TypeDefinition> types = new HashMap<>();
 
         addStandardTypes(types, "iba");
+        addStandardTypes(types, "ibaf");
         addStandardTypes(types, "iis");
         addStandardTypes(types, "iisf");
         addStandardTypes(types, "ilmf");
