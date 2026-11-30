@@ -6,6 +6,48 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import org.junit.jupiter.api.Test;
 
 final class BitIlaUtilTest {
+    private static final BitIlaUtil.BitFunction VALIDATION_ONLY_BIT_FUNCTION = new BitIlaUtil.BitFunction() {
+        @Override
+        public void partialLong(
+                long[] left, long leftOffsetInBits, long[] right, long rightOffsetInBits, long lengthInBits) {
+            throw new UnsupportedOperationException("Bit function should not be invoked");
+        }
+
+        @Override
+        public void forwardAlignedFullLongs(
+                long[] left, int leftOffsetInLongs, long[] right, int rightOffsetInLongs, int lengthInLongs) {
+            throw new UnsupportedOperationException("Bit function should not be invoked");
+        }
+
+        @Override
+        public void forwardMisalignedFullLongs(
+                long[] left,
+                int leftOffsetInLongs,
+                long[] right,
+                int rightOffsetInLongs,
+                int lengthInLongs,
+                int rightOffsetMod64) {
+            throw new UnsupportedOperationException("Bit function should not be invoked");
+        }
+
+        @Override
+        public void reverseAlignedFullLongs(
+                long[] left, int leftOffsetInLongs, long[] right, int rightOffsetInLongs, int lengthInLongs) {
+            throw new UnsupportedOperationException("Bit function should not be invoked");
+        }
+
+        @Override
+        public void reverseMisalignedFullLongs(
+                long[] left,
+                int leftOffsetInLongs,
+                long[] right,
+                int rightOffsetInLongs,
+                int lengthInLongs,
+                int rightOffsetMod64) {
+            throw new UnsupportedOperationException("Bit function should not be invoked");
+        }
+    };
+
     @Test
     void getPartialLongArgumentsTest() {
         assertThatThrownBy(() -> BitIlaUtil.getPartialLong(null, 0, 0)).isInstanceOf(IllegalArgumentException.class);
@@ -263,6 +305,22 @@ final class BitIlaUtilTest {
     @Test
     void copyWithInsufficientRightCapacityTest() {
         assertThatThrownBy(() -> BitIlaUtil.copy(new long[1], 0, new long[1], 63, 2))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("lengthInBits (=2) > 1 not allowed!");
+    }
+
+    @Test
+    void performBitFunctionWithInsufficientLeftCapacityTest() {
+        assertThatThrownBy(() -> BitIlaUtil.performBitFunction(
+                        VALIDATION_ONLY_BIT_FUNCTION, new long[1], Long.SIZE - 1, new long[1], 0, 2))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("lengthInBits (=2) > 1 not allowed!");
+    }
+
+    @Test
+    void performBitFunctionWithInsufficientRightCapacityTest() {
+        assertThatThrownBy(() -> BitIlaUtil.performBitFunction(
+                        VALIDATION_ONLY_BIT_FUNCTION, new long[1], 0, new long[1], Long.SIZE - 1, 2))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("lengthInBits (=2) > 1 not allowed!");
     }
