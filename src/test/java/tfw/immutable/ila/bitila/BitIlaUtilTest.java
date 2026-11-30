@@ -15,6 +15,9 @@ final class BitIlaUtilTest {
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> BitIlaUtil.getPartialLong(new long[1], 32, 33))
                 .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> BitIlaUtil.getPartialLong(new long[1], Long.MAX_VALUE, 1))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("offsetInBits (=9223372036854775807) > arrayLengthInBits (=64) not allowed!");
     }
 
     @Test
@@ -41,6 +44,9 @@ final class BitIlaUtilTest {
         assertThatThrownBy(() -> BitIlaUtil.setPartialLong(new long[2], 0, 0, Long.SIZE + 1))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("lengthInBits (=65) > 64 not allowed!");
+        assertThatThrownBy(() -> BitIlaUtil.setPartialLong(new long[1], Long.MAX_VALUE, 0, 1))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("offsetInBits (=9223372036854775807) > arrayLengthInBits (=64) not allowed!");
     }
 
     @Test
@@ -204,5 +210,29 @@ final class BitIlaUtilTest {
 
         assertThat(reverseAlignedFullLongCalls[0]).isEqualTo(1);
         assertThat(partialLongCalls[0]).isZero();
+    }
+
+    @Test
+    void copyWithExtremeLeftOffsetTest() {
+        assertThatThrownBy(() -> BitIlaUtil.copy(new long[1], Long.MAX_VALUE, new long[1], 0, 1))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("leftOffsetInBits (=9223372036854775807) > leftLengthInBits (=64) not allowed!");
+    }
+
+    @Test
+    void copyWithExtremeRightOffsetTest() {
+        assertThatThrownBy(() -> BitIlaUtil.copy(new long[1], 0, new long[1], Long.MAX_VALUE, 1))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("rightOffsetInBits (=9223372036854775807) > rightLengthInBits (=64) not allowed!");
+    }
+
+    @Test
+    void copyEndingAtArrayBoundaryTest() {
+        final long[] source = {1L};
+        final long[] actual = {0L};
+
+        BitIlaUtil.copy(actual, Long.SIZE - 1, source, Long.SIZE - 1, 1);
+
+        assertThat(actual).containsExactly(1L);
     }
 }
