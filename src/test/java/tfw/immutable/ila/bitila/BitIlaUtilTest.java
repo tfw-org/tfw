@@ -38,6 +38,9 @@ final class BitIlaUtilTest {
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> BitIlaUtil.setPartialLong(new long[1], 0, 0, Long.SIZE + 1))
                 .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> BitIlaUtil.setPartialLong(new long[2], 0, 0, Long.SIZE + 1))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("lengthInBits (=65) > 64 not allowed!");
     }
 
     @Test
