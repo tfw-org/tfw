@@ -67,4 +67,75 @@ final class BitIlaFromLongIlaTest {
             }
         }
     }
+
+    @Test
+    void getEndingAtLongBoundaryTest() throws IOException {
+        final long source = 0x0123456789ABCDEFL;
+        final long[] actualArray = new long[1];
+        final LongIla longIla = LongIlaFromArray.create(new long[] {source});
+
+        try (BitIla bitIla = BitIlaFromLongIla.create(longIla, 0, Long.SIZE)) {
+            bitIla.get(actualArray, 0, 0, Long.SIZE);
+
+            assertThat(actualArray).containsExactly(source);
+        }
+    }
+
+    @Test
+    void getAcrossLongBoundaryWithNonzeroStartTest() throws IOException {
+        final long[] source = {0x0000000000000001L, 0x8000000000000000L};
+        final long[] actualArray = new long[1];
+        final LongIla longIla = LongIlaFromArray.create(source);
+
+        try (BitIla bitIla = BitIlaFromLongIla.create(longIla, 0, 128)) {
+            bitIla.get(actualArray, 0, 63, 2);
+
+            assertThat(actualArray).containsExactly(0xC000000000000000L);
+        }
+    }
+
+    @Test
+    void getExceedingDestinationArrayTest() throws IOException {
+        final LongIla longIla = LongIlaFromArray.create(new long[] {0L});
+
+        try (BitIla bitIla = BitIlaFromLongIla.create(longIla, 0, Long.SIZE)) {
+            assertThatThrownBy(() -> bitIla.get(new long[1], 1, 0, Long.SIZE))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("length (=64) > 63 not allowed!");
+        }
+    }
+
+    @Test
+    void getWithExtremeDestinationOffsetTest() throws IOException {
+        final LongIla longIla = LongIlaFromArray.create(new long[] {0L});
+
+        try (BitIla bitIla = BitIlaFromLongIla.create(longIla, 0, Long.SIZE)) {
+            assertThatThrownBy(() -> bitIla.get(new long[1], Long.MAX_VALUE, 0, 1))
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
+    }
+
+    @Test
+    void getEndingAtDestinationArrayBoundaryTest() throws IOException {
+        final long[] source = {0L, 1L};
+        final long[] actual = new long[2];
+        final LongIla longIla = LongIlaFromArray.create(source);
+
+        try (BitIla bitIla = BitIlaFromLongIla.create(longIla, 0, 128)) {
+            bitIla.get(actual, 127, 127, 1);
+
+            assertThat(actual).containsExactly(0L, 1L);
+        }
+    }
+
+    @Test
+    void getWithDestinationOffsetBeyondArrayTest() throws IOException {
+        final LongIla longIla = LongIlaFromArray.create(new long[] {0L});
+
+        try (BitIla bitIla = BitIlaFromLongIla.create(longIla, 0, Long.SIZE)) {
+            assertThatThrownBy(() -> bitIla.get(new long[1], 65, 0, 0))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("offset (=65) > arrayLengthInBits (=64) not allowed!");
+        }
+    }
 }

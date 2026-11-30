@@ -1,9 +1,10 @@
 package tfw.immutable.ila.bitila;
 
-import java.math.BigInteger;
 import tfw.check.Argument;
+import tfw.check.Arguments;
 
 public final class BitIlaUtil {
+    private static final String OFFSET_IN_BITS_PARAMETER_NAME = "offsetInBits";
     private static final BitFunction COPY_BIT_FUNCTION = new BitFunction() {
         @Override
         public void partialLong(
@@ -98,25 +99,14 @@ public final class BitIlaUtil {
         Argument.assertNotLessThan(leftOffsetInBits, 0, "leftOffsetInBits");
         Argument.assertNotLessThan(rightOffsetInBits, 0, "rightOffsetInBits");
         Argument.assertNotLessThan(lengthInBits, 1, "lengthInBits");
-        Argument.assertNotGreaterThan(
-                leftOffsetInBits + lengthInBits,
-                left.length * (long) Long.SIZE,
-                "leftOffsetInBits + lengthInBits",
-                "left.length * Long.SIZE");
-        Argument.assertNotGreaterThan(
-                rightOffsetInBits + lengthInBits,
-                right.length * (long) Long.SIZE,
-                "rightOffsetInBits + lengthInBits",
-                "right.length * Long.SIZE");
 
-        final BigInteger leftLastIndex = BigInteger.valueOf(leftOffsetInBits).add(BigInteger.valueOf(left.length));
-        final BigInteger actualLeftLastIndex = BigInteger.valueOf(left.length * (long) Long.SIZE);
-        final BigInteger rightLastIndex = BigInteger.valueOf(rightOffsetInBits).add(BigInteger.valueOf(right.length));
-        final BigInteger actualRightLastIndex = BigInteger.valueOf(right.length * (long) Long.SIZE);
+        final long leftLengthInBits = left.length * (long) Long.SIZE;
+        final long rightLengthInBits = right.length * (long) Long.SIZE;
 
-        Argument.assertNotGreaterThan(leftLastIndex.compareTo(actualLeftLastIndex), 0, "leftOffsetInBits+lengthInBits");
-        Argument.assertNotGreaterThan(
-                rightLastIndex.compareTo(actualRightLastIndex), 0, "rightOffsetInBits+lengthInBits");
+        Argument.assertNotGreaterThan(leftOffsetInBits, leftLengthInBits, "leftOffsetInBits", "leftLengthInBits");
+        Arguments.checkLessThanOrEqual(lengthInBits, "lengthInBits", leftLengthInBits - leftOffsetInBits);
+        Argument.assertNotGreaterThan(rightOffsetInBits, rightLengthInBits, "rightOffsetInBits", "rightLengthInBits");
+        Arguments.checkLessThanOrEqual(lengthInBits, "lengthInBits", rightLengthInBits - rightOffsetInBits);
 
         if (lengthInBits < Long.SIZE) {
             bitFunction.partialLong(left, leftOffsetInBits, right, rightOffsetInBits, lengthInBits);
@@ -174,7 +164,9 @@ public final class BitIlaUtil {
         rightOffsetInBits -= leadingPartialSize;
         leftOffsetInBits -= leadingPartialSize;
 
-        bitFunction.partialLong(left, leftOffsetInBits, right, rightOffsetInBits, leadingPartialSize);
+        if (leadingPartialSize > 0) {
+            bitFunction.partialLong(left, leftOffsetInBits, right, rightOffsetInBits, leadingPartialSize);
+        }
     }
 
     private static void forwardBitFunction(
@@ -214,18 +206,22 @@ public final class BitIlaUtil {
 
         final long trailingPartialSize = lengthInBits % Long.SIZE;
 
-        bitFunction.partialLong(left, leftOffsetInBits, right, rightOffsetInBits, trailingPartialSize);
+        if (trailingPartialSize > 0) {
+            bitFunction.partialLong(left, leftOffsetInBits, right, rightOffsetInBits, trailingPartialSize);
+        }
     }
 
     public static long getPartialLong(final long[] array, final long offsetInBits, final long lengthInBits) {
         Argument.assertNotNull(array, "array");
-        Argument.assertNotLessThan(offsetInBits, 0, "offsetInBits");
+        Argument.assertNotLessThan(offsetInBits, 0, OFFSET_IN_BITS_PARAMETER_NAME);
         Argument.assertNotLessThan(lengthInBits, 0, "lengthInBits");
-        Argument.assertLessThan(
-                offsetInBits + lengthInBits,
-                array.length * (long) Long.SIZE,
-                "offsetInBits + lengthInBits",
-                "array.length * (long)Long.SIZE");
+        Arguments.checkLessThanOrEqual(lengthInBits, "lengthInBits", Long.SIZE);
+
+        final long arrayLengthInBits = array.length * (long) Long.SIZE;
+
+        Argument.assertNotGreaterThan(
+                offsetInBits, arrayLengthInBits, OFFSET_IN_BITS_PARAMETER_NAME, "arrayLengthInBits");
+        Arguments.checkLessThanOrEqual(lengthInBits, "lengthInBits", arrayLengthInBits - offsetInBits);
 
         if (lengthInBits == 0) {
             return 0;
@@ -246,13 +242,15 @@ public final class BitIlaUtil {
     public static void setPartialLong(
             final long[] array, final long offsetInBits, long partialLong, final long lengthInBits) {
         Argument.assertNotNull(array, "array");
-        Argument.assertNotLessThan(offsetInBits, 0, "offsetInBits");
+        Argument.assertNotLessThan(offsetInBits, 0, OFFSET_IN_BITS_PARAMETER_NAME);
         Argument.assertNotLessThan(lengthInBits, 0, "lengthInBits");
+        Arguments.checkLessThanOrEqual(lengthInBits, "lengthInBits", Long.SIZE);
+
+        final long arrayLengthInBits = array.length * (long) Long.SIZE;
+
         Argument.assertNotGreaterThan(
-                offsetInBits + lengthInBits,
-                array.length * (long) Long.SIZE,
-                "offsetInBits + lengthInBits",
-                "array.length * (long)Long.SIZE");
+                offsetInBits, arrayLengthInBits, OFFSET_IN_BITS_PARAMETER_NAME, "arrayLengthInBits");
+        Arguments.checkLessThanOrEqual(lengthInBits, "lengthInBits", arrayLengthInBits - offsetInBits);
 
         if (lengthInBits == 0) {
             return;
