@@ -47,6 +47,9 @@ final class BitIlaUtilTest {
         assertThatThrownBy(() -> BitIlaUtil.setPartialLong(new long[1], Long.MAX_VALUE, 0, 1))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("offsetInBits (=9223372036854775807) > arrayLengthInBits (=64) not allowed!");
+        assertThatThrownBy(() -> BitIlaUtil.setPartialLong(new long[1], Long.SIZE - 1, 0, 2))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("lengthInBits (=2) > 1 not allowed!");
     }
 
     @Test
@@ -234,5 +237,33 @@ final class BitIlaUtilTest {
         BitIlaUtil.copy(actual, Long.SIZE - 1, source, Long.SIZE - 1, 1);
 
         assertThat(actual).containsExactly(1L);
+    }
+
+    @Test
+    void copyWithLeftOffsetBeyondArrayTest() {
+        assertThatThrownBy(() -> BitIlaUtil.copy(new long[1], 65, new long[1], 0, 1))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("leftOffsetInBits (=65) > leftLengthInBits (=64) not allowed!");
+    }
+
+    @Test
+    void copyWithInsufficientLeftCapacityTest() {
+        assertThatThrownBy(() -> BitIlaUtil.copy(new long[1], 63, new long[1], 0, 2))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("lengthInBits (=2) > 1 not allowed!");
+    }
+
+    @Test
+    void copyWithRightOffsetBeyondArrayTest() {
+        assertThatThrownBy(() -> BitIlaUtil.copy(new long[1], 0, new long[1], 65, 1))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("rightOffsetInBits (=65) > rightLengthInBits (=64) not allowed!");
+    }
+
+    @Test
+    void copyWithInsufficientRightCapacityTest() {
+        assertThatThrownBy(() -> BitIlaUtil.copy(new long[1], 0, new long[1], 63, 2))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("lengthInBits (=2) > 1 not allowed!");
     }
 }

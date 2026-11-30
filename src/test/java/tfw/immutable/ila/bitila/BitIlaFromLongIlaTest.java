@@ -127,4 +127,15 @@ final class BitIlaFromLongIlaTest {
             assertThat(actual).containsExactly(0L, 1L);
         }
     }
+
+    @Test
+    void getWithDestinationOffsetBeyondArrayTest() throws IOException {
+        final LongIla longIla = LongIlaFromArray.create(new long[] {0L});
+
+        try (BitIla bitIla = BitIlaFromLongIla.create(longIla, 0, Long.SIZE)) {
+            assertThatThrownBy(() -> bitIla.get(new long[1], 65, 0, 0))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("offset (=65) > arrayLengthInBits (=64) not allowed!");
+        }
+    }
 }
