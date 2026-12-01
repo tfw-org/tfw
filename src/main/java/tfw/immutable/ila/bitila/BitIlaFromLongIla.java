@@ -13,12 +13,15 @@ public final class BitIlaFromLongIla {
         Argument.assertNotGreaterThan(firstLongOffsetInBits, 63, "firstLongOffsetInBits");
         Argument.assertNotLessThan(lengthInBits, 0, "lengthInBits");
 
-        try {
-            final long requiredLengthInLongs = requiredLengthInLongs(firstLongOffsetInBits, lengthInBits);
-            Argument.assertNotGreaterThan(
-                    requiredLengthInLongs, longIla.length(), "requiredLengthInLongs", "longIla.length()");
-        } catch (final IOException exception) {
-            throw new IllegalArgumentException("Could not get longIla length!", exception);
+        final long requiredLongCount = requiredLengthInLongs(firstLongOffsetInBits, lengthInBits);
+
+        if (requiredLongCount > 0) {
+            try {
+                Argument.assertNotGreaterThan(
+                        requiredLongCount, longIla.length(), "requiredLongCount", "longIla.length()");
+            } catch (final IOException exception) {
+                throw new IllegalArgumentException("Could not get longIla length!", exception);
+            }
         }
 
         return new BitIlaImpl(longIla, firstLongOffsetInBits, lengthInBits);

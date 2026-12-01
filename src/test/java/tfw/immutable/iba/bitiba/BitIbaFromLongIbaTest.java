@@ -142,23 +142,28 @@ class BitIbaFromLongIbaTest {
             assertThat(bitIba.lengthInBits()).isEqualTo(BIG_INTEGER_ZERO);
         }
 
-        assertThatThrownBy(() -> BitIbaFromLongIba.create(LongIbaFromArray.create(new long[1]), 1, SIXTY_FOUR))
-                .isInstanceOf(IllegalArgumentException.class);
-
-        assertThatThrownBy(() -> BitIbaFromLongIba.create(
-                        LongIbaFromArray.create(new long[2]), 63, SIXTY_FIVE.add(BigInteger.ONE)))
-                .isInstanceOf(IllegalArgumentException.class);
-
-        assertThatThrownBy(() -> BitIbaFromLongIba.create(LongIbaFromArray.create(new long[0]), 0, BigInteger.ONE))
-                .isInstanceOf(IllegalArgumentException.class);
+        try (LongIba longIba = LongIbaFromArray.create(new long[1])) {
+            assertThatThrownBy(() -> BitIbaFromLongIba.create(longIba, 1, SIXTY_FOUR))
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
+        try (LongIba longIba = LongIbaFromArray.create(new long[2])) {
+            assertThatThrownBy(() -> BitIbaFromLongIba.create(longIba, 63, SIXTY_FIVE.add(BigInteger.ONE)))
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
+        try (LongIba longIba = LongIbaFromArray.create(new long[0])) {
+            assertThatThrownBy(() -> BitIbaFromLongIba.create(longIba, 0, BigInteger.ONE))
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
     }
 
     @Test
-    void lengthGreaterThanLongMaxValueTest() {
+    void lengthGreaterThanLongMaxValueTest() throws Exception {
         final BigInteger length = BigInteger.valueOf(Long.MAX_VALUE).add(BigInteger.ONE);
 
-        assertThatThrownBy(() -> BitIbaFromLongIba.create(LongIbaFromArray.create(new long[1]), 0, length))
-                .isInstanceOf(IllegalArgumentException.class);
+        try (LongIba longIba = LongIbaFromArray.create(new long[1])) {
+            assertThatThrownBy(() -> BitIbaFromLongIba.create(longIba, 0, length))
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
     }
 
     @Test
@@ -177,12 +182,38 @@ class BitIbaFromLongIbaTest {
             }
 
             @Override
-            public void close() {}
+            public void close() {
+                // No resources are held by this test implementation.
+            }
         };
 
         assertThatThrownBy(() -> BitIbaFromLongIba.create(longIba, 0, BigInteger.ONE))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Could not get longIba length!")
                 .hasCause(cause);
+    }
+
+    @Test
+    void zeroLengthDoesNotRequireBackingLengthTest() throws Exception {
+        final LongIba longIba = new LongIba() {
+            @Override
+            public BigInteger length() throws IOException {
+                throw new IOException("Could not determine length!");
+            }
+
+            @Override
+            public void get(final long[] array, final int arrayOffset, final BigInteger ibaStart, final int length) {
+                throw new AssertionError();
+            }
+
+            @Override
+            public void close() {
+                // No resources are held by this test implementation.
+            }
+        };
+
+        try (BitIba bitIba = BitIbaFromLongIba.create(longIba, 63, BigInteger.ZERO)) {
+            assertThat(bitIba.lengthInBits()).isEqualTo(BigInteger.ZERO);
+        }
     }
 }

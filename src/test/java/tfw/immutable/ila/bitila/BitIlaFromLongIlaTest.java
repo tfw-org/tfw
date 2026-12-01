@@ -161,8 +161,10 @@ final class BitIlaFromLongIlaTest {
             assertThat(bitIla.lengthInBits()).isZero();
         }
 
-        assertThatThrownBy(() -> BitIlaFromLongIla.create(LongIlaFromArray.create(new long[1]), 1, 64))
-                .isInstanceOf(IllegalArgumentException.class);
+        try (LongIla longIla = LongIlaFromArray.create(new long[1])) {
+            assertThatThrownBy(() -> BitIlaFromLongIla.create(longIla, 1, 64))
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
 
         assertThatThrownBy(() -> BitIlaFromLongIla.create(LongIlaFromArray.create(new long[2]), 63, 66))
                 .isInstanceOf(IllegalArgumentException.class);
@@ -187,12 +189,38 @@ final class BitIlaFromLongIlaTest {
             }
 
             @Override
-            public void close() {}
+            public void close() {
+                // No resources are held by this test implementation.
+            }
         };
 
         assertThatThrownBy(() -> BitIlaFromLongIla.create(longIla, 0, 1))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Could not get longIla length!")
                 .hasCause(cause);
+    }
+
+    @Test
+    void zeroLengthDoesNotRequireBackingLengthTest() throws IOException {
+        final LongIla longIla = new LongIla() {
+            @Override
+            public long length() throws IOException {
+                throw new IOException("Could not determine length!");
+            }
+
+            @Override
+            public void get(final long[] array, final int arrayOffset, final long ilaStart, final int length) {
+                throw new AssertionError();
+            }
+
+            @Override
+            public void close() {
+                // No resources are held by this test implementation.
+            }
+        };
+
+        try (BitIla bitIla = BitIlaFromLongIla.create(longIla, 63, 0)) {
+            assertThat(bitIla.lengthInBits()).isZero();
+        }
     }
 }
