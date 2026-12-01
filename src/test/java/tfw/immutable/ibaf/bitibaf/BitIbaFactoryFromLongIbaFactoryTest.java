@@ -28,23 +28,28 @@ final class BitIbaFactoryFromLongIbaFactoryTest {
     void parameterTest() {
         final LongIbaFactory longIbaFactory = LongIbaFactoryFromArray.create(new long[2]);
 
-        assertThatThrownBy(() -> BitIbaFactoryFromLongIbaFactory.create(longIbaFactory, -1, TEN)
-                        .create())
+        final BitIbaFactory negativeOffsetFactory = BitIbaFactoryFromLongIbaFactory.create(longIbaFactory, -1, TEN);
+
+        assertThatThrownBy(negativeOffsetFactory::create)
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("firstLongOffsetInBits (=-1) < 0 not allowed!");
 
-        assertThatThrownBy(() -> BitIbaFactoryFromLongIbaFactory.create(longIbaFactory, 64, TEN)
-                        .create())
+        final BitIbaFactory excessiveOffsetFactory = BitIbaFactoryFromLongIbaFactory.create(longIbaFactory, 64, TEN);
+
+        assertThatThrownBy(excessiveOffsetFactory::create)
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("firstLongOffsetInBits (=64) > 63 not allowed!");
 
-        assertThatThrownBy(() -> BitIbaFactoryFromLongIbaFactory.create(longIbaFactory, 0, null)
-                        .create())
+        final BitIbaFactory nullLengthFactory = BitIbaFactoryFromLongIbaFactory.create(longIbaFactory, 0, null);
+
+        assertThatThrownBy(nullLengthFactory::create)
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("lengthInBits (=null) == null not allowed!");
 
-        assertThatThrownBy(() -> BitIbaFactoryFromLongIbaFactory.create(longIbaFactory, 0, NEGATIVE_ONE)
-                        .create())
+        final BitIbaFactory negativeLengthFactory =
+                BitIbaFactoryFromLongIbaFactory.create(longIbaFactory, 0, NEGATIVE_ONE);
+
+        assertThatThrownBy(negativeLengthFactory::create)
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("lengthInBits (=-1) < 0 not allowed!");
     }
@@ -83,6 +88,26 @@ final class BitIbaFactoryFromLongIbaFactoryTest {
                 BitIbaFactoryFromLongIbaFactory.create(longIbaFactory, 0, TEN).create();
 
         bitIba.close();
+
+        assertThatThrownBy(() -> createdLongIba[0].get(new long[1], 0, ZERO, 1))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("This object is closed!");
+    }
+
+    @Test
+    void failedCreateClosesLongIbaTest() throws Exception {
+        final LongIba[] createdLongIba = new LongIba[1];
+
+        final LongIbaFactory longIbaFactory = () -> {
+            createdLongIba[0] = LongIbaFromArray.create(new long[] {0x0123456789ABCDEFL});
+            return createdLongIba[0];
+        };
+
+        final BitIbaFactory bitIbaFactory = BitIbaFactoryFromLongIbaFactory.create(longIbaFactory, -1, TEN);
+
+        assertThatThrownBy(bitIbaFactory::create)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("firstLongOffsetInBits (=-1) < 0 not allowed!");
 
         assertThatThrownBy(() -> createdLongIba[0].get(new long[1], 0, ZERO, 1))
                 .isInstanceOf(IllegalStateException.class)
