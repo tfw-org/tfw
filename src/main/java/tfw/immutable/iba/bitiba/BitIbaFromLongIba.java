@@ -28,6 +28,13 @@ public final class BitIbaFromLongIba {
             Arguments.checkNotNull(lengthInBits, "lengthInBits");
             Arguments.checkGreaterThanOrEqual(lengthInBits, "lengthInBits", BigInteger.ZERO);
 
+            try {
+                final BigInteger requiredLengthInLongs = requiredLengthInLongs(firstLongOffsetInBits, lengthInBits);
+                Arguments.checkLessThanOrEqual(requiredLengthInLongs, "requiredLengthInLongs", longIba.length());
+            } catch (final IOException exception) {
+                throw new IllegalArgumentException("Could not get longIba length!", exception);
+            }
+
             this.longIba = longIba;
             this.firstLongOffsetInBits = firstLongOffsetInBits;
             this.lengthInBits = lengthInBits;
@@ -66,5 +73,18 @@ public final class BitIbaFromLongIba {
 
             BitIlaUtil.copy(array, arrayOffsetInBits, tempArray, sourceOffsetInBits, lengthInBits);
         }
+    }
+
+    private static BigInteger requiredLengthInLongs(final int offsetInBits, final BigInteger lengthInBits) {
+        if (lengthInBits.signum() == 0) {
+            return BigInteger.ZERO;
+        }
+
+        return lengthInBits
+                .divide(LONG_SIZE)
+                .add(BigInteger.valueOf(offsetInBits)
+                        .add(lengthInBits.remainder(LONG_SIZE))
+                        .add(LONG_SIZE_MINUS_ONE)
+                        .divide(LONG_SIZE));
     }
 }

@@ -138,4 +138,61 @@ final class BitIlaFromLongIlaTest {
                     .hasMessage("offset (=65) > arrayLengthInBits (=64) not allowed!");
         }
     }
+
+    @Test
+    void backingCapacityTest() throws IOException {
+        try (BitIla bitIla = BitIlaFromLongIla.create(LongIlaFromArray.create(new long[1]), 0, 64)) {
+            assertThat(bitIla.lengthInBits()).isEqualTo(64);
+        }
+
+        try (BitIla bitIla = BitIlaFromLongIla.create(LongIlaFromArray.create(new long[1]), 1, 63)) {
+            assertThat(bitIla.lengthInBits()).isEqualTo(63);
+        }
+
+        try (BitIla bitIla = BitIlaFromLongIla.create(LongIlaFromArray.create(new long[2]), 63, 65)) {
+            assertThat(bitIla.lengthInBits()).isEqualTo(65);
+        }
+
+        try (BitIla bitIla = BitIlaFromLongIla.create(LongIlaFromArray.create(new long[0]), 0, 0)) {
+            assertThat(bitIla.lengthInBits()).isZero();
+        }
+
+        try (BitIla bitIla = BitIlaFromLongIla.create(LongIlaFromArray.create(new long[0]), 63, 0)) {
+            assertThat(bitIla.lengthInBits()).isZero();
+        }
+
+        assertThatThrownBy(() -> BitIlaFromLongIla.create(LongIlaFromArray.create(new long[1]), 1, 64))
+                .isInstanceOf(IllegalArgumentException.class);
+
+        assertThatThrownBy(() -> BitIlaFromLongIla.create(LongIlaFromArray.create(new long[2]), 63, 66))
+                .isInstanceOf(IllegalArgumentException.class);
+
+        assertThatThrownBy(() -> BitIlaFromLongIla.create(LongIlaFromArray.create(new long[0]), 0, 1))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void lengthIOExceptionTest() {
+        final IOException cause = new IOException("Could not determine length!");
+
+        final LongIla longIla = new LongIla() {
+            @Override
+            public long length() throws IOException {
+                throw cause;
+            }
+
+            @Override
+            public void get(final long[] array, final int arrayOffset, final long ilaStart, final int length) {
+                throw new AssertionError();
+            }
+
+            @Override
+            public void close() {}
+        };
+
+        assertThatThrownBy(() -> BitIlaFromLongIla.create(longIla, 0, 1))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Could not get longIla length!")
+                .hasCause(cause);
+    }
 }
