@@ -19,7 +19,7 @@ public class BitIbaFactoryFromLongIbaFactory {
 
             try {
                 return BitIbaFromLongIba.create(longIba, firstLongOffsetInBits, lengthInBits);
-            } catch (final RuntimeException | Error exception) {
+            } catch (final RuntimeException exception) {
                 if (longIba != null) {
                     try {
                         longIba.close();

@@ -3,6 +3,7 @@ package tfw.immutable.ibaf.bitibaf;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.io.IOException;
 import java.math.BigInteger;
 import org.junit.jupiter.api.Test;
 import tfw.immutable.iba.bitiba.BitIba;
@@ -95,7 +96,7 @@ final class BitIbaFactoryFromLongIbaFactoryTest {
     }
 
     @Test
-    void failedCreateClosesLongIbaTest() throws Exception {
+    void failedCreateClosesLongIbaTest() {
         final LongIba[] createdLongIba = new LongIba[1];
 
         final LongIbaFactory longIbaFactory = () -> {
@@ -112,5 +113,38 @@ final class BitIbaFactoryFromLongIbaFactoryTest {
         assertThatThrownBy(() -> createdLongIba[0].get(new long[1], 0, ZERO, 1))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("This object is closed!");
+    }
+
+    @Test
+    void failedCreateSuppressesCloseExceptionTest() {
+        final LongIba delegate = LongIbaFromArray.create(new long[] {0x0123456789ABCDEFL});
+        final IOException closeException = new IOException("close failed");
+
+        final LongIba longIba = new LongIba() {
+            @Override
+            public BigInteger length() throws IOException {
+                return delegate.length();
+            }
+
+            @Override
+            public void get(final long[] array, final int arrayOffset, final BigInteger ibaStart, final int length)
+                    throws IOException {
+                delegate.get(array, arrayOffset, ibaStart, length);
+            }
+
+            @Override
+            public void close() throws IOException {
+                delegate.close();
+                throw closeException;
+            }
+        };
+
+        final LongIbaFactory longIbaFactory = () -> longIba;
+        final BitIbaFactory bitIbaFactory = BitIbaFactoryFromLongIbaFactory.create(longIbaFactory, -1, TEN);
+
+        assertThatThrownBy(bitIbaFactory::create)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("firstLongOffsetInBits (=-1) < 0 not allowed!")
+                .satisfies(exception -> assertThat(exception.getSuppressed()).containsExactly(closeException));
     }
 }
