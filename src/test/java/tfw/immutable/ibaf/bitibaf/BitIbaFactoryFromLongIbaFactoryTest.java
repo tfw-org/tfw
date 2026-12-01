@@ -147,4 +147,15 @@ final class BitIbaFactoryFromLongIbaFactoryTest {
                 .hasMessage("firstLongOffsetInBits (=-1) < 0 not allowed!")
                 .satisfies(exception -> assertThat(exception.getSuppressed()).containsExactly(closeException));
     }
+
+    @Test
+    void nullLongIbaTest() {
+        final LongIbaFactory longIbaFactory = () -> null;
+
+        final BitIbaFactory bitIbaFactory = BitIbaFactoryFromLongIbaFactory.create(longIbaFactory, 0, TEN);
+
+        assertThatThrownBy(bitIbaFactory::create)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("longIba (=null) == null not allowed!");
+    }
 }
