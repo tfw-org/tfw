@@ -29,6 +29,10 @@ final class ${NAME}IbaFactoryFromArrayTest {
 
             // Closing one instance must not affect another instance from the factory.
             assertThat(second.length()).isEqualTo(BigInteger.valueOf(expected.length));
+
+            second.get(actual, 0, BigInteger.ZERO, actual.length);
+
+            assertThat(actual).isEqualTo(expected);
         }
     }
 

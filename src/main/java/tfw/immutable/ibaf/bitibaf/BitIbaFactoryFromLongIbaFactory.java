@@ -23,7 +23,7 @@ public class BitIbaFactoryFromLongIbaFactory {
                 if (longIba != null) {
                     try {
                         longIba.close();
-                    } catch (final IOException closeException) {
+                    } catch (final IOException | RuntimeException closeException) {
                         exception.addSuppressed(closeException);
                     }
                 }

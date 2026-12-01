@@ -73,6 +73,10 @@ final class BitIbaFactoryFromLongIbaFactoryTest {
             assertThat(actual).containsExactly(0xC000000000000000L);
 
             assertThat(second.lengthInBits()).isEqualTo(SIXTY_FIVE);
+
+            second.get(actual, 0, BigInteger.valueOf(63), 2);
+
+            assertThat(actual).containsExactly(0xC000000000000000L);
         }
     }
 
@@ -157,5 +161,38 @@ final class BitIbaFactoryFromLongIbaFactoryTest {
         assertThatThrownBy(bitIbaFactory::create)
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("longIba (=null) == null not allowed!");
+    }
+
+    @Test
+    void failedCreateSuppressesRuntimeCloseExceptionTest() {
+        final LongIba delegate = LongIbaFromArray.create(new long[] {0x0123456789ABCDEFL});
+        final RuntimeException closeException = new RuntimeException("close failed");
+
+        final LongIba longIba = new LongIba() {
+            @Override
+            public BigInteger length() throws IOException {
+                return delegate.length();
+            }
+
+            @Override
+            public void get(final long[] array, final int arrayOffset, final BigInteger ibaStart, final int length)
+                    throws IOException {
+                delegate.get(array, arrayOffset, ibaStart, length);
+            }
+
+            @Override
+            public void close() throws IOException {
+                delegate.close();
+                throw closeException;
+            }
+        };
+
+        final LongIbaFactory longIbaFactory = () -> longIba;
+        final BitIbaFactory bitIbaFactory = BitIbaFactoryFromLongIbaFactory.create(longIbaFactory, -1, TEN);
+
+        assertThatThrownBy(bitIbaFactory::create)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("firstLongOffsetInBits (=-1) < 0 not allowed!")
+                .satisfies(exception -> assertThat(exception.getSuppressed()).containsExactly(closeException));
     }
 }
