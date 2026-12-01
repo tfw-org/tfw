@@ -1,0 +1,91 @@
+package tfw.immutable.ibaf.bitibaf;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.math.BigInteger;
+import org.junit.jupiter.api.Test;
+import tfw.immutable.iba.bitiba.BitIba;
+import tfw.immutable.iba.longiba.LongIba;
+import tfw.immutable.iba.longiba.LongIbaFromArray;
+import tfw.immutable.ibaf.longibaf.LongIbaFactory;
+import tfw.immutable.ibaf.longibaf.LongIbaFactoryFromArray;
+
+final class BitIbaFactoryFromLongIbaFactoryTest {
+    private static final BigInteger NEGATIVE_ONE = BigInteger.valueOf(-1);
+    private static final BigInteger ZERO = BigInteger.ZERO;
+    private static final BigInteger TEN = BigInteger.TEN;
+    private static final BigInteger SIXTY_FIVE = BigInteger.valueOf(65);
+
+    @Test
+    void argumentTest() {
+        assertThatThrownBy(() -> BitIbaFactoryFromLongIbaFactory.create(null, 0, TEN))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("longIbaFactory (=null) == null not allowed!");
+    }
+
+    @Test
+    void parameterTest() {
+        final LongIbaFactory longIbaFactory = LongIbaFactoryFromArray.create(new long[2]);
+
+        assertThatThrownBy(() -> BitIbaFactoryFromLongIbaFactory.create(longIbaFactory, -1, TEN)
+                        .create())
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("firstLongOffsetInBits (=-1) < 0 not allowed!");
+
+        assertThatThrownBy(() -> BitIbaFactoryFromLongIbaFactory.create(longIbaFactory, 64, TEN)
+                        .create())
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("firstLongOffsetInBits (=64) > 63 not allowed!");
+
+        assertThatThrownBy(() -> BitIbaFactoryFromLongIbaFactory.create(longIbaFactory, 0, null)
+                        .create())
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("lengthInBits (=null) == null not allowed!");
+
+        assertThatThrownBy(() -> BitIbaFactoryFromLongIbaFactory.create(longIbaFactory, 0, NEGATIVE_ONE)
+                        .create())
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("lengthInBits (=-1) < 0 not allowed!");
+    }
+
+    @Test
+    void createTest() throws Exception {
+        final long[] source = {0x0123456789ABCDEFL, 0xFEDCBA9876543210L};
+        final long[] actual = new long[1];
+
+        final LongIbaFactory longIbaFactory = LongIbaFactoryFromArray.create(source);
+        final BitIbaFactory bitIbaFactory = BitIbaFactoryFromLongIbaFactory.create(longIbaFactory, 0, SIXTY_FIVE);
+
+        try (BitIba first = bitIbaFactory.create();
+                BitIba second = bitIbaFactory.create()) {
+            assertThat(first).isNotSameAs(second);
+            assertThat(first.lengthInBits()).isEqualTo(SIXTY_FIVE);
+
+            first.get(actual, 0, BigInteger.valueOf(63), 2);
+
+            assertThat(actual).containsExactly(0xC000000000000000L);
+
+            assertThat(second.lengthInBits()).isEqualTo(SIXTY_FIVE);
+        }
+    }
+
+    @Test
+    void closeTest() throws Exception {
+        final LongIba[] createdLongIba = new LongIba[1];
+
+        final LongIbaFactory longIbaFactory = () -> {
+            createdLongIba[0] = LongIbaFromArray.create(new long[] {0x0123456789ABCDEFL});
+            return createdLongIba[0];
+        };
+
+        final BitIba bitIba =
+                BitIbaFactoryFromLongIbaFactory.create(longIbaFactory, 0, TEN).create();
+
+        bitIba.close();
+
+        assertThatThrownBy(() -> createdLongIba[0].get(new long[1], 0, ZERO, 1))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("This object is closed!");
+    }
+}
