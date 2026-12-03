@@ -166,11 +166,15 @@ final class BitIlaFromLongIlaTest {
                     .isInstanceOf(IllegalArgumentException.class);
         }
 
-        assertThatThrownBy(() -> BitIlaFromLongIla.create(LongIlaFromArray.create(new long[2]), 63, 66))
-                .isInstanceOf(IllegalArgumentException.class);
+        try (LongIla longIla = LongIlaFromArray.create(new long[2])) {
+            assertThatThrownBy(() -> BitIlaFromLongIla.create(longIla, 63, 66))
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
 
-        assertThatThrownBy(() -> BitIlaFromLongIla.create(LongIlaFromArray.create(new long[0]), 0, 1))
-                .isInstanceOf(IllegalArgumentException.class);
+        try (LongIla longIla = LongIlaFromArray.create(new long[0])) {
+            assertThatThrownBy(() -> BitIlaFromLongIla.create(longIla, 0, 1))
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
     }
 
     @Test
