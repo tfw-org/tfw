@@ -17,6 +17,7 @@ class BitIbaFromLongIbaTest {
     private static final BigInteger SIXTY_THREE = new BigInteger("63");
     private static final BigInteger SIXTY_FOUR = new BigInteger("64");
     private static final BigInteger SIXTY_FIVE = new BigInteger("65");
+    private static final BigInteger SIXTY_SIX = BigInteger.valueOf(66);
     private static final long SOURCE_WORD = 0xA5C3_69F0_1234_5678L;
     private static final long EXPECTED_WORD = 0xA500_0000_0000_0000L;
 
@@ -147,7 +148,7 @@ class BitIbaFromLongIbaTest {
                     .isInstanceOf(IllegalArgumentException.class);
         }
         try (LongIba longIba = LongIbaFromArray.create(new long[2])) {
-            assertThatThrownBy(() -> BitIbaFromLongIba.create(longIba, 63, SIXTY_FIVE.add(BigInteger.ONE)))
+            assertThatThrownBy(() -> BitIbaFromLongIba.create(longIba, 63, SIXTY_SIX))
                     .isInstanceOf(IllegalArgumentException.class);
         }
         try (LongIba longIba = LongIbaFromArray.create(new long[0])) {

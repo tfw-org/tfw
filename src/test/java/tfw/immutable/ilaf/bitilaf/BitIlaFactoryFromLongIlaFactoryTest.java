@@ -28,7 +28,7 @@ final class BitIlaFactoryFromLongIlaFactoryTest {
     }
 
     @Test
-    void closesLongIlaWhenBitIlaCreationFailsTest() throws IOException {
+    void closesLongIlaWhenBitIlaCreationFailsTest() {
         final LongIla longIla = LongIlaFromArray.create(new long[0]);
         final LongIlaFactory longIlaFactory = () -> longIla;
         final BitIlaFactory bitIlaFactory = BitIlaFactoryFromLongIlaFactory.create(longIlaFactory, 0, 1);
@@ -67,5 +67,15 @@ final class BitIlaFactoryFromLongIlaFactoryTest {
         assertThatThrownBy(bitIlaFactory::create)
                 .isInstanceOf(IllegalArgumentException.class)
                 .satisfies(exception -> assertThat(exception.getSuppressed()).containsExactly(closeException));
+    }
+
+    @Test
+    void nullLongIlaTest() {
+        final LongIlaFactory longIlaFactory = () -> null;
+        final BitIlaFactory bitIlaFactory = BitIlaFactoryFromLongIlaFactory.create(longIlaFactory, 0, 1);
+
+        assertThatThrownBy(bitIlaFactory::create)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("longIla == null not allowed!");
     }
 }
