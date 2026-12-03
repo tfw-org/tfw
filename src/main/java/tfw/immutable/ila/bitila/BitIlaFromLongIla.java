@@ -13,6 +13,17 @@ public final class BitIlaFromLongIla {
         Argument.assertNotGreaterThan(firstLongOffsetInBits, 63, "firstLongOffsetInBits");
         Argument.assertNotLessThan(lengthInBits, 0, "lengthInBits");
 
+        final long requiredLongCount = requiredLengthInLongs(firstLongOffsetInBits, lengthInBits);
+
+        if (requiredLongCount > 0) {
+            try {
+                Argument.assertNotGreaterThan(
+                        requiredLongCount, longIla.length(), "requiredLongCount", "longIla.length()");
+            } catch (final IOException exception) {
+                throw new IllegalArgumentException("Could not get longIla length!", exception);
+            }
+        }
+
         return new BitIlaImpl(longIla, firstLongOffsetInBits, lengthInBits);
     }
 
@@ -39,7 +50,7 @@ public final class BitIlaFromLongIla {
             final long ilaStartInLongs = ilaStartInBits / Long.SIZE;
             final int ilaStartOffsetInBits = (int) (ilaStartInBits % Long.SIZE);
             final int sourceOffsetInBits = firstLongOffsetInBits + ilaStartOffsetInBits;
-            final long requiredLengthInLongs = (sourceOffsetInBits + lengthInBits + Long.SIZE - 1) / Long.SIZE;
+            final long requiredLengthInLongs = requiredLengthInLongs(sourceOffsetInBits, lengthInBits);
             final int lengthInLongs = (int) requiredLengthInLongs;
             final long[] tempArray = new long[lengthInLongs];
 
@@ -52,5 +63,13 @@ public final class BitIlaFromLongIla {
         public void closeImpl() throws IOException {
             longIla.close();
         }
+    }
+
+    private static long requiredLengthInLongs(final int offsetInBits, final long lengthInBits) {
+        if (lengthInBits == 0) {
+            return 0;
+        }
+
+        return lengthInBits / Long.SIZE + (offsetInBits + lengthInBits % Long.SIZE + Long.SIZE - 1) / Long.SIZE;
     }
 }

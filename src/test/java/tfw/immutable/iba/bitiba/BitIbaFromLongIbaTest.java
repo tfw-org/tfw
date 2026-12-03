@@ -3,6 +3,7 @@ package tfw.immutable.iba.bitiba;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.io.IOException;
 import java.math.BigInteger;
 import org.junit.jupiter.api.Test;
 import tfw.immutable.iba.longiba.LongIba;
@@ -16,6 +17,7 @@ class BitIbaFromLongIbaTest {
     private static final BigInteger SIXTY_THREE = new BigInteger("63");
     private static final BigInteger SIXTY_FOUR = new BigInteger("64");
     private static final BigInteger SIXTY_FIVE = new BigInteger("65");
+    private static final BigInteger SIXTY_SIX = BigInteger.valueOf(66);
     private static final long SOURCE_WORD = 0xA5C3_69F0_1234_5678L;
     private static final long EXPECTED_WORD = 0xA500_0000_0000_0000L;
 
@@ -116,6 +118,103 @@ class BitIbaFromLongIbaTest {
             bitIba.get(actualArray, 0, BIG_INTEGER_ZERO, 2);
 
             assertThat(actualArray).containsExactly(0xC000000000000000L);
+        }
+    }
+
+    @Test
+    void backingCapacityTest() throws Exception {
+        try (BitIba bitIba = BitIbaFromLongIba.create(LongIbaFromArray.create(new long[1]), 0, SIXTY_FOUR)) {
+            assertThat(bitIba.lengthInBits()).isEqualTo(SIXTY_FOUR);
+        }
+
+        try (BitIba bitIba = BitIbaFromLongIba.create(LongIbaFromArray.create(new long[1]), 1, SIXTY_THREE)) {
+            assertThat(bitIba.lengthInBits()).isEqualTo(SIXTY_THREE);
+        }
+
+        try (BitIba bitIba = BitIbaFromLongIba.create(LongIbaFromArray.create(new long[2]), 63, SIXTY_FIVE)) {
+            assertThat(bitIba.lengthInBits()).isEqualTo(SIXTY_FIVE);
+        }
+
+        try (BitIba bitIba = BitIbaFromLongIba.create(LongIbaFromArray.create(new long[0]), 0, BIG_INTEGER_ZERO)) {
+            assertThat(bitIba.lengthInBits()).isEqualTo(BIG_INTEGER_ZERO);
+        }
+
+        try (BitIba bitIba = BitIbaFromLongIba.create(LongIbaFromArray.create(new long[0]), 63, BIG_INTEGER_ZERO)) {
+            assertThat(bitIba.lengthInBits()).isEqualTo(BIG_INTEGER_ZERO);
+        }
+
+        try (LongIba longIba = LongIbaFromArray.create(new long[1])) {
+            assertThatThrownBy(() -> BitIbaFromLongIba.create(longIba, 1, SIXTY_FOUR))
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
+        try (LongIba longIba = LongIbaFromArray.create(new long[2])) {
+            assertThatThrownBy(() -> BitIbaFromLongIba.create(longIba, 63, SIXTY_SIX))
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
+        try (LongIba longIba = LongIbaFromArray.create(new long[0])) {
+            assertThatThrownBy(() -> BitIbaFromLongIba.create(longIba, 0, BigInteger.ONE))
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
+    }
+
+    @Test
+    void lengthGreaterThanLongMaxValueTest() throws Exception {
+        final BigInteger length = BigInteger.valueOf(Long.MAX_VALUE).add(BigInteger.ONE);
+
+        try (LongIba longIba = LongIbaFromArray.create(new long[1])) {
+            assertThatThrownBy(() -> BitIbaFromLongIba.create(longIba, 0, length))
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
+    }
+
+    @Test
+    void lengthIOExceptionTest() {
+        final IOException cause = new IOException("Could not determine length!");
+
+        final LongIba longIba = new LongIba() {
+            @Override
+            public BigInteger length() throws IOException {
+                throw cause;
+            }
+
+            @Override
+            public void get(final long[] array, final int arrayOffset, final BigInteger ibaStart, final int length) {
+                throw new AssertionError();
+            }
+
+            @Override
+            public void close() {
+                // No resources are held by this test implementation.
+            }
+        };
+
+        assertThatThrownBy(() -> BitIbaFromLongIba.create(longIba, 0, BigInteger.ONE))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Could not get longIba length!")
+                .hasCause(cause);
+    }
+
+    @Test
+    void zeroLengthDoesNotRequireBackingLengthTest() throws Exception {
+        final LongIba longIba = new LongIba() {
+            @Override
+            public BigInteger length() throws IOException {
+                throw new IOException("Could not determine length!");
+            }
+
+            @Override
+            public void get(final long[] array, final int arrayOffset, final BigInteger ibaStart, final int length) {
+                throw new AssertionError();
+            }
+
+            @Override
+            public void close() {
+                // No resources are held by this test implementation.
+            }
+        };
+
+        try (BitIba bitIba = BitIbaFromLongIba.create(longIba, 63, BigInteger.ZERO)) {
+            assertThat(bitIba.lengthInBits()).isEqualTo(BigInteger.ZERO);
         }
     }
 }
