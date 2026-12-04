@@ -7,6 +7,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import tfw.immutable.iis.byteiis.ByteIis;
@@ -39,7 +40,7 @@ final class ByteIisFactoryFromInputStreamFactoryTest {
             assertThat(secondArray).isEqualTo(expectedArray);
 
             assertThat(first.read(remainingArray, 0, remainingArray.length)).isEqualTo(remainingArray.length);
-            assertThat(remainingArray).containsExactly(8, 7, 6, 5, 4, 3, 2, 1, 0);
+            assertThat(remainingArray).isEqualTo(Arrays.copyOfRange(expectedArray, 1, expectedArray.length));
         }
 
         assertThat(tisf.streams).hasSize(2);
