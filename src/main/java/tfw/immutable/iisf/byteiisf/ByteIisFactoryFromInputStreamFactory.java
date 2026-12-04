@@ -6,7 +6,7 @@ import tfw.immutable.iis.byteiis.ByteIis;
 import tfw.immutable.iis.byteiis.ByteIisFromInputStream;
 import tfw.immutable.iis.byteiis.InputStreamFactory;
 
-public class ByteIisFactoryFromInputStreamFactory {
+public final class ByteIisFactoryFromInputStreamFactory {
     private ByteIisFactoryFromInputStreamFactory() {}
 
     public static ByteIisFactory create(final InputStreamFactory inputStreamFactory) {
@@ -14,7 +14,7 @@ public class ByteIisFactoryFromInputStreamFactory {
     }
 
     private static class ByteIisFactoryImpl implements ByteIisFactory {
-        public final InputStreamFactory inputStreamFactory;
+        private final InputStreamFactory inputStreamFactory;
 
         public ByteIisFactoryImpl(final InputStreamFactory inputStreamFactory) {
             Argument.assertNotNull(inputStreamFactory, "inputStreamFactory");
