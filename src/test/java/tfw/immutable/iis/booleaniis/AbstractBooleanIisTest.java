@@ -16,7 +16,9 @@ final class AbstractBooleanIisTest {
             assertThatThrownBy(() -> ti.read(array, -1, 1)).isInstanceOf(IllegalArgumentException.class);
             assertThatThrownBy(() -> ti.read(array, 0, -1)).isInstanceOf(IllegalArgumentException.class);
             assertThat(ti.read(array, 0, 0)).isZero();
+            assertThat(ti.isReadCalled()).isFalse();
             assertThat(ti.read(array, 0, 1)).isEqualTo(1);
+            assertThat(ti.isReadCalled()).isTrue();
             assertThat(ti.skip(0)).isZero();
             assertThat(ti.skip(1)).isEqualTo(1);
         }
@@ -41,6 +43,7 @@ final class AbstractBooleanIisTest {
 
     private static class TestBooleanIis extends AbstractBooleanIis {
         private boolean closeCalled = false;
+        private boolean readCalled = false;
 
         public void setCloseCalled(final boolean closeCalled) {
             this.closeCalled = closeCalled;
@@ -50,6 +53,10 @@ final class AbstractBooleanIisTest {
             return closeCalled;
         }
 
+        public boolean isReadCalled() {
+            return readCalled;
+        }
+
         @Override
         protected void closeImpl() throws IOException {
             closeCalled = true;
@@ -57,6 +64,7 @@ final class AbstractBooleanIisTest {
 
         @Override
         protected int readImpl(boolean[] array, int offset, int length) throws IOException {
+            readCalled = true;
             return length;
         }
 

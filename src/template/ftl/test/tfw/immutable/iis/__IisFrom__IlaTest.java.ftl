@@ -67,5 +67,10 @@ final class ${NAME}IisFrom${NAME}IlaTest {
 
             assertThat(iis.skip(1)).isEqualTo(-1);
         }
+        try (${NAME}Iis${TEMPLATE} iis = ${NAME}IisFrom${NAME}Ila.create(ila)) {
+            assertThat(iis.skip(1)).isEqualTo(1);
+            assertThat(iis.skip(Long.MAX_VALUE)).isEqualTo(expectedArray.length - 1);
+            assertThat(iis.skip(1)).isEqualTo(-1);
+        }
     }
 }

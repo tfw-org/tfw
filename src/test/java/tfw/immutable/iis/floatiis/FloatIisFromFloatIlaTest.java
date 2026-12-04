@@ -66,6 +66,11 @@ final class FloatIisFromFloatIlaTest {
 
             assertThat(iis.skip(1)).isEqualTo(-1);
         }
+        try (FloatIis iis = FloatIisFromFloatIla.create(ila)) {
+            assertThat(iis.skip(1)).isEqualTo(1);
+            assertThat(iis.skip(Long.MAX_VALUE)).isEqualTo(expectedArray.length - 1);
+            assertThat(iis.skip(1)).isEqualTo(-1);
+        }
     }
 }
 // AUTO GENERATED FROM TEMPLATE

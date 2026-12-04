@@ -50,7 +50,7 @@ public final class BitIisFromBitIla {
 
             final long originalIndex = index;
 
-            index = Math.min(ila.lengthInBits(), index + n);
+            index += Math.min(n, ila.lengthInBits() - index);
 
             return index - originalIndex;
         }
