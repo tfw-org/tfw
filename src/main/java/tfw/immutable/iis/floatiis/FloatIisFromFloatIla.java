@@ -50,7 +50,7 @@ public final class FloatIisFromFloatIla {
 
             final long originalIndex = index;
 
-            index = Math.min(ila.length(), index + n);
+            index += Math.min(n, ila.length() - index);
 
             return index - originalIndex;
         }

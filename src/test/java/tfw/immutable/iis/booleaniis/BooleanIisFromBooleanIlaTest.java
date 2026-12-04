@@ -66,6 +66,11 @@ final class BooleanIisFromBooleanIlaTest {
 
             assertThat(iis.skip(1)).isEqualTo(-1);
         }
+        try (BooleanIis iis = BooleanIisFromBooleanIla.create(ila)) {
+            assertThat(iis.skip(1)).isEqualTo(1);
+            assertThat(iis.skip(Long.MAX_VALUE)).isEqualTo(expectedArray.length - 1);
+            assertThat(iis.skip(1)).isEqualTo(-1);
+        }
     }
 }
 // AUTO GENERATED FROM TEMPLATE
