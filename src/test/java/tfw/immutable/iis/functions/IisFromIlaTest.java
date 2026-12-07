@@ -44,6 +44,7 @@ final class IisFromIlaTest {
 
         final boolean[] actual = new boolean[expected.length];
 
+        assertThat(iis.read(actual, 0, 0)).isZero();
         assertThat(iis.read(actual, 0, 2)).isEqualTo(2);
         assertThat(iis.read(actual, 2, 2)).isEqualTo(2);
         assertThat(iis.read(actual, 0, 1)).isEqualTo(-1);
@@ -84,8 +85,8 @@ final class IisFromIlaTest {
         final BooleanIla ila = BooleanIlaFromArray.create(new boolean[4]);
         final IisFromIla<boolean[]> iis = new IisFromIla<>(ila, ila::get);
 
-        assertThat(iis.skip(0)).isEqualTo(0);
-        assertThat(iis.skip(-1)).isEqualTo(0);
+        assertThat(iis.skip(0)).isZero();
+        assertThat(iis.skip(-1)).isZero();
         assertThat(iis.skip(2)).isEqualTo(2);
         assertThat(iis.skip(Long.MAX_VALUE)).isEqualTo(2);
         assertThat(iis.skip(1)).isEqualTo(-1);
