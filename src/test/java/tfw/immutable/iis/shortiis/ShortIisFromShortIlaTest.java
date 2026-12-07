@@ -57,16 +57,19 @@ final class ShortIisFromShortIlaTest {
     @Test
     void skipTest() throws IOException {
         final short[] expectedArray = new short[12];
-        final ShortIla ila = ShortIlaFromArray.create(expectedArray);
+        final ShortIla ila1 = ShortIlaFromArray.create(expectedArray);
 
-        try (ShortIis iis = ShortIisFromShortIla.create(ila)) {
+        try (ShortIis iis = ShortIisFromShortIla.create(ila1)) {
             for (int i = 0; i < 4; i++) {
                 assertThat(iis.skip(expectedArray.length / 4)).isEqualTo(expectedArray.length / 4);
             }
 
             assertThat(iis.skip(1)).isEqualTo(-1);
         }
-        try (ShortIis iis = ShortIisFromShortIla.create(ila)) {
+
+        final ShortIla ila2 = ShortIlaFromArray.create(expectedArray);
+
+        try (ShortIis iis = ShortIisFromShortIla.create(ila2)) {
             assertThat(iis.skip(1)).isEqualTo(1);
             assertThat(iis.skip(Long.MAX_VALUE)).isEqualTo(expectedArray.length - 1);
             assertThat(iis.skip(1)).isEqualTo(-1);

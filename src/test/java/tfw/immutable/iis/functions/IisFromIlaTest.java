@@ -1,0 +1,113 @@
+package tfw.immutable.iis.functions;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.io.IOException;
+import org.junit.jupiter.api.Test;
+import tfw.immutable.ila.booleanila.BooleanIla;
+import tfw.immutable.ila.booleanila.BooleanIlaFromArray;
+
+final class IisFromIlaTest {
+    @Test
+    void argumentsTest() {
+        final BooleanIla ila = BooleanIlaFromArray.create(new boolean[1]);
+
+        assertThatThrownBy(() -> new IisFromIla<boolean[]>(null, ila::get))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("ila == null not allowed!");
+
+        assertThatThrownBy(() -> new IisFromIla<boolean[]>(ila, null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("ilaReader == null not allowed!");
+
+        final IisFromIla<boolean[]> iis = new IisFromIla<>(ila, ila::get);
+
+        assertThatThrownBy(() -> iis.read(null, 0, 1))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("array == null not allowed!");
+
+        assertThatThrownBy(() -> iis.read(new boolean[1], -1, 1))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("offset (=-1) < 0 not allowed!");
+
+        assertThatThrownBy(() -> iis.read(new boolean[1], 0, -1))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("length (=-1) < 0 not allowed!");
+    }
+
+    @Test
+    void readTest() throws IOException {
+        final boolean[] expected = {true, false, true, false};
+        final BooleanIla ila = BooleanIlaFromArray.create(expected);
+        final IisFromIla<boolean[]> iis = new IisFromIla<>(ila, ila::get);
+
+        final boolean[] actual = new boolean[expected.length];
+
+        assertThat(iis.read(actual, 0, 2)).isEqualTo(2);
+        assertThat(iis.read(actual, 2, 2)).isEqualTo(2);
+        assertThat(iis.read(actual, 0, 1)).isEqualTo(-1);
+        assertThat(actual).isEqualTo(expected);
+
+        iis.close();
+    }
+
+    @Test
+    void readExceptionTest() throws IOException {
+        final boolean[] expected = {true, false};
+        final BooleanIla ila = BooleanIlaFromArray.create(expected);
+        final boolean[] fail = {true};
+
+        final IisFromIla<boolean[]> iis = new IisFromIla<>(ila, (array, offset, start, length) -> {
+            if (fail[0]) {
+                fail[0] = false;
+                throw new IOException("Read failed");
+            }
+
+            ila.get(array, offset, start, length);
+        });
+
+        final boolean[] actual = new boolean[expected.length];
+
+        assertThatThrownBy(() -> iis.read(actual, 0, actual.length))
+                .isInstanceOf(IOException.class)
+                .hasMessage("Read failed");
+
+        assertThat(iis.read(actual, 0, actual.length)).isEqualTo(expected.length);
+        assertThat(actual).isEqualTo(expected);
+
+        iis.close();
+    }
+
+    @Test
+    void skipTest() throws IOException {
+        final BooleanIla ila = BooleanIlaFromArray.create(new boolean[4]);
+        final IisFromIla<boolean[]> iis = new IisFromIla<>(ila, ila::get);
+
+        assertThat(iis.skip(0)).isEqualTo(0);
+        assertThat(iis.skip(-1)).isEqualTo(0);
+        assertThat(iis.skip(2)).isEqualTo(2);
+        assertThat(iis.skip(Long.MAX_VALUE)).isEqualTo(2);
+        assertThat(iis.skip(1)).isEqualTo(-1);
+
+        iis.close();
+    }
+
+    @Test
+    void closeTest() throws IOException {
+        final BooleanIla ila = BooleanIlaFromArray.create(new boolean[2]);
+        final IisFromIla<boolean[]> iis = new IisFromIla<>(ila, ila::get);
+
+        iis.close();
+        iis.close();
+
+        assertThatThrownBy(ila::length)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("This object is closed!");
+
+        assertThat(iis.read(new boolean[1], 0, 1)).isEqualTo(-1);
+        assertThat(iis.read(new boolean[1], 0, 0)).isEqualTo(-1);
+        assertThat(iis.skip(1)).isEqualTo(-1);
+        assertThat(iis.skip(0)).isEqualTo(-1);
+    }
+}

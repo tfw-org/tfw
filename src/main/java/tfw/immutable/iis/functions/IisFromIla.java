@@ -1,5 +1,6 @@
 package tfw.immutable.iis.functions;
 
+import java.io.Closeable;
 import java.io.IOException;
 import tfw.check.Argument;
 import tfw.immutable.ila.ImmutableLongArray;
@@ -9,7 +10,7 @@ import tfw.immutable.ila.ImmutableLongArray;
  *
  * @param <A> the type of array used to read elements from the ILA.
  */
-public final class IisFromIla<A> {
+public final class IisFromIla<A> implements Closeable {
     /**
      * Performs the type-specific read from an ILA.
      *
@@ -33,6 +34,7 @@ public final class IisFromIla<A> {
     private final IlaReader<A> ilaReader;
 
     private long index = 0;
+    private boolean closed = false;
 
     /**
      * Creates an IIS implementation backed by the supplied ILA.
@@ -49,12 +51,16 @@ public final class IisFromIla<A> {
     }
 
     /**
-     * Closes this IIS implementation.
+     * Closes this IIS implementation and its underlying ILA.
      *
-     * @throws IOException if determining the ILA length fails.
+     * @throws IOException if closing the ILA fails.
      */
+    @Override
     public void close() throws IOException {
-        index = ila.length();
+        if (!closed) {
+            closed = true;
+            ila.close();
+        }
     }
 
     /**
@@ -67,14 +73,24 @@ public final class IisFromIla<A> {
      * @throws IOException if an I/O error occurs.
      */
     public int read(final A array, final int offset, final int length) throws IOException {
+        Argument.assertNotNull(array, "array");
+        Argument.assertNotLessThan(offset, 0, "offset");
+        Argument.assertNotLessThan(length, 0, "length");
+
+        if (closed) {
+            return -1;
+        }
         if (length == 0) {
             return 0;
         }
-        if (index == ila.length()) {
+
+        final long ilaLength = ila.length();
+
+        if (index >= ilaLength) {
             return -1;
         }
 
-        final int elementsToGet = (int) Math.min(ila.length() - index, length);
+        final int elementsToGet = (int) Math.min(ilaLength - index, length);
 
         ilaReader.typedRead(array, offset, index, elementsToGet);
 
@@ -91,16 +107,22 @@ public final class IisFromIla<A> {
      * @throws IOException if an I/O error occurs.
      */
     public long skip(final long n) throws IOException {
+        if (closed) {
+            return -1;
+        }
         if (n < 1) {
             return 0;
         }
-        if (index == ila.length()) {
+
+        final long ilaLength = ila.length();
+
+        if (index >= ilaLength) {
             return -1;
         }
 
         final long originalIndex = index;
 
-        index += Math.min(n, ila.length() - index);
+        index += Math.min(n, ilaLength - index);
 
         return index - originalIndex;
     }
