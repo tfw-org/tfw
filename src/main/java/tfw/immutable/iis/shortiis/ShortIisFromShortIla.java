@@ -12,11 +12,10 @@ public final class ShortIisFromShortIla {
     }
 
     private static class ShortIisImpl extends AbstractShortIis {
-        private final IisFromIla<short[]> iisFromIla;
+        private final IisFromIla<ShortIla, short[]> iisFromIla;
 
         public ShortIisImpl(final ShortIla ila) {
-            iisFromIla = new IisFromIla<>(
-                    ila, (array, offset, ilaStart, length) -> ila.get(array, offset, ilaStart, length));
+            iisFromIla = new IisFromIla<>(ila, ShortIla::get);
         }
 
         @Override

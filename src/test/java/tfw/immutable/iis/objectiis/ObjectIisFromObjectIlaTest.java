@@ -75,5 +75,19 @@ final class ObjectIisFromObjectIlaTest {
             assertThat(iis.skip(1)).isEqualTo(-1);
         }
     }
+
+    @Test
+    void closeTest() throws IOException {
+        final Object[] expectedArray = new Object[1];
+        final ObjectIla<Object> ila = ObjectIlaFromArray.create(expectedArray);
+
+        try (ObjectIis<Object> iis = ObjectIisFromObjectIla.create(ila)) {
+            // Closing is performed by try-with-resources.
+        }
+
+        assertThatThrownBy(ila::length)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("This object is closed!");
+    }
 }
 // AUTO GENERATED FROM TEMPLATE

@@ -13,11 +13,10 @@ public final class ${NAME}IisFrom${NAME}Ila {
     }
 
     private static class ${NAME}IisImpl${TEMPLATE} extends Abstract${NAME}Iis${TEMPLATE} {
-        private final IisFromIla<${TYPE_OR_TEMPLATE}[]> iisFromIla;
+        private final IisFromIla<${NAME}Ila${TEMPLATE}, ${TYPE_OR_TEMPLATE}[]> iisFromIla;
 
         public ${NAME}IisImpl(final ${NAME}Ila${TEMPLATE} ila) {
-            iisFromIla = new IisFromIla<>(
-                    ila, (array, offset, ilaStart, length) -> ila.get(array, offset, ilaStart, length));
+            iisFromIla = new IisFromIla<>(ila, ${NAME}Ila${TEMPLATE}::get);
         }
 
         @Override

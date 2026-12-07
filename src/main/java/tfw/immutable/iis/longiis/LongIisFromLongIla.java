@@ -12,11 +12,10 @@ public final class LongIisFromLongIla {
     }
 
     private static class LongIisImpl extends AbstractLongIis {
-        private final IisFromIla<long[]> iisFromIla;
+        private final IisFromIla<LongIla, long[]> iisFromIla;
 
         public LongIisImpl(final LongIla ila) {
-            iisFromIla = new IisFromIla<>(
-                    ila, (array, offset, ilaStart, length) -> ila.get(array, offset, ilaStart, length));
+            iisFromIla = new IisFromIla<>(ila, LongIla::get);
         }
 
         @Override

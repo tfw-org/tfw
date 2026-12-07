@@ -12,11 +12,10 @@ public final class ByteIisFromByteIla {
     }
 
     private static class ByteIisImpl extends AbstractByteIis {
-        private final IisFromIla<byte[]> iisFromIla;
+        private final IisFromIla<ByteIla, byte[]> iisFromIla;
 
         public ByteIisImpl(final ByteIla ila) {
-            iisFromIla = new IisFromIla<>(
-                    ila, (array, offset, ilaStart, length) -> ila.get(array, offset, ilaStart, length));
+            iisFromIla = new IisFromIla<>(ila, ByteIla::get);
         }
 
         @Override

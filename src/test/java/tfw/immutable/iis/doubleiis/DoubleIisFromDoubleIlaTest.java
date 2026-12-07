@@ -75,5 +75,19 @@ final class DoubleIisFromDoubleIlaTest {
             assertThat(iis.skip(1)).isEqualTo(-1);
         }
     }
+
+    @Test
+    void closeTest() throws IOException {
+        final double[] expectedArray = new double[1];
+        final DoubleIla ila = DoubleIlaFromArray.create(expectedArray);
+
+        try (DoubleIis iis = DoubleIisFromDoubleIla.create(ila)) {
+            // Closing is performed by try-with-resources.
+        }
+
+        assertThatThrownBy(ila::length)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("This object is closed!");
+    }
 }
 // AUTO GENERATED FROM TEMPLATE

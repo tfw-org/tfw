@@ -12,11 +12,10 @@ public final class CharIisFromCharIla {
     }
 
     private static class CharIisImpl extends AbstractCharIis {
-        private final IisFromIla<char[]> iisFromIla;
+        private final IisFromIla<CharIla, char[]> iisFromIla;
 
         public CharIisImpl(final CharIla ila) {
-            iisFromIla = new IisFromIla<>(
-                    ila, (array, offset, ilaStart, length) -> ila.get(array, offset, ilaStart, length));
+            iisFromIla = new IisFromIla<>(ila, CharIla::get);
         }
 
         @Override

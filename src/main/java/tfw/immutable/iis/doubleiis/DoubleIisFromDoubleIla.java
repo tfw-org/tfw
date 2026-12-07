@@ -12,11 +12,10 @@ public final class DoubleIisFromDoubleIla {
     }
 
     private static class DoubleIisImpl extends AbstractDoubleIis {
-        private final IisFromIla<double[]> iisFromIla;
+        private final IisFromIla<DoubleIla, double[]> iisFromIla;
 
         public DoubleIisImpl(final DoubleIla ila) {
-            iisFromIla = new IisFromIla<>(
-                    ila, (array, offset, ilaStart, length) -> ila.get(array, offset, ilaStart, length));
+            iisFromIla = new IisFromIla<>(ila, DoubleIla::get);
         }
 
         @Override

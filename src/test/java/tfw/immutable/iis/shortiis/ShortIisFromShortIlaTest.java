@@ -75,5 +75,19 @@ final class ShortIisFromShortIlaTest {
             assertThat(iis.skip(1)).isEqualTo(-1);
         }
     }
+
+    @Test
+    void closeTest() throws IOException {
+        final short[] expectedArray = new short[1];
+        final ShortIla ila = ShortIlaFromArray.create(expectedArray);
+
+        try (ShortIis iis = ShortIisFromShortIla.create(ila)) {
+            // Closing is performed by try-with-resources.
+        }
+
+        assertThatThrownBy(ila::length)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("This object is closed!");
+    }
 }
 // AUTO GENERATED FROM TEMPLATE

@@ -12,11 +12,10 @@ public final class BooleanIisFromBooleanIla {
     }
 
     private static class BooleanIisImpl extends AbstractBooleanIis {
-        private final IisFromIla<boolean[]> iisFromIla;
+        private final IisFromIla<BooleanIla, boolean[]> iisFromIla;
 
         public BooleanIisImpl(final BooleanIla ila) {
-            iisFromIla = new IisFromIla<>(
-                    ila, (array, offset, ilaStart, length) -> ila.get(array, offset, ilaStart, length));
+            iisFromIla = new IisFromIla<>(ila, BooleanIla::get);
         }
 
         @Override

@@ -10,18 +10,19 @@ import tfw.immutable.ila.booleanila.BooleanIlaFromArray;
 
 final class IisFromIlaTest {
     @Test
-    void argumentsTest() {
+    void argumentsTest() throws IOException {
         final BooleanIla ila = BooleanIlaFromArray.create(new boolean[1]);
 
-        assertThatThrownBy(() -> new IisFromIla<boolean[]>(null, ila::get))
+        assertThatThrownBy(() -> new IisFromIla<>(null, BooleanIla::get))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("ila == null not allowed!");
 
-        assertThatThrownBy(() -> new IisFromIla<boolean[]>(ila, null))
+        assertThatThrownBy(() -> new IisFromIla<BooleanIla, boolean[]>(ila, null))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("ilaReader == null not allowed!");
 
-        final IisFromIla<boolean[]> iis = new IisFromIla<>(ila, ila::get);
+        final IisFromIla<BooleanIla, boolean[]> iis =
+                new IisFromIla<>(ila, (source, array, offset, start, length) -> {});
 
         assertThatThrownBy(() -> iis.read(null, 0, 1))
                 .isInstanceOf(IllegalArgumentException.class)
@@ -34,13 +35,15 @@ final class IisFromIlaTest {
         assertThatThrownBy(() -> iis.read(new boolean[1], 0, -1))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("length (=-1) < 0 not allowed!");
+
+        iis.close();
     }
 
     @Test
     void readTest() throws IOException {
         final boolean[] expected = {true, false, true, false};
         final BooleanIla ila = BooleanIlaFromArray.create(expected);
-        final IisFromIla<boolean[]> iis = new IisFromIla<>(ila, ila::get);
+        final IisFromIla<BooleanIla, boolean[]> iis = new IisFromIla<>(ila, BooleanIla::get);
 
         final boolean[] actual = new boolean[expected.length];
 
@@ -59,13 +62,13 @@ final class IisFromIlaTest {
         final BooleanIla ila = BooleanIlaFromArray.create(expected);
         final boolean[] fail = {true};
 
-        final IisFromIla<boolean[]> iis = new IisFromIla<>(ila, (array, offset, start, length) -> {
+        final IisFromIla<BooleanIla, boolean[]> iis = new IisFromIla<>(ila, (source, array, offset, start, length) -> {
             if (fail[0]) {
                 fail[0] = false;
                 throw new IOException("Read failed");
             }
 
-            ila.get(array, offset, start, length);
+            source.get(array, offset, start, length);
         });
 
         final boolean[] actual = new boolean[expected.length];
@@ -83,7 +86,7 @@ final class IisFromIlaTest {
     @Test
     void skipTest() throws IOException {
         final BooleanIla ila = BooleanIlaFromArray.create(new boolean[4]);
-        final IisFromIla<boolean[]> iis = new IisFromIla<>(ila, ila::get);
+        final IisFromIla<BooleanIla, boolean[]> iis = new IisFromIla<>(ila, BooleanIla::get);
 
         assertThat(iis.skip(0)).isZero();
         assertThat(iis.skip(-1)).isZero();
@@ -97,7 +100,7 @@ final class IisFromIlaTest {
     @Test
     void closeTest() throws IOException {
         final BooleanIla ila = BooleanIlaFromArray.create(new boolean[2]);
-        final IisFromIla<boolean[]> iis = new IisFromIla<>(ila, ila::get);
+        final IisFromIla<BooleanIla, boolean[]> iis = new IisFromIla<>(ila, BooleanIla::get);
 
         iis.close();
         iis.close();

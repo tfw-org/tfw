@@ -75,5 +75,19 @@ final class ByteIisFromByteIlaTest {
             assertThat(iis.skip(1)).isEqualTo(-1);
         }
     }
+
+    @Test
+    void closeTest() throws IOException {
+        final byte[] expectedArray = new byte[1];
+        final ByteIla ila = ByteIlaFromArray.create(expectedArray);
+
+        try (ByteIis iis = ByteIisFromByteIla.create(ila)) {
+            // Closing is performed by try-with-resources.
+        }
+
+        assertThatThrownBy(ila::length)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("This object is closed!");
+    }
 }
 // AUTO GENERATED FROM TEMPLATE

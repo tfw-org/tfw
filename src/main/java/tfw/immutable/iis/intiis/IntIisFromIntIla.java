@@ -12,11 +12,10 @@ public final class IntIisFromIntIla {
     }
 
     private static class IntIisImpl extends AbstractIntIis {
-        private final IisFromIla<int[]> iisFromIla;
+        private final IisFromIla<IntIla, int[]> iisFromIla;
 
         public IntIisImpl(final IntIla ila) {
-            iisFromIla = new IisFromIla<>(
-                    ila, (array, offset, ilaStart, length) -> ila.get(array, offset, ilaStart, length));
+            iisFromIla = new IisFromIla<>(ila, IntIla::get);
         }
 
         @Override

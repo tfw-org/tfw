@@ -12,11 +12,10 @@ public final class FloatIisFromFloatIla {
     }
 
     private static class FloatIisImpl extends AbstractFloatIis {
-        private final IisFromIla<float[]> iisFromIla;
+        private final IisFromIla<FloatIla, float[]> iisFromIla;
 
         public FloatIisImpl(final FloatIla ila) {
-            iisFromIla = new IisFromIla<>(
-                    ila, (array, offset, ilaStart, length) -> ila.get(array, offset, ilaStart, length));
+            iisFromIla = new IisFromIla<>(ila, FloatIla::get);
         }
 
         @Override

@@ -75,5 +75,19 @@ final class BooleanIisFromBooleanIlaTest {
             assertThat(iis.skip(1)).isEqualTo(-1);
         }
     }
+
+    @Test
+    void closeTest() throws IOException {
+        final boolean[] expectedArray = new boolean[1];
+        final BooleanIla ila = BooleanIlaFromArray.create(expectedArray);
+
+        try (BooleanIis iis = BooleanIisFromBooleanIla.create(ila)) {
+            // Closing is performed by try-with-resources.
+        }
+
+        assertThatThrownBy(ila::length)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("This object is closed!");
+    }
 }
 // AUTO GENERATED FROM TEMPLATE

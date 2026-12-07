@@ -8,30 +8,33 @@ import tfw.immutable.ila.ImmutableLongArray;
 /**
  * Provides the common implementation for an IIS backed by an ILA.
  *
+ * @param <I> the type of ILA providing the elements.
  * @param <A> the type of array used to read elements from the ILA.
  */
-public final class IisFromIla<A> implements Closeable {
+public final class IisFromIla<I extends ImmutableLongArray, A> implements Closeable {
     /**
      * Performs the type-specific read from an ILA.
      *
+     * @param <I> the type of ILA providing the elements.
      * @param <A> the type of array used to receive the elements.
      */
     @FunctionalInterface
-    public interface IlaReader<A> {
+    public interface IlaReader<I extends ImmutableLongArray, A> {
         /**
          * Reads elements from the ILA into the supplied array.
          *
+         * @param ila the ILA providing the elements.
          * @param array the destination array.
          * @param offset the destination array offset.
          * @param ilaStart the starting index in the ILA.
          * @param length the number of elements to read.
          * @throws IOException if an I/O error occurs.
          */
-        void typedRead(A array, int offset, long ilaStart, int length) throws IOException;
+        void typedRead(I ila, A array, int offset, long ilaStart, int length) throws IOException;
     }
 
-    private final ImmutableLongArray ila;
-    private final IlaReader<A> ilaReader;
+    private final I ila;
+    private final IlaReader<I, A> ilaReader;
 
     private long index = 0;
     private boolean closed = false;
@@ -42,7 +45,7 @@ public final class IisFromIla<A> implements Closeable {
      * @param ila the ILA providing the elements.
      * @param ilaReader the type-specific reader.
      */
-    public IisFromIla(final ImmutableLongArray ila, final IlaReader<A> ilaReader) {
+    public IisFromIla(final I ila, final IlaReader<I, A> ilaReader) {
         Argument.assertNotNull(ila, "ila");
         Argument.assertNotNull(ilaReader, "ilaReader");
 
@@ -92,7 +95,7 @@ public final class IisFromIla<A> implements Closeable {
 
         final int elementsToGet = (int) Math.min(ilaLength - index, length);
 
-        ilaReader.typedRead(array, offset, index, elementsToGet);
+        ilaReader.typedRead(ila, array, offset, index, elementsToGet);
 
         index += elementsToGet;
 
