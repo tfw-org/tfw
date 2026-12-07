@@ -57,15 +57,37 @@ final class ByteIisFromByteIlaTest {
     @Test
     void skipTest() throws IOException {
         final byte[] expectedArray = new byte[12];
-        final ByteIla ila = ByteIlaFromArray.create(expectedArray);
+        final ByteIla ila1 = ByteIlaFromArray.create(expectedArray);
 
-        try (ByteIis iis = ByteIisFromByteIla.create(ila)) {
+        try (ByteIis iis = ByteIisFromByteIla.create(ila1)) {
             for (int i = 0; i < 4; i++) {
                 assertThat(iis.skip(expectedArray.length / 4)).isEqualTo(expectedArray.length / 4);
             }
 
             assertThat(iis.skip(1)).isEqualTo(-1);
         }
+
+        final ByteIla ila2 = ByteIlaFromArray.create(expectedArray);
+
+        try (ByteIis iis = ByteIisFromByteIla.create(ila2)) {
+            assertThat(iis.skip(1)).isEqualTo(1);
+            assertThat(iis.skip(Long.MAX_VALUE)).isEqualTo(expectedArray.length - 1);
+            assertThat(iis.skip(1)).isEqualTo(-1);
+        }
+    }
+
+    @Test
+    void closeTest() throws IOException {
+        final byte[] expectedArray = new byte[1];
+        final ByteIla ila = ByteIlaFromArray.create(expectedArray);
+
+        try (ByteIis iis = ByteIisFromByteIla.create(ila)) {
+            // Closing is performed by try-with-resources.
+        }
+
+        assertThatThrownBy(ila::length)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("This object is closed!");
     }
 }
 // AUTO GENERATED FROM TEMPLATE

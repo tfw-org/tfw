@@ -57,15 +57,37 @@ final class DoubleIisFromDoubleIlaTest {
     @Test
     void skipTest() throws IOException {
         final double[] expectedArray = new double[12];
-        final DoubleIla ila = DoubleIlaFromArray.create(expectedArray);
+        final DoubleIla ila1 = DoubleIlaFromArray.create(expectedArray);
 
-        try (DoubleIis iis = DoubleIisFromDoubleIla.create(ila)) {
+        try (DoubleIis iis = DoubleIisFromDoubleIla.create(ila1)) {
             for (int i = 0; i < 4; i++) {
                 assertThat(iis.skip(expectedArray.length / 4)).isEqualTo(expectedArray.length / 4);
             }
 
             assertThat(iis.skip(1)).isEqualTo(-1);
         }
+
+        final DoubleIla ila2 = DoubleIlaFromArray.create(expectedArray);
+
+        try (DoubleIis iis = DoubleIisFromDoubleIla.create(ila2)) {
+            assertThat(iis.skip(1)).isEqualTo(1);
+            assertThat(iis.skip(Long.MAX_VALUE)).isEqualTo(expectedArray.length - 1);
+            assertThat(iis.skip(1)).isEqualTo(-1);
+        }
+    }
+
+    @Test
+    void closeTest() throws IOException {
+        final double[] expectedArray = new double[1];
+        final DoubleIla ila = DoubleIlaFromArray.create(expectedArray);
+
+        try (DoubleIis iis = DoubleIisFromDoubleIla.create(ila)) {
+            // Closing is performed by try-with-resources.
+        }
+
+        assertThatThrownBy(ila::length)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("This object is closed!");
     }
 }
 // AUTO GENERATED FROM TEMPLATE

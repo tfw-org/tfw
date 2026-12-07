@@ -58,14 +58,36 @@ final class ${NAME}IisFrom${NAME}IlaTest {
     @Test
     void skipTest() throws IOException {
         final ${TYPE}[] expectedArray = new ${TYPE}[12];
-        final ${NAME}Ila${TEMPLATE} ila = ${NAME}IlaFromArray.create(expectedArray);
+        final ${NAME}Ila${TEMPLATE} ila1 = ${NAME}IlaFromArray.create(expectedArray);
 
-        try (${NAME}Iis${TEMPLATE} iis = ${NAME}IisFrom${NAME}Ila.create(ila)) {
+        try (${NAME}Iis${TEMPLATE} iis = ${NAME}IisFrom${NAME}Ila.create(ila1)) {
             for (int i = 0; i < 4; i++) {
                 assertThat(iis.skip(expectedArray.length / 4)).isEqualTo(expectedArray.length / 4);
             }
 
             assertThat(iis.skip(1)).isEqualTo(-1);
         }
+
+        final ${NAME}Ila${TEMPLATE} ila2 = ${NAME}IlaFromArray.create(expectedArray);
+
+        try (${NAME}Iis${TEMPLATE} iis = ${NAME}IisFrom${NAME}Ila.create(ila2)) {
+            assertThat(iis.skip(1)).isEqualTo(1);
+            assertThat(iis.skip(Long.MAX_VALUE)).isEqualTo(expectedArray.length - 1);
+            assertThat(iis.skip(1)).isEqualTo(-1);
+        }
+    }
+
+    @Test
+    void closeTest() throws IOException {
+        final ${TYPE}[] expectedArray = new ${TYPE}[1];
+        final ${NAME}Ila${TEMPLATE} ila = ${NAME}IlaFromArray.create(expectedArray);
+
+        try (${NAME}Iis${TEMPLATE} iis = ${NAME}IisFrom${NAME}Ila.create(ila)) {
+            // Closing is performed by try-with-resources.
+        }
+
+        assertThatThrownBy(ila::length)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("This object is closed!");
     }
 }

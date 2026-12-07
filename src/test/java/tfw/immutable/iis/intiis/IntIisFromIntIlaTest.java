@@ -57,15 +57,37 @@ final class IntIisFromIntIlaTest {
     @Test
     void skipTest() throws IOException {
         final int[] expectedArray = new int[12];
-        final IntIla ila = IntIlaFromArray.create(expectedArray);
+        final IntIla ila1 = IntIlaFromArray.create(expectedArray);
 
-        try (IntIis iis = IntIisFromIntIla.create(ila)) {
+        try (IntIis iis = IntIisFromIntIla.create(ila1)) {
             for (int i = 0; i < 4; i++) {
                 assertThat(iis.skip(expectedArray.length / 4)).isEqualTo(expectedArray.length / 4);
             }
 
             assertThat(iis.skip(1)).isEqualTo(-1);
         }
+
+        final IntIla ila2 = IntIlaFromArray.create(expectedArray);
+
+        try (IntIis iis = IntIisFromIntIla.create(ila2)) {
+            assertThat(iis.skip(1)).isEqualTo(1);
+            assertThat(iis.skip(Long.MAX_VALUE)).isEqualTo(expectedArray.length - 1);
+            assertThat(iis.skip(1)).isEqualTo(-1);
+        }
+    }
+
+    @Test
+    void closeTest() throws IOException {
+        final int[] expectedArray = new int[1];
+        final IntIla ila = IntIlaFromArray.create(expectedArray);
+
+        try (IntIis iis = IntIisFromIntIla.create(ila)) {
+            // Closing is performed by try-with-resources.
+        }
+
+        assertThatThrownBy(ila::length)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("This object is closed!");
     }
 }
 // AUTO GENERATED FROM TEMPLATE

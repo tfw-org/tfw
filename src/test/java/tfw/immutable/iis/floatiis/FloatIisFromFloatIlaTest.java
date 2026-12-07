@@ -57,15 +57,37 @@ final class FloatIisFromFloatIlaTest {
     @Test
     void skipTest() throws IOException {
         final float[] expectedArray = new float[12];
-        final FloatIla ila = FloatIlaFromArray.create(expectedArray);
+        final FloatIla ila1 = FloatIlaFromArray.create(expectedArray);
 
-        try (FloatIis iis = FloatIisFromFloatIla.create(ila)) {
+        try (FloatIis iis = FloatIisFromFloatIla.create(ila1)) {
             for (int i = 0; i < 4; i++) {
                 assertThat(iis.skip(expectedArray.length / 4)).isEqualTo(expectedArray.length / 4);
             }
 
             assertThat(iis.skip(1)).isEqualTo(-1);
         }
+
+        final FloatIla ila2 = FloatIlaFromArray.create(expectedArray);
+
+        try (FloatIis iis = FloatIisFromFloatIla.create(ila2)) {
+            assertThat(iis.skip(1)).isEqualTo(1);
+            assertThat(iis.skip(Long.MAX_VALUE)).isEqualTo(expectedArray.length - 1);
+            assertThat(iis.skip(1)).isEqualTo(-1);
+        }
+    }
+
+    @Test
+    void closeTest() throws IOException {
+        final float[] expectedArray = new float[1];
+        final FloatIla ila = FloatIlaFromArray.create(expectedArray);
+
+        try (FloatIis iis = FloatIisFromFloatIla.create(ila)) {
+            // Closing is performed by try-with-resources.
+        }
+
+        assertThatThrownBy(ila::length)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("This object is closed!");
     }
 }
 // AUTO GENERATED FROM TEMPLATE
