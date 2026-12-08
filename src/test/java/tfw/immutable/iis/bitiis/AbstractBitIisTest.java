@@ -43,8 +43,25 @@ final class AbstractBitIisTest {
         assertThat(ti.isCloseCalled()).isFalse();
     }
 
+    @Test
+    void closeFailureTest() throws IOException {
+        final TestBitIis ti = new TestBitIis();
+
+        ti.setFailClose(true);
+
+        assertThatThrownBy(ti::close).isInstanceOf(IOException.class).hasMessage("Close failed");
+
+        ti.setFailClose(false);
+        ti.close();
+
+        assertThat(ti.closeCalls).isEqualTo(1);
+        assertThat(ti.read(new long[1], 0, 1)).isEqualTo(-1);
+    }
+
     private static class TestBitIis extends AbstractBitIis {
         private boolean closeCalled = false;
+        private boolean failClose = false;
+        private int closeCalls = 0;
 
         public void setCloseCalled(final boolean closeCalled) {
             this.closeCalled = closeCalled;
@@ -54,9 +71,18 @@ final class AbstractBitIisTest {
             return closeCalled;
         }
 
+        public void setFailClose(final boolean failClose) {
+            this.failClose = failClose;
+        }
+
         @Override
         protected void closeImpl() throws IOException {
             closeCalled = true;
+            closeCalls++;
+
+            if (failClose) {
+                throw new IOException("Close failed");
+            }
         }
 
         @Override

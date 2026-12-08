@@ -3,6 +3,7 @@ package tfw.immutable.iis.functions;
 import java.io.Closeable;
 import java.io.IOException;
 import tfw.check.Argument;
+import tfw.check.ClosedManager;
 import tfw.immutable.ila.ImmutableLongArray;
 
 /**
@@ -37,7 +38,7 @@ public final class IisFromIla<I extends ImmutableLongArray, A> implements Closea
     private final IlaReader<I, A> ilaReader;
 
     private long index = 0;
-    private boolean closed = false;
+    private final ClosedManager closedManager = new ClosedManager();
 
     /**
      * Creates an IIS implementation backed by the supplied ILA.
@@ -60,8 +61,7 @@ public final class IisFromIla<I extends ImmutableLongArray, A> implements Closea
      */
     @Override
     public void close() throws IOException {
-        if (!closed) {
-            closed = true;
+        if (closedManager.close()) {
             ila.close();
         }
     }
@@ -80,7 +80,7 @@ public final class IisFromIla<I extends ImmutableLongArray, A> implements Closea
         Argument.assertNotLessThan(offset, 0, "offset");
         Argument.assertNotLessThan(length, 0, "length");
 
-        if (closed) {
+        if (closedManager.isClosed()) {
             return -1;
         }
         if (length == 0) {
@@ -110,7 +110,7 @@ public final class IisFromIla<I extends ImmutableLongArray, A> implements Closea
      * @throws IOException if an I/O error occurs.
      */
     public long skip(final long n) throws IOException {
-        if (closed) {
+        if (closedManager.isClosed()) {
             return -1;
         }
         if (n < 1) {

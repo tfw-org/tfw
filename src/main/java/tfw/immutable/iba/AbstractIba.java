@@ -25,7 +25,7 @@ public abstract class AbstractIba implements ImmutableBigIntegerArray {
         return lengthImpl();
     }
 
-    protected void checkClosed() {
+    protected final void checkClosed() {
         closedManager.checkClosed();
     }
 }

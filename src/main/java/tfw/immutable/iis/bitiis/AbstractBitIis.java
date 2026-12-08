@@ -2,6 +2,7 @@ package tfw.immutable.iis.bitiis;
 
 import java.io.IOException;
 import tfw.check.Argument;
+import tfw.check.ClosedManager;
 
 /**
  * This class is an optional abstract class that implements BitIis and provides
@@ -35,13 +36,11 @@ public abstract class AbstractBitIis implements BitIis {
      */
     protected abstract long skipImpl(long n) throws IOException;
 
-    private boolean closed = false;
+    private final ClosedManager closedManager = new ClosedManager();
 
     @Override
-    public void close() throws IOException {
-        if (!closed) {
-            closed = true;
-
+    public final void close() throws IOException {
+        if (closedManager.close()) {
             closeImpl();
         }
     }
@@ -55,7 +54,7 @@ public abstract class AbstractBitIis implements BitIis {
         Argument.assertNotLessThan(lengthInBits, 0, "lengthInBits");
         Argument.assertLessThan(lengthInBits, MAX_BITS_IN_ARRAY, "lengthInBits", "BitsIis.MAX_BITS_IN_ARRAY");
 
-        if (closed) {
+        if (closedManager.isClosed()) {
             return -1;
         }
         if (lengthInBits == 0) {
@@ -67,7 +66,7 @@ public abstract class AbstractBitIis implements BitIis {
 
     @Override
     public final long skip(final long numberOfBIts) throws IOException {
-        if (closed) {
+        if (closedManager.isClosed()) {
             return -1;
         }
         if (numberOfBIts < 1) {

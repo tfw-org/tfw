@@ -3,6 +3,7 @@ package tfw.immutable.iis;
 import java.io.IOException;
 import java.math.BigInteger;
 import tfw.check.Argument;
+import tfw.check.ClosedManager;
 
 public abstract class AbstractIis {
     private static final BigInteger NEGATIVE_ONE = BigInteger.valueOf(-1);
@@ -24,12 +25,10 @@ public abstract class AbstractIis {
      */
     protected abstract long skipImpl(long n) throws IOException;
 
-    protected boolean closed = false;
+    private final ClosedManager closedManager = new ClosedManager();
 
     public final void close() throws IOException {
-        if (!closed) {
-            closed = true;
-
+        if (closedManager.close()) {
             closeImpl();
         }
     }
@@ -39,7 +38,7 @@ public abstract class AbstractIis {
         Argument.assertNotLessThan(offset, 0, "offset");
         Argument.assertNotLessThan(length, 0, "length");
 
-        if (closed) {
+        if (closedManager.isClosed()) {
             return NEGATIVE_ONE;
         }
         if (length == 0) {
@@ -50,7 +49,7 @@ public abstract class AbstractIis {
     }
 
     public final long skip(final long n) throws IOException {
-        if (closed) {
+        if (closedManager.isClosed()) {
             return -1;
         }
         if (n < 1) {
