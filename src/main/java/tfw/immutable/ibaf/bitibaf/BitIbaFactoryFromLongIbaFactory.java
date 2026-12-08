@@ -11,8 +11,7 @@ public final class BitIbaFactoryFromLongIbaFactory {
     private BitIbaFactoryFromLongIbaFactory() {}
 
     public static BitIbaFactory create(
-            final LongIbaFactory longIbaFactory, final int firstLongOffsetInBits, final BigInteger lengthInBits)
-            throws IOException {
+            final LongIbaFactory longIbaFactory, final int firstLongOffsetInBits, final BigInteger lengthInBits) {
         Arguments.checkNotNull(longIbaFactory, "longIbaFactory");
 
         return () -> {
