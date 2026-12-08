@@ -1,5 +1,6 @@
 package tfw.immutable.ibaf.charibaf;
 
+import java.io.IOException;
 import tfw.immutable.iba.chariba.CharIba;
 
 /**
@@ -11,6 +12,6 @@ public interface CharIbaFactory {
      *
      * @return the CharIba object.
      */
-    CharIba create();
+    CharIba create() throws IOException;
 }
 // AUTO GENERATED FROM TEMPLATE

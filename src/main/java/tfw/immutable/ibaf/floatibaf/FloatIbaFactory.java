@@ -1,5 +1,6 @@
 package tfw.immutable.ibaf.floatibaf;
 
+import java.io.IOException;
 import tfw.immutable.iba.floatiba.FloatIba;
 
 /**
@@ -11,6 +12,6 @@ public interface FloatIbaFactory {
      *
      * @return the FloatIba object.
      */
-    FloatIba create();
+    FloatIba create() throws IOException;
 }
 // AUTO GENERATED FROM TEMPLATE

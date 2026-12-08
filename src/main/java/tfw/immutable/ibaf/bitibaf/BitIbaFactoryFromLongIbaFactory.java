@@ -7,11 +7,12 @@ import tfw.immutable.iba.bitiba.BitIbaFromLongIba;
 import tfw.immutable.iba.longiba.LongIba;
 import tfw.immutable.ibaf.longibaf.LongIbaFactory;
 
-public class BitIbaFactoryFromLongIbaFactory {
+public final class BitIbaFactoryFromLongIbaFactory {
     private BitIbaFactoryFromLongIbaFactory() {}
 
     public static BitIbaFactory create(
-            final LongIbaFactory longIbaFactory, final int firstLongOffsetInBits, final BigInteger lengthInBits) {
+            final LongIbaFactory longIbaFactory, final int firstLongOffsetInBits, final BigInteger lengthInBits)
+            throws IOException {
         Arguments.checkNotNull(longIbaFactory, "longIbaFactory");
 
         return () -> {
@@ -19,7 +20,7 @@ public class BitIbaFactoryFromLongIbaFactory {
 
             try {
                 return BitIbaFromLongIba.create(longIba, firstLongOffsetInBits, lengthInBits);
-            } catch (final RuntimeException exception) {
+            } catch (final IOException | RuntimeException exception) {
                 if (longIba != null) {
                     try {
                         longIba.close();

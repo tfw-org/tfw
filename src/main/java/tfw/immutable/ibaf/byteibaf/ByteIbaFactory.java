@@ -1,5 +1,6 @@
 package tfw.immutable.ibaf.byteibaf;
 
+import java.io.IOException;
 import tfw.immutable.iba.byteiba.ByteIba;
 
 /**
@@ -11,6 +12,6 @@ public interface ByteIbaFactory {
      *
      * @return the ByteIba object.
      */
-    ByteIba create();
+    ByteIba create() throws IOException;
 }
 // AUTO GENERATED FROM TEMPLATE

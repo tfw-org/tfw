@@ -1,5 +1,6 @@
 package tfw.immutable.ibaf.longibaf;
 
+import java.io.IOException;
 import tfw.immutable.iba.longiba.LongIba;
 
 /**
@@ -11,6 +12,6 @@ public interface LongIbaFactory {
      *
      * @return the LongIba object.
      */
-    LongIba create();
+    LongIba create() throws IOException;
 }
 // AUTO GENERATED FROM TEMPLATE

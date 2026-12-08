@@ -2,7 +2,7 @@ package tfw.immutable.ibaf.floatibaf;
 
 import tfw.immutable.iba.floatiba.FloatIbaFromArray;
 
-public class FloatIbaFactoryFromArray {
+public final class FloatIbaFactoryFromArray {
     private FloatIbaFactoryFromArray() {}
 
     /**

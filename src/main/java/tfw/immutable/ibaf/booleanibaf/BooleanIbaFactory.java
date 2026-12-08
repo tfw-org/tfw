@@ -1,5 +1,6 @@
 package tfw.immutable.ibaf.booleanibaf;
 
+import java.io.IOException;
 import tfw.immutable.iba.booleaniba.BooleanIba;
 
 /**
@@ -11,6 +12,6 @@ public interface BooleanIbaFactory {
      *
      * @return the BooleanIba object.
      */
-    BooleanIba create();
+    BooleanIba create() throws IOException;
 }
 // AUTO GENERATED FROM TEMPLATE

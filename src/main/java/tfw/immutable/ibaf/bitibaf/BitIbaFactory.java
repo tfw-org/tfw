@@ -1,5 +1,6 @@
 package tfw.immutable.ibaf.bitibaf;
 
+import java.io.IOException;
 import tfw.immutable.iba.bitiba.BitIba;
 
 /**
@@ -11,5 +12,5 @@ public interface BitIbaFactory {
      *
      * @return the BitIba object.
      */
-    BitIba create();
+    BitIba create() throws IOException;
 }

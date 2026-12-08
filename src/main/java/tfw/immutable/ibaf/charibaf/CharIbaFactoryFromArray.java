@@ -2,7 +2,7 @@ package tfw.immutable.ibaf.charibaf;
 
 import tfw.immutable.iba.chariba.CharIbaFromArray;
 
-public class CharIbaFactoryFromArray {
+public final class CharIbaFactoryFromArray {
     private CharIbaFactoryFromArray() {}
 
     /**

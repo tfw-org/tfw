@@ -12,7 +12,8 @@ public final class BitIbaFromLongIba {
 
     private BitIbaFromLongIba() {}
 
-    public static BitIba create(final LongIba longIba, final int firstLongOffsetInBits, final BigInteger lengthInBits) {
+    public static BitIba create(final LongIba longIba, final int firstLongOffsetInBits, final BigInteger lengthInBits)
+            throws IOException {
         return new BitIbaImpl(longIba, firstLongOffsetInBits, lengthInBits);
     }
 
@@ -21,7 +22,8 @@ public final class BitIbaFromLongIba {
         private final int firstLongOffsetInBits;
         private final BigInteger lengthInBits;
 
-        public BitIbaImpl(final LongIba longIba, final int firstLongOffsetInBits, final BigInteger lengthInBits) {
+        public BitIbaImpl(final LongIba longIba, final int firstLongOffsetInBits, final BigInteger lengthInBits)
+                throws IOException {
             Arguments.checkNotNull(longIba, "longIba");
             Arguments.checkGreaterThanOrEqual(firstLongOffsetInBits, "firstLongOffsetInBits", 0);
             Arguments.checkLessThanOrEqual(firstLongOffsetInBits, "firstLongOffsetInBits", 63);
@@ -31,11 +33,7 @@ public final class BitIbaFromLongIba {
             final BigInteger requiredLongCount = requiredLengthInLongs(firstLongOffsetInBits, lengthInBits);
 
             if (requiredLongCount.signum() > 0) {
-                try {
-                    Arguments.checkLessThanOrEqual(requiredLongCount, "requiredLongCount", longIba.length());
-                } catch (final IOException exception) {
-                    throw new IllegalArgumentException("Could not get longIba length!", exception);
-                }
+                Arguments.checkLessThanOrEqual(requiredLongCount, "requiredLongCount", longIba.length());
             }
 
             this.longIba = longIba;

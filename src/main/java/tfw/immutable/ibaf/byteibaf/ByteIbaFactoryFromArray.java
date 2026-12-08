@@ -2,7 +2,7 @@ package tfw.immutable.ibaf.byteibaf;
 
 import tfw.immutable.iba.byteiba.ByteIbaFromArray;
 
-public class ByteIbaFactoryFromArray {
+public final class ByteIbaFactoryFromArray {
     private ByteIbaFactoryFromArray() {}
 
     /**
