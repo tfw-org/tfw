@@ -26,7 +26,7 @@ final class BitIbaFactoryFromLongIbaFactoryTest {
     }
 
     @Test
-    void parameterTest() {
+    void parameterTest() throws Exception {
         final LongIbaFactory longIbaFactory = LongIbaFactoryFromArray.create(new long[2]);
 
         final BitIbaFactory negativeOffsetFactory = BitIbaFactoryFromLongIbaFactory.create(longIbaFactory, -1, TEN);
@@ -100,7 +100,7 @@ final class BitIbaFactoryFromLongIbaFactoryTest {
     }
 
     @Test
-    void failedCreateClosesLongIbaTest() {
+    void failedCreateClosesLongIbaTest() throws Exception {
         final LongIba[] createdLongIba = new LongIba[1];
 
         final LongIbaFactory longIbaFactory = () -> {
@@ -120,7 +120,7 @@ final class BitIbaFactoryFromLongIbaFactoryTest {
     }
 
     @Test
-    void failedCreateSuppressesCloseExceptionTest() {
+    void failedCreateSuppressesCloseExceptionTest() throws Exception {
         final LongIba delegate = LongIbaFromArray.create(new long[] {0x0123456789ABCDEFL});
         final IOException closeException = new IOException("close failed");
 
@@ -153,7 +153,7 @@ final class BitIbaFactoryFromLongIbaFactoryTest {
     }
 
     @Test
-    void nullLongIbaTest() {
+    void nullLongIbaTest() throws Exception {
         final LongIbaFactory longIbaFactory = () -> null;
 
         final BitIbaFactory bitIbaFactory = BitIbaFactoryFromLongIbaFactory.create(longIbaFactory, 0, TEN);
@@ -164,7 +164,7 @@ final class BitIbaFactoryFromLongIbaFactoryTest {
     }
 
     @Test
-    void failedCreateSuppressesRuntimeCloseExceptionTest() {
+    void failedCreateSuppressesRuntimeCloseExceptionTest() throws Exception {
         final LongIba delegate = LongIbaFromArray.create(new long[] {0x0123456789ABCDEFL});
         final RuntimeException closeException = new RuntimeException("close failed");
 
