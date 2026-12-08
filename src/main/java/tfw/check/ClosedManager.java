@@ -13,6 +13,10 @@ public class ClosedManager {
         return false;
     }
 
+    public boolean isClosed() {
+        return closed;
+    }
+
     public void checkClosed() {
         if (closed) {
             throw new IllegalStateException("This object is closed!");

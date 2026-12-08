@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.io.IOException;
 import org.junit.jupiter.api.Test;
+import tfw.immutable.ila.booleanila.AbstractBooleanIla;
 import tfw.immutable.ila.booleanila.BooleanIla;
 import tfw.immutable.ila.booleanila.BooleanIlaFromArray;
 
@@ -113,5 +114,51 @@ final class IisFromIlaTest {
         assertThat(iis.read(new boolean[1], 0, 0)).isEqualTo(-1);
         assertThat(iis.skip(1)).isEqualTo(-1);
         assertThat(iis.skip(0)).isEqualTo(-1);
+    }
+
+    @Test
+    void closeFailureTest() throws IOException {
+        final FailingCloseBooleanIla ila = new FailingCloseBooleanIla();
+        final IisFromIla<BooleanIla, boolean[]> iis = new IisFromIla<>(ila, BooleanIla::get);
+
+        assertThatThrownBy(iis::close).isInstanceOf(IOException.class).hasMessage("Close failed");
+
+        ila.setFailClose(false);
+        iis.close();
+
+        assertThat(ila.getCloseCalls()).isEqualTo(1);
+        assertThat(iis.read(new boolean[1], 0, 1)).isEqualTo(-1);
+    }
+
+    private static final class FailingCloseBooleanIla extends AbstractBooleanIla {
+        private boolean failClose = true;
+        private int closeCalls = 0;
+
+        void setFailClose(final boolean failClose) {
+            this.failClose = failClose;
+        }
+
+        int getCloseCalls() {
+            return closeCalls;
+        }
+
+        @Override
+        protected void closeImpl() throws IOException {
+            closeCalls++;
+
+            if (failClose) {
+                throw new IOException("Close failed");
+            }
+        }
+
+        @Override
+        protected long lengthImpl() {
+            return 0;
+        }
+
+        @Override
+        protected void getImpl(final boolean[] array, final int offset, final long start, final int length) {
+            // No elements are needed by this test.
+        }
     }
 }

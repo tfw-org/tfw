@@ -30,7 +30,7 @@ public abstract class AbstractIla implements ImmutableLongArray {
         ImmutableLongArrayUtil.boundsCheck(length(), arrayLength, offset, start, length);
     }
 
-    protected void checkClosed() {
+    protected final void checkClosed() {
         closedManager.checkClosed();
     }
 }
