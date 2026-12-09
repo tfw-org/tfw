@@ -35,7 +35,7 @@ public final class BitIisFromBitIla {
 
             final int elementsToGet = (int) Math.min(ila.lengthInBits() - index, lengthInBits);
 
-            ila.get(array, (int) offsetInBits, index, elementsToGet);
+            ila.get(array, offsetInBits, index, elementsToGet);
 
             index += elementsToGet;
 
