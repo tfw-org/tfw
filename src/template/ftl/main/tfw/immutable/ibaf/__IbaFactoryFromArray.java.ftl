@@ -3,7 +3,7 @@ package ${PACKAGE};
 
 import tfw.immutable.iba.${LOWER_NAME}iba.${NAME}IbaFromArray;
 
-public class ${NAME}IbaFactoryFromArray {
+public final class ${NAME}IbaFactoryFromArray {
     private ${NAME}IbaFactoryFromArray() {}
 
     /**

@@ -120,6 +120,75 @@ final class BitIbaFactoryFromLongIbaFactoryTest {
     }
 
     @Test
+    void failedCreateWithIOExceptionClosesLongIbaTest() {
+        final LongIba delegate = LongIbaFromArray.create(new long[] {0x0123456789ABCDEFL});
+        final IOException lengthException = new IOException("length failed");
+
+        final LongIba longIba = new LongIba() {
+            @Override
+            public BigInteger length() throws IOException {
+                throw lengthException;
+            }
+
+            @Override
+            public void get(final long[] array, final int arrayOffset, final BigInteger ibaStart, final int length)
+                    throws IOException {
+                delegate.get(array, arrayOffset, ibaStart, length);
+            }
+
+            @Override
+            public void close() throws IOException {
+                delegate.close();
+            }
+        };
+
+        final LongIbaFactory longIbaFactory = () -> longIba;
+        final BitIbaFactory bitIbaFactory = BitIbaFactoryFromLongIbaFactory.create(longIbaFactory, 0, TEN);
+
+        assertThatThrownBy(bitIbaFactory::create).isSameAs(lengthException);
+
+        assertThatThrownBy(() -> longIba.get(new long[1], 0, ZERO, 1))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("This object is closed!");
+    }
+
+    @Test
+    void failedCreateSuppressesSameIOExceptionTest() {
+        final LongIba delegate = LongIbaFromArray.create(new long[] {0x0123456789ABCDEFL});
+        final IOException exception = new IOException("length and close failed");
+
+        final LongIba longIba = new LongIba() {
+            @Override
+            public BigInteger length() throws IOException {
+                throw exception;
+            }
+
+            @Override
+            public void get(final long[] array, final int arrayOffset, final BigInteger ibaStart, final int length)
+                    throws IOException {
+                delegate.get(array, arrayOffset, ibaStart, length);
+            }
+
+            @Override
+            public void close() throws IOException {
+                delegate.close();
+                throw exception;
+            }
+        };
+
+        final LongIbaFactory longIbaFactory = () -> longIba;
+        final BitIbaFactory bitIbaFactory = BitIbaFactoryFromLongIbaFactory.create(longIbaFactory, 0, TEN);
+
+        assertThatThrownBy(bitIbaFactory::create)
+                .isSameAs(exception)
+                .satisfies(actual -> assertThat(actual.getSuppressed()).isEmpty());
+
+        assertThatThrownBy(() -> longIba.get(new long[1], 0, ZERO, 1))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("This object is closed!");
+    }
+
+    @Test
     void failedCreateSuppressesCloseExceptionTest() {
         final LongIba delegate = LongIbaFromArray.create(new long[] {0x0123456789ABCDEFL});
         final IOException closeException = new IOException("close failed");

@@ -2,7 +2,7 @@ package tfw.immutable.ibaf.longibaf;
 
 import tfw.immutable.iba.longiba.LongIbaFromArray;
 
-public class LongIbaFactoryFromArray {
+public final class LongIbaFactoryFromArray {
     private LongIbaFactoryFromArray() {}
 
     /**

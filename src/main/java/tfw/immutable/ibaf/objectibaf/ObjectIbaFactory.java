@@ -1,5 +1,6 @@
 package tfw.immutable.ibaf.objectibaf;
 
+import java.io.IOException;
 import tfw.immutable.iba.objectiba.ObjectIba;
 
 /**
@@ -11,6 +12,6 @@ public interface ObjectIbaFactory<T> {
      *
      * @return the ObjectIba object.
      */
-    ObjectIba<T> create();
+    ObjectIba<T> create() throws IOException;
 }
 // AUTO GENERATED FROM TEMPLATE

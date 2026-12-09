@@ -1,5 +1,6 @@
 package tfw.immutable.ibaf.doubleibaf;
 
+import java.io.IOException;
 import tfw.immutable.iba.doubleiba.DoubleIba;
 
 /**
@@ -11,6 +12,6 @@ public interface DoubleIbaFactory {
      *
      * @return the DoubleIba object.
      */
-    DoubleIba create();
+    DoubleIba create() throws IOException;
 }
 // AUTO GENERATED FROM TEMPLATE

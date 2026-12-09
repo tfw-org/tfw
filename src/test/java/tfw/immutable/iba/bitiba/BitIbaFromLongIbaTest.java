@@ -169,12 +169,12 @@ class BitIbaFromLongIbaTest {
 
     @Test
     void lengthIOExceptionTest() {
-        final IOException cause = new IOException("Could not determine length!");
+        final IOException exception = new IOException("Could not determine length!");
 
         final LongIba longIba = new LongIba() {
             @Override
             public BigInteger length() throws IOException {
-                throw cause;
+                throw exception;
             }
 
             @Override
@@ -189,9 +189,7 @@ class BitIbaFromLongIbaTest {
         };
 
         assertThatThrownBy(() -> BitIbaFromLongIba.create(longIba, 0, BigInteger.ONE))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Could not get longIba length!")
-                .hasCause(cause);
+                .isSameAs(exception);
     }
 
     @Test

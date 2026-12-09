@@ -1,6 +1,7 @@
 // booleanibaf,byteibaf,charibaf,doubleibaf,floatibaf,intibaf,longibaf,objectibaf,shortibaf
 package ${PACKAGE};
 
+import java.io.IOException;
 import tfw.immutable.iba.${LOWER_NAME}iba.${NAME}Iba;
 
 /**
@@ -12,5 +13,5 @@ public interface ${NAME}IbaFactory${TEMPLATE} {
      *
      * @return the ${NAME}Iba object.
      */
-    ${NAME}Iba${TEMPLATE} create();
+    ${NAME}Iba${TEMPLATE} create() throws IOException;
 }

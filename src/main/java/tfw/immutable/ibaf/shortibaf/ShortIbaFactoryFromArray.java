@@ -2,7 +2,7 @@ package tfw.immutable.ibaf.shortibaf;
 
 import tfw.immutable.iba.shortiba.ShortIbaFromArray;
 
-public class ShortIbaFactoryFromArray {
+public final class ShortIbaFactoryFromArray {
     private ShortIbaFactoryFromArray() {}
 
     /**

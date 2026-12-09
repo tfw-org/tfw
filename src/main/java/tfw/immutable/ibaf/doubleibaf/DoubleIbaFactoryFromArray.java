@@ -2,7 +2,7 @@ package tfw.immutable.ibaf.doubleibaf;
 
 import tfw.immutable.iba.doubleiba.DoubleIbaFromArray;
 
-public class DoubleIbaFactoryFromArray {
+public final class DoubleIbaFactoryFromArray {
     private DoubleIbaFactoryFromArray() {}
 
     /**

@@ -2,7 +2,7 @@ package tfw.immutable.ibaf.intibaf;
 
 import tfw.immutable.iba.intiba.IntIbaFromArray;
 
-public class IntIbaFactoryFromArray {
+public final class IntIbaFactoryFromArray {
     private IntIbaFactoryFromArray() {}
 
     /**

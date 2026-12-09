@@ -1,5 +1,6 @@
 package tfw.immutable.ibaf.shortibaf;
 
+import java.io.IOException;
 import tfw.immutable.iba.shortiba.ShortIba;
 
 /**
@@ -11,6 +12,6 @@ public interface ShortIbaFactory {
      *
      * @return the ShortIba object.
      */
-    ShortIba create();
+    ShortIba create() throws IOException;
 }
 // AUTO GENERATED FROM TEMPLATE

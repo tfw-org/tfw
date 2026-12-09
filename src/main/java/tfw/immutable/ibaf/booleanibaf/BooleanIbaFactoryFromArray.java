@@ -2,7 +2,7 @@ package tfw.immutable.ibaf.booleanibaf;
 
 import tfw.immutable.iba.booleaniba.BooleanIbaFromArray;
 
-public class BooleanIbaFactoryFromArray {
+public final class BooleanIbaFactoryFromArray {
     private BooleanIbaFactoryFromArray() {}
 
     /**
