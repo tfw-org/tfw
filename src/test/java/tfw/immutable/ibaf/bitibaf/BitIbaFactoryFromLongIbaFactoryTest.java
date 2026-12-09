@@ -153,7 +153,7 @@ final class BitIbaFactoryFromLongIbaFactoryTest {
     }
 
     @Test
-    void failedCreateSuppressesSameIOExceptionTest() throws Exception {
+    void failedCreateSuppressesSameIOExceptionTest() {
         final LongIba delegate = LongIbaFromArray.create(new long[] {0x0123456789ABCDEFL});
         final IOException exception = new IOException("length and close failed");
 
