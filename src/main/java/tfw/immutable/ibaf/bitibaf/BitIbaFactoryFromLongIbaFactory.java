@@ -24,7 +24,9 @@ public final class BitIbaFactoryFromLongIbaFactory {
                     try {
                         longIba.close();
                     } catch (final IOException | RuntimeException closeException) {
-                        exception.addSuppressed(closeException);
+                        if (closeException != exception) {
+                            exception.addSuppressed(closeException);
+                        }
                     }
                 }
 
