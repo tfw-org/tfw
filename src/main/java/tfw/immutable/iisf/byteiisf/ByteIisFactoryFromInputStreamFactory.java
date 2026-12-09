@@ -16,7 +16,7 @@ public final class ByteIisFactoryFromInputStreamFactory {
     private static class ByteIisFactoryImpl implements ByteIisFactory {
         private final InputStreamFactory inputStreamFactory;
 
-        public ByteIisFactoryImpl(final InputStreamFactory inputStreamFactory) {
+        private ByteIisFactoryImpl(final InputStreamFactory inputStreamFactory) {
             Argument.assertNotNull(inputStreamFactory, "inputStreamFactory");
 
             this.inputStreamFactory = inputStreamFactory;

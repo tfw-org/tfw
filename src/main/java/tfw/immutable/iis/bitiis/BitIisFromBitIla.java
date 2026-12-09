@@ -16,7 +16,7 @@ public final class BitIisFromBitIla {
 
         private long index = 0;
 
-        public BitIisImpl(final BitIla ila) {
+        private BitIisImpl(final BitIla ila) {
             Argument.assertNotNull(ila, "ila");
 
             this.ila = ila;

@@ -16,7 +16,7 @@ public final class ObjectIisFactoryFromObjectIla {
     private static class ObjectIisFactoryImpl<T> implements ObjectIisFactory<T> {
         private final ObjectIla<T> ila;
 
-        public ObjectIisFactoryImpl(final ObjectIla<T> ila) {
+        private ObjectIisFactoryImpl(final ObjectIla<T> ila) {
             Argument.assertNotNull(ila, "ila");
 
             this.ila = ila;

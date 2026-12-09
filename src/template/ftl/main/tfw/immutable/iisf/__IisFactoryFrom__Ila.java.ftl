@@ -17,7 +17,7 @@ public final class ${NAME}IisFactoryFrom${NAME}Ila {
     private static class ${NAME}IisFactoryImpl${TEMPLATE} implements ${NAME}IisFactory${TEMPLATE} {
         private final ${NAME}Ila${TEMPLATE} ila;
 
-        public ${NAME}IisFactoryImpl(final ${NAME}Ila${TEMPLATE} ila) {
+        private ${NAME}IisFactoryImpl(final ${NAME}Ila${TEMPLATE} ila) {
             Argument.assertNotNull(ila, "ila");
 
             this.ila = ila;

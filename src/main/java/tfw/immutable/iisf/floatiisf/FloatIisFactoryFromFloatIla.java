@@ -16,7 +16,7 @@ public final class FloatIisFactoryFromFloatIla {
     private static class FloatIisFactoryImpl implements FloatIisFactory {
         private final FloatIla ila;
 
-        public FloatIisFactoryImpl(final FloatIla ila) {
+        private FloatIisFactoryImpl(final FloatIla ila) {
             Argument.assertNotNull(ila, "ila");
 
             this.ila = ila;

@@ -14,7 +14,7 @@ public final class BooleanIisFromBooleanIla {
     private static class BooleanIisImpl extends AbstractBooleanIis {
         private final IisFromIla<BooleanIla, boolean[]> iisFromIla;
 
-        public BooleanIisImpl(final BooleanIla ila) {
+        private BooleanIisImpl(final BooleanIla ila) {
             iisFromIla = new IisFromIla<>(ila, BooleanIla::get);
         }
 

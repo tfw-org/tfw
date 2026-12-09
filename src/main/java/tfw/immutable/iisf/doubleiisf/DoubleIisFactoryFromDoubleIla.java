@@ -16,7 +16,7 @@ public final class DoubleIisFactoryFromDoubleIla {
     private static class DoubleIisFactoryImpl implements DoubleIisFactory {
         private final DoubleIla ila;
 
-        public DoubleIisFactoryImpl(final DoubleIla ila) {
+        private DoubleIisFactoryImpl(final DoubleIla ila) {
             Argument.assertNotNull(ila, "ila");
 
             this.ila = ila;

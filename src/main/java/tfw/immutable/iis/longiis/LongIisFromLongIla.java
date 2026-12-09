@@ -14,7 +14,7 @@ public final class LongIisFromLongIla {
     private static class LongIisImpl extends AbstractLongIis {
         private final IisFromIla<LongIla, long[]> iisFromIla;
 
-        public LongIisImpl(final LongIla ila) {
+        private LongIisImpl(final LongIla ila) {
             iisFromIla = new IisFromIla<>(ila, LongIla::get);
         }
 

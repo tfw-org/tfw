@@ -22,7 +22,7 @@ public final class BitIbaFromLongIba {
         private final int firstLongOffsetInBits;
         private final BigInteger lengthInBits;
 
-        public BitIbaImpl(final LongIba longIba, final int firstLongOffsetInBits, final BigInteger lengthInBits)
+        private BitIbaImpl(final LongIba longIba, final int firstLongOffsetInBits, final BigInteger lengthInBits)
                 throws IOException {
             Arguments.checkNotNull(longIba, "longIba");
             Arguments.checkGreaterThanOrEqual(firstLongOffsetInBits, "firstLongOffsetInBits", 0);

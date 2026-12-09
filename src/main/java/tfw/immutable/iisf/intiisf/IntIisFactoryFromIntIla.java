@@ -16,7 +16,7 @@ public final class IntIisFactoryFromIntIla {
     private static class IntIisFactoryImpl implements IntIisFactory {
         private final IntIla ila;
 
-        public IntIisFactoryImpl(final IntIla ila) {
+        private IntIisFactoryImpl(final IntIla ila) {
             Argument.assertNotNull(ila, "ila");
 
             this.ila = ila;

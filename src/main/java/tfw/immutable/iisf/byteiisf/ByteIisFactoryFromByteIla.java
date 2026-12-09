@@ -16,7 +16,7 @@ public final class ByteIisFactoryFromByteIla {
     private static class ByteIisFactoryImpl implements ByteIisFactory {
         private final ByteIla ila;
 
-        public ByteIisFactoryImpl(final ByteIla ila) {
+        private ByteIisFactoryImpl(final ByteIla ila) {
             Argument.assertNotNull(ila, "ila");
 
             this.ila = ila;
