@@ -14,7 +14,7 @@ public final class ByteIisFromByteIla {
     private static class ByteIisImpl extends AbstractByteIis {
         private final IisFromIla<ByteIla, byte[]> iisFromIla;
 
-        public ByteIisImpl(final ByteIla ila) {
+        private ByteIisImpl(final ByteIla ila) {
             iisFromIla = new IisFromIla<>(ila, ByteIla::get);
         }
 

@@ -16,7 +16,7 @@ public final class ShortIisFactoryFromShortIla {
     private static class ShortIisFactoryImpl implements ShortIisFactory {
         private final ShortIla ila;
 
-        public ShortIisFactoryImpl(final ShortIla ila) {
+        private ShortIisFactoryImpl(final ShortIla ila) {
             Argument.assertNotNull(ila, "ila");
 
             this.ila = ila;

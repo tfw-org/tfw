@@ -14,7 +14,7 @@ public final class FloatIisFromFloatIla {
     private static class FloatIisImpl extends AbstractFloatIis {
         private final IisFromIla<FloatIla, float[]> iisFromIla;
 
-        public FloatIisImpl(final FloatIla ila) {
+        private FloatIisImpl(final FloatIla ila) {
             iisFromIla = new IisFromIla<>(ila, FloatIla::get);
         }
 

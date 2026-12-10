@@ -16,7 +16,7 @@ public final class BitIisFactoryFromBitIla {
     private static class BitIisFactoryImpl implements BitIisFactory {
         private final BitIla ila;
 
-        public BitIisFactoryImpl(final BitIla ila) {
+        private BitIisFactoryImpl(final BitIla ila) {
             Argument.assertNotNull(ila, "ila");
 
             this.ila = ila;

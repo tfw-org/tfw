@@ -14,7 +14,7 @@ public final class CharIisFromCharIla {
     private static class CharIisImpl extends AbstractCharIis {
         private final IisFromIla<CharIla, char[]> iisFromIla;
 
-        public CharIisImpl(final CharIla ila) {
+        private CharIisImpl(final CharIla ila) {
             iisFromIla = new IisFromIla<>(ila, CharIla::get);
         }
 

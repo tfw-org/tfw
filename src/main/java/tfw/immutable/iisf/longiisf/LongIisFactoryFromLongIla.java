@@ -16,7 +16,7 @@ public final class LongIisFactoryFromLongIla {
     private static class LongIisFactoryImpl implements LongIisFactory {
         private final LongIla ila;
 
-        public LongIisFactoryImpl(final LongIla ila) {
+        private LongIisFactoryImpl(final LongIla ila) {
             Argument.assertNotNull(ila, "ila");
 
             this.ila = ila;

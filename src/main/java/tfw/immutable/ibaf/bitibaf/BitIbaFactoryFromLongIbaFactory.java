@@ -24,6 +24,7 @@ public final class BitIbaFactoryFromLongIbaFactory {
                     try {
                         longIba.close();
                     } catch (final IOException | RuntimeException closeException) {
+                        // Identity comparison is required because Throwable.addSuppressed() forbids self-suppression.
                         if (closeException != exception) {
                             exception.addSuppressed(closeException);
                         }

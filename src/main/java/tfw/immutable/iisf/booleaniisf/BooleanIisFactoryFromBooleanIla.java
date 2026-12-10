@@ -16,7 +16,7 @@ public final class BooleanIisFactoryFromBooleanIla {
     private static class BooleanIisFactoryImpl implements BooleanIisFactory {
         private final BooleanIla ila;
 
-        public BooleanIisFactoryImpl(final BooleanIla ila) {
+        private BooleanIisFactoryImpl(final BooleanIla ila) {
             Argument.assertNotNull(ila, "ila");
 
             this.ila = ila;

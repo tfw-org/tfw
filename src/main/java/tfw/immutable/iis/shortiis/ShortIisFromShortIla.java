@@ -14,7 +14,7 @@ public final class ShortIisFromShortIla {
     private static class ShortIisImpl extends AbstractShortIis {
         private final IisFromIla<ShortIla, short[]> iisFromIla;
 
-        public ShortIisImpl(final ShortIla ila) {
+        private ShortIisImpl(final ShortIla ila) {
             iisFromIla = new IisFromIla<>(ila, ShortIla::get);
         }
 

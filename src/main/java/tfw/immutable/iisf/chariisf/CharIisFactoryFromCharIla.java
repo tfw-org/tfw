@@ -16,7 +16,7 @@ public final class CharIisFactoryFromCharIla {
     private static class CharIisFactoryImpl implements CharIisFactory {
         private final CharIla ila;
 
-        public CharIisFactoryImpl(final CharIla ila) {
+        private CharIisFactoryImpl(final CharIla ila) {
             Argument.assertNotNull(ila, "ila");
 
             this.ila = ila;

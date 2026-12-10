@@ -14,7 +14,7 @@ public final class IntIisFromIntIla {
     private static class IntIisImpl extends AbstractIntIis {
         private final IisFromIla<IntIla, int[]> iisFromIla;
 
-        public IntIisImpl(final IntIla ila) {
+        private IntIisImpl(final IntIla ila) {
             iisFromIla = new IisFromIla<>(ila, IntIla::get);
         }
 
