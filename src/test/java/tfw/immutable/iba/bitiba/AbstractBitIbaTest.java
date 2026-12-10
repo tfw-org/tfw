@@ -117,27 +117,27 @@ class AbstractBitIbaTest {
         private BigInteger lastIbaStartInBits;
         private long lastLengthInBits;
 
-        public int getCloseImplCalls() {
+        private int getCloseImplCalls() {
             return closeImplCalls;
         }
 
-        public int getImplCalls() {
+        private int getImplCalls() {
             return getImplCalls;
         }
 
-        public long[] getLastArray() {
+        private long[] getLastArray() {
             return lastArray;
         }
 
-        public long getLastArrayOffsetInBits() {
+        private long getLastArrayOffsetInBits() {
             return lastArrayOffsetInBits;
         }
 
-        public BigInteger getLastIbaStartInBits() {
+        private BigInteger getLastIbaStartInBits() {
             return lastIbaStartInBits;
         }
 
-        public long getLastLengthInBits() {
+        private long getLastLengthInBits() {
             return lastLengthInBits;
         }
 

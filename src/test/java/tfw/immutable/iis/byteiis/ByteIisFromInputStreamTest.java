@@ -63,9 +63,9 @@ final class ByteIisFromInputStreamTest {
     }
 
     private static class TestInputStream extends InputStream {
-        public boolean closeCalled = false;
-        public boolean readCalled = false;
-        public boolean skipCalled = false;
+        private boolean closeCalled = false;
+        private boolean readCalled = false;
+        private boolean skipCalled = false;
 
         @Override
         public void close() throws IOException {

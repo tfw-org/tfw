@@ -19,9 +19,9 @@ final class AbstractBitIisTest {
                     .isInstanceOf(IllegalArgumentException.class);
             assertThatThrownBy(() -> ti.read(array, 0, BitIis.MAX_BITS_IN_ARRAY))
                     .isInstanceOf(IllegalArgumentException.class);
-            assertThat(ti.read(array, 0, 0)).isEqualTo(0);
+            assertThat(ti.read(array, 0, 0)).isZero();
             assertThat(ti.read(array, 0, 1)).isEqualTo(1);
-            assertThat(ti.skip(0)).isEqualTo(0);
+            assertThat(ti.skip(0)).isZero();
             assertThat(ti.skip(1)).isEqualTo(1);
         }
     }
@@ -63,15 +63,15 @@ final class AbstractBitIisTest {
         private boolean failClose = false;
         private int closeCalls = 0;
 
-        public void setCloseCalled(final boolean closeCalled) {
+        private void setCloseCalled(final boolean closeCalled) {
             this.closeCalled = closeCalled;
         }
 
-        public boolean isCloseCalled() {
+        private boolean isCloseCalled() {
             return closeCalled;
         }
 
-        public void setFailClose(final boolean failClose) {
+        private void setFailClose(final boolean failClose) {
             this.failClose = failClose;
         }
 
