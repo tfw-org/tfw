@@ -45,15 +45,15 @@ final class AbstractByteIisTest {
         private boolean closeCalled = false;
         private boolean readCalled = false;
 
-        public void setCloseCalled(final boolean closeCalled) {
+        private void setCloseCalled(final boolean closeCalled) {
             this.closeCalled = closeCalled;
         }
 
-        public boolean isCloseCalled() {
+        private boolean isCloseCalled() {
             return closeCalled;
         }
 
-        public boolean isReadCalled() {
+        private boolean isReadCalled() {
             return readCalled;
         }
 

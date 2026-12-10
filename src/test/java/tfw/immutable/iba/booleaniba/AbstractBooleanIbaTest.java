@@ -93,27 +93,27 @@ class AbstractBooleanIbaTest {
         private BigInteger lastIbaStart;
         private int lastLength;
 
-        public int getCloseImplCalls() {
+        private int getCloseImplCalls() {
             return closeImplCalls;
         }
 
-        public int getImplCalls() {
+        private int getImplCalls() {
             return getImplCalls;
         }
 
-        public boolean[] getLastArray() {
+        private boolean[] getLastArray() {
             return lastArray;
         }
 
-        public int getLastArrayOffset() {
+        private int getLastArrayOffset() {
             return lastArrayOffset;
         }
 
-        public BigInteger getLastIbaStart() {
+        private BigInteger getLastIbaStart() {
             return lastIbaStart;
         }
 
-        public int getLastLength() {
+        private int getLastLength() {
             return lastLength;
         }
 
