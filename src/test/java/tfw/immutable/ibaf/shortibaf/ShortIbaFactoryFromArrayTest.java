@@ -12,11 +12,10 @@ final class ShortIbaFactoryFromArrayTest {
     void createTest() throws Exception {
         final short[] expected = {(short) 0, (short) 1, (short) 0};
         final short[] actual = new short[expected.length];
-
         final ShortIbaFactory factory = ShortIbaFactoryFromArray.create(expected);
+        final ShortIba first = factory.create();
 
-        try (ShortIba first = factory.create();
-                ShortIba second = factory.create()) {
+        try (ShortIba second = factory.create()) {
             assertThat(first).isNotSameAs(second);
             assertThat(first.length()).isEqualTo(BigInteger.valueOf(expected.length));
 

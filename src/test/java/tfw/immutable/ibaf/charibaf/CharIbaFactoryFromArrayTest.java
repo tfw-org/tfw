@@ -12,11 +12,10 @@ final class CharIbaFactoryFromArrayTest {
     void createTest() throws Exception {
         final char[] expected = {(char) 0, (char) 1, (char) 0};
         final char[] actual = new char[expected.length];
-
         final CharIbaFactory factory = CharIbaFactoryFromArray.create(expected);
+        final CharIba first = factory.create();
 
-        try (CharIba first = factory.create();
-                CharIba second = factory.create()) {
+        try (CharIba second = factory.create()) {
             assertThat(first).isNotSameAs(second);
             assertThat(first.length()).isEqualTo(BigInteger.valueOf(expected.length));
 

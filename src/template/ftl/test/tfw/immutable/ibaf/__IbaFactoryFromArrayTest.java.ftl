@@ -13,11 +13,10 @@ final class ${NAME}IbaFactoryFromArrayTest {
     void createTest() throws Exception {
         final ${TYPE}[] expected = {${DEFAULT_VALUE}, ${DEFAULT_VALUE_2}, ${DEFAULT_VALUE}};
         final ${TYPE}[] actual = new ${TYPE}[expected.length];
-
         final ${NAME}IbaFactory${TEMPLATE} factory = ${NAME}IbaFactoryFromArray.create(expected);
+        final ${NAME}Iba${TEMPLATE} first = factory.create();
 
-        try (${NAME}Iba${TEMPLATE} first = factory.create();
-                ${NAME}Iba${TEMPLATE} second = factory.create()) {
+        try (${NAME}Iba${TEMPLATE} second = factory.create()) {
             assertThat(first).isNotSameAs(second);
             assertThat(first.length()).isEqualTo(BigInteger.valueOf(expected.length));
 

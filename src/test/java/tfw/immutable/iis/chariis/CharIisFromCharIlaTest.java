@@ -82,7 +82,7 @@ final class CharIisFromCharIlaTest {
         final CharIla ila = CharIlaFromArray.create(expectedArray);
 
         try (CharIis iis = CharIisFromCharIla.create(ila)) {
-            // Closing is performed by try-with-resources.
+            assertThat(iis.read(new char[1], 0, 1)).isEqualTo(1);
         }
 
         assertThatThrownBy(ila::length)

@@ -82,7 +82,7 @@ final class ByteIisFromByteIlaTest {
         final ByteIla ila = ByteIlaFromArray.create(expectedArray);
 
         try (ByteIis iis = ByteIisFromByteIla.create(ila)) {
-            // Closing is performed by try-with-resources.
+            assertThat(iis.read(new byte[1], 0, 1)).isEqualTo(1);
         }
 
         assertThatThrownBy(ila::length)

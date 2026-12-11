@@ -82,7 +82,7 @@ final class DoubleIisFromDoubleIlaTest {
         final DoubleIla ila = DoubleIlaFromArray.create(expectedArray);
 
         try (DoubleIis iis = DoubleIisFromDoubleIla.create(ila)) {
-            // Closing is performed by try-with-resources.
+            assertThat(iis.read(new double[1], 0, 1)).isEqualTo(1);
         }
 
         assertThatThrownBy(ila::length)

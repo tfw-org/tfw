@@ -14,30 +14,29 @@ class AbstractIntIbaTest {
 
     @Test
     void closeTest() throws IOException {
-        try (TestAbstractIntIba tabi = new TestAbstractIntIba()) {
-            final int[] array = new int[10];
+        final TestAbstractIntIba tabi = new TestAbstractIntIba();
+        final int[] array = new int[10];
 
-            assertThat(tabi.getCloseImplCalls()).isZero();
-            assertThat(tabi.length()).isEqualTo(BigInteger.valueOf(5));
-            tabi.get(array, 0, BIG_INTEGER_ZERO, 5);
+        assertThat(tabi.getCloseImplCalls()).isZero();
+        assertThat(tabi.length()).isEqualTo(BigInteger.valueOf(5));
+        tabi.get(array, 0, BIG_INTEGER_ZERO, 5);
 
-            tabi.close();
+        tabi.close();
 
-            assertThat(tabi.getCloseImplCalls()).isEqualTo(1);
-            assertThatThrownBy(tabi::length)
-                    .isInstanceOf(IllegalStateException.class)
-                    .hasMessage("This object is closed!");
-            assertThatThrownBy(() -> tabi.get(null, 0, BIG_INTEGER_ZERO, 1))
-                    .isInstanceOf(IllegalStateException.class)
-                    .hasMessage("This object is closed!");
+        assertThat(tabi.getCloseImplCalls()).isEqualTo(1);
+        assertThatThrownBy(tabi::length)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("This object is closed!");
+        assertThatThrownBy(() -> tabi.get(null, 0, BIG_INTEGER_ZERO, 1))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("This object is closed!");
 
-            tabi.close();
+        tabi.close();
 
-            assertThat(tabi.getCloseImplCalls()).isEqualTo(1);
-            assertThatThrownBy(tabi::length)
-                    .isInstanceOf(IllegalStateException.class)
-                    .hasMessage("This object is closed!");
-        }
+        assertThat(tabi.getCloseImplCalls()).isEqualTo(1);
+        assertThatThrownBy(tabi::length)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("This object is closed!");
     }
 
     @Test
