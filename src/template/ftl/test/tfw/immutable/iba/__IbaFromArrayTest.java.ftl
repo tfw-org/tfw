@@ -28,7 +28,7 @@ class ${NAME}IbaFromArrayTest {
         Arrays.fill(actualArray, ${DEFAULT_VALUE});
         Arrays.fill(expectedArray, ${DEFAULT_VALUE_2});
 
-        try (${NAME}Iba iba = ${NAME}IbaFromArray.create(expectedArray)) {
+        try (${NAME}Iba${TEMPLATE} iba = ${NAME}IbaFromArray.create(expectedArray)) {
             assertThat(iba.length()).isEqualTo(BigInteger.TEN);
 
             iba.get(actualArray, 0, BigInteger.ZERO, actualArray.length);
@@ -42,7 +42,7 @@ class ${NAME}IbaFromArrayTest {
         final ${TYPE}[] source = {${DEFAULT_VALUE_2}, ${DEFAULT_VALUE_2}, ${DEFAULT_VALUE_2}};
         final ${TYPE}[] destination = new ${TYPE}[3];
 
-        try (${NAME}Iba iba = ${NAME}IbaFromArray.create(source)) {
+        try (${NAME}Iba${TEMPLATE} iba = ${NAME}IbaFromArray.create(source)) {
             iba.get(destination, 0, BigInteger.ZERO, 3);
             assertThat(destination).isEqualTo(source);
 
@@ -62,7 +62,7 @@ class ${NAME}IbaFromArrayTest {
         final ${TYPE}[] source = new ${TYPE}[3];
         final ${TYPE}[] destination = new ${TYPE}[3];
 
-        try (${NAME}Iba iba = ${NAME}IbaFromArray.create(source)) {
+        try (${NAME}Iba${TEMPLATE} iba = ${NAME}IbaFromArray.create(source)) {
             assertThatThrownBy(() -> iba.get(destination, -1, BigInteger.ZERO, 1))
                     .isInstanceOf(IllegalArgumentException.class);
             assertThatThrownBy(() -> iba.get(destination, 0, BigInteger.ZERO, -1))
@@ -78,8 +78,8 @@ class ${NAME}IbaFromArrayTest {
     void closedTest() throws Exception {
         final ${TYPE}[] source = new ${TYPE}[1];
         final ${TYPE}[] destination = new ${TYPE}[1];
+        final ${NAME}Iba${TEMPLATE} iba = ${NAME}IbaFromArray.create(source);
 
-        final ${NAME}Iba iba = ${NAME}IbaFromArray.create(source);
         iba.close();
 
         assertThatThrownBy(() -> iba.get(destination, 0, BigInteger.ZERO, 0))

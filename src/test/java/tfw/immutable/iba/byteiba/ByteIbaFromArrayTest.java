@@ -77,8 +77,8 @@ class ByteIbaFromArrayTest {
     void closedTest() throws Exception {
         final byte[] source = new byte[1];
         final byte[] destination = new byte[1];
-
         final ByteIba iba = ByteIbaFromArray.create(source);
+
         iba.close();
 
         assertThatThrownBy(() -> iba.get(destination, 0, BigInteger.ZERO, 0))

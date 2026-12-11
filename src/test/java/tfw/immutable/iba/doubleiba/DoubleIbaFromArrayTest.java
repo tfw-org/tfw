@@ -77,8 +77,8 @@ class DoubleIbaFromArrayTest {
     void closedTest() throws Exception {
         final double[] source = new double[1];
         final double[] destination = new double[1];
-
         final DoubleIba iba = DoubleIbaFromArray.create(source);
+
         iba.close();
 
         assertThatThrownBy(() -> iba.get(destination, 0, BigInteger.ZERO, 0))

@@ -27,7 +27,7 @@ class ObjectIbaFromArrayTest {
         Arrays.fill(actualArray, Object.class);
         Arrays.fill(expectedArray, String.class);
 
-        try (ObjectIba iba = ObjectIbaFromArray.create(expectedArray)) {
+        try (ObjectIba<Object> iba = ObjectIbaFromArray.create(expectedArray)) {
             assertThat(iba.length()).isEqualTo(BigInteger.TEN);
 
             iba.get(actualArray, 0, BigInteger.ZERO, actualArray.length);
@@ -41,7 +41,7 @@ class ObjectIbaFromArrayTest {
         final Object[] source = {String.class, String.class, String.class};
         final Object[] destination = new Object[3];
 
-        try (ObjectIba iba = ObjectIbaFromArray.create(source)) {
+        try (ObjectIba<Object> iba = ObjectIbaFromArray.create(source)) {
             iba.get(destination, 0, BigInteger.ZERO, 3);
             assertThat(destination).isEqualTo(source);
 
@@ -61,7 +61,7 @@ class ObjectIbaFromArrayTest {
         final Object[] source = new Object[3];
         final Object[] destination = new Object[3];
 
-        try (ObjectIba iba = ObjectIbaFromArray.create(source)) {
+        try (ObjectIba<Object> iba = ObjectIbaFromArray.create(source)) {
             assertThatThrownBy(() -> iba.get(destination, -1, BigInteger.ZERO, 1))
                     .isInstanceOf(IllegalArgumentException.class);
             assertThatThrownBy(() -> iba.get(destination, 0, BigInteger.ZERO, -1))
@@ -77,8 +77,8 @@ class ObjectIbaFromArrayTest {
     void closedTest() throws Exception {
         final Object[] source = new Object[1];
         final Object[] destination = new Object[1];
+        final ObjectIba<Object> iba = ObjectIbaFromArray.create(source);
 
-        final ObjectIba iba = ObjectIbaFromArray.create(source);
         iba.close();
 
         assertThatThrownBy(() -> iba.get(destination, 0, BigInteger.ZERO, 0))
