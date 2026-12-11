@@ -82,7 +82,7 @@ final class BooleanIisFromBooleanIlaTest {
         final BooleanIla ila = BooleanIlaFromArray.create(expectedArray);
 
         try (BooleanIis iis = BooleanIisFromBooleanIla.create(ila)) {
-            // Closing is performed by try-with-resources.
+            assertThat(iis.read(new boolean[1], 0, 1)).isEqualTo(1);
         }
 
         assertThatThrownBy(ila::length)

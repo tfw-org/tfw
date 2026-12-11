@@ -82,7 +82,7 @@ final class ObjectIisFromObjectIlaTest {
         final ObjectIla<Object> ila = ObjectIlaFromArray.create(expectedArray);
 
         try (ObjectIis<Object> iis = ObjectIisFromObjectIla.create(ila)) {
-            // Closing is performed by try-with-resources.
+            assertThat(iis.read(new Object[1], 0, 1)).isEqualTo(1);
         }
 
         assertThatThrownBy(ila::length)

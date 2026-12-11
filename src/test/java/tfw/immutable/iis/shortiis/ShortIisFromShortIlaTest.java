@@ -82,7 +82,7 @@ final class ShortIisFromShortIlaTest {
         final ShortIla ila = ShortIlaFromArray.create(expectedArray);
 
         try (ShortIis iis = ShortIisFromShortIla.create(ila)) {
-            // Closing is performed by try-with-resources.
+            assertThat(iis.read(new short[1], 0, 1)).isEqualTo(1);
         }
 
         assertThatThrownBy(ila::length)

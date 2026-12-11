@@ -12,11 +12,10 @@ final class BooleanIbaFactoryFromArrayTest {
     void createTest() throws Exception {
         final boolean[] expected = {false, true, false};
         final boolean[] actual = new boolean[expected.length];
-
         final BooleanIbaFactory factory = BooleanIbaFactoryFromArray.create(expected);
+        final BooleanIba first = factory.create();
 
-        try (BooleanIba first = factory.create();
-                BooleanIba second = factory.create()) {
+        try (BooleanIba second = factory.create()) {
             assertThat(first).isNotSameAs(second);
             assertThat(first.length()).isEqualTo(BigInteger.valueOf(expected.length));
 

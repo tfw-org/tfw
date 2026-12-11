@@ -12,11 +12,10 @@ final class ByteIbaFactoryFromArrayTest {
     void createTest() throws Exception {
         final byte[] expected = {(byte) 0, (byte) 1, (byte) 0};
         final byte[] actual = new byte[expected.length];
-
         final ByteIbaFactory factory = ByteIbaFactoryFromArray.create(expected);
+        final ByteIba first = factory.create();
 
-        try (ByteIba first = factory.create();
-                ByteIba second = factory.create()) {
+        try (ByteIba second = factory.create()) {
             assertThat(first).isNotSameAs(second);
             assertThat(first.length()).isEqualTo(BigInteger.valueOf(expected.length));
 

@@ -82,7 +82,7 @@ final class FloatIisFromFloatIlaTest {
         final FloatIla ila = FloatIlaFromArray.create(expectedArray);
 
         try (FloatIis iis = FloatIisFromFloatIla.create(ila)) {
-            // Closing is performed by try-with-resources.
+            assertThat(iis.read(new float[1], 0, 1)).isEqualTo(1);
         }
 
         assertThatThrownBy(ila::length)

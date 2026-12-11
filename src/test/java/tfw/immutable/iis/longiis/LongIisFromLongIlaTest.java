@@ -82,7 +82,7 @@ final class LongIisFromLongIlaTest {
         final LongIla ila = LongIlaFromArray.create(expectedArray);
 
         try (LongIis iis = LongIisFromLongIla.create(ila)) {
-            // Closing is performed by try-with-resources.
+            assertThat(iis.read(new long[1], 0, 1)).isEqualTo(1);
         }
 
         assertThatThrownBy(ila::length)

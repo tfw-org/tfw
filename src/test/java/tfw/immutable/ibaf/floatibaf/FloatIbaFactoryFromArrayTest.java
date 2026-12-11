@@ -12,11 +12,10 @@ final class FloatIbaFactoryFromArrayTest {
     void createTest() throws Exception {
         final float[] expected = {0.0f, 1.0f, 0.0f};
         final float[] actual = new float[expected.length];
-
         final FloatIbaFactory factory = FloatIbaFactoryFromArray.create(expected);
+        final FloatIba first = factory.create();
 
-        try (FloatIba first = factory.create();
-                FloatIba second = factory.create()) {
+        try (FloatIba second = factory.create()) {
             assertThat(first).isNotSameAs(second);
             assertThat(first.length()).isEqualTo(BigInteger.valueOf(expected.length));
 
