@@ -77,8 +77,8 @@ class BooleanIbaFromArrayTest {
     void closedTest() throws Exception {
         final boolean[] source = new boolean[1];
         final boolean[] destination = new boolean[1];
-
         final BooleanIba iba = BooleanIbaFromArray.create(source);
+
         iba.close();
 
         assertThatThrownBy(() -> iba.get(destination, 0, BigInteger.ZERO, 0))

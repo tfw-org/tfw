@@ -77,8 +77,8 @@ class IntIbaFromArrayTest {
     void closedTest() throws Exception {
         final int[] source = new int[1];
         final int[] destination = new int[1];
-
         final IntIba iba = IntIbaFromArray.create(source);
+
         iba.close();
 
         assertThatThrownBy(() -> iba.get(destination, 0, BigInteger.ZERO, 0))

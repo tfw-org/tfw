@@ -77,8 +77,8 @@ class CharIbaFromArrayTest {
     void closedTest() throws Exception {
         final char[] source = new char[1];
         final char[] destination = new char[1];
-
         final CharIba iba = CharIbaFromArray.create(source);
+
         iba.close();
 
         assertThatThrownBy(() -> iba.get(destination, 0, BigInteger.ZERO, 0))

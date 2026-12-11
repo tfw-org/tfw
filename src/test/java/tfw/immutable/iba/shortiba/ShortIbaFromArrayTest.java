@@ -77,8 +77,8 @@ class ShortIbaFromArrayTest {
     void closedTest() throws Exception {
         final short[] source = new short[1];
         final short[] destination = new short[1];
-
         final ShortIba iba = ShortIbaFromArray.create(source);
+
         iba.close();
 
         assertThatThrownBy(() -> iba.get(destination, 0, BigInteger.ZERO, 0))

@@ -77,8 +77,8 @@ class FloatIbaFromArrayTest {
     void closedTest() throws Exception {
         final float[] source = new float[1];
         final float[] destination = new float[1];
-
         final FloatIba iba = FloatIbaFromArray.create(source);
+
         iba.close();
 
         assertThatThrownBy(() -> iba.get(destination, 0, BigInteger.ZERO, 0))

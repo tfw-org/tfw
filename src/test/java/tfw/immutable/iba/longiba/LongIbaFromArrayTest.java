@@ -77,8 +77,8 @@ class LongIbaFromArrayTest {
     void closedTest() throws Exception {
         final long[] source = new long[1];
         final long[] destination = new long[1];
-
         final LongIba iba = LongIbaFromArray.create(source);
+
         iba.close();
 
         assertThatThrownBy(() -> iba.get(destination, 0, BigInteger.ZERO, 0))
