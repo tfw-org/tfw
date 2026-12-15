@@ -9,6 +9,11 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    groups:
+      tech-picnic:
+        patterns:
+          - "tech.picnic.error-prone-support:error-prone-contrib"
+          - "tech.picnic.error-prone-support:refaster-runner"
     cooldown:
       default-days: 7
   - package-ecosystem: "github-actions"

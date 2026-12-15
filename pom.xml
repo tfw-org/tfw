@@ -209,6 +209,28 @@
                         </path>
                     </annotationProcessorPaths>
                 </configuration>
+                <dependencies>
+                    <dependency>
+                        <groupId>com.google.errorprone</groupId>
+                        <artifactId>error_prone_core</artifactId>
+                        <version>${plugin.error_prone_core.version}</version>
+                    </dependency>
+                    <dependency>
+                        <groupId>jp.skypencil.errorprone.slf4j</groupId>
+                        <artifactId>errorprone-slf4j</artifactId>
+                        <version>${plugin.errorprone-slf4j.version}</version>
+                    </dependency>
+                    <dependency>
+                        <groupId>tech.picnic.error-prone-support</groupId>
+                        <artifactId>error-prone-contrib</artifactId>
+                        <version>${plugin.error-prone-contrib.version}</version>
+                    </dependency>
+                    <dependency>
+                        <groupId>tech.picnic.error-prone-support</groupId>
+                        <artifactId>refaster-runner</artifactId>
+                        <version>${plugin.refaster-runner.version}</version>
+                    </dependency>
+                </dependencies>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
