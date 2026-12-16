@@ -1,7 +1,7 @@
 package tfw.immutable.ilaf.intilaf;
 
 import com.code_intelligence.jazzer.api.FuzzedDataProvider;
-import tfw.fuzz.IlaArrayAdapter;
+import tfw.fuzz.ArrayFuzzAdapter;
 import tfw.fuzz.IlaFuzzHarness;
 import tfw.fuzz.IlaFuzzSpec;
 import tfw.immutable.ila.intila.IntIla;
@@ -9,10 +9,15 @@ import tfw.immutable.ila.intila.IntIla;
 public final class IntIlaFactoryFromArrayFuzzer {
     private static final IlaFuzzSpec<int[], IntIla> SPEC = new IlaFuzzSpec<>(
             "IntIlaFactoryFromArray",
-            new IlaArrayAdapter<>() {
+            new ArrayFuzzAdapter<>() {
                 @Override
                 public int[] create(int length) {
                     return new int[length];
+                }
+
+                @Override
+                public int length(int[] array) {
+                    return array.length;
                 }
 
                 @Override

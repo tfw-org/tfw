@@ -1,7 +1,7 @@
 package tfw.immutable.ilaf.booleanilaf;
 
 import com.code_intelligence.jazzer.api.FuzzedDataProvider;
-import tfw.fuzz.IlaArrayAdapter;
+import tfw.fuzz.ArrayFuzzAdapter;
 import tfw.fuzz.IlaFuzzHarness;
 import tfw.fuzz.IlaFuzzSpec;
 import tfw.immutable.ila.booleanila.BooleanIla;
@@ -9,10 +9,15 @@ import tfw.immutable.ila.booleanila.BooleanIla;
 public final class BooleanIlaFactoryFromArrayFuzzer {
     private static final IlaFuzzSpec<boolean[], BooleanIla> SPEC = new IlaFuzzSpec<>(
             "BooleanIlaFactoryFromArray",
-            new IlaArrayAdapter<>() {
+            new ArrayFuzzAdapter<>() {
                 @Override
                 public boolean[] create(int length) {
                     return new boolean[length];
+                }
+
+                @Override
+                public int length(boolean[] array) {
+                    return array.length;
                 }
 
                 @Override

@@ -2,7 +2,7 @@
 package ${PACKAGE};
 
 import com.code_intelligence.jazzer.api.FuzzedDataProvider;
-import tfw.fuzz.IlaArrayAdapter;
+import tfw.fuzz.ArrayFuzzAdapter;
 import tfw.fuzz.IlaFuzzHarness;
 import tfw.fuzz.IlaFuzzSpec;
 import tfw.immutable.ila.${LOWERCASE}ila.${NAME}Ila;
@@ -10,10 +10,15 @@ import tfw.immutable.ila.${LOWERCASE}ila.${NAME}Ila;
 public final class ${NAME}IlaFactoryFromArrayFuzzer {
     private static final IlaFuzzSpec<${TYPE}[], ${NAME}Ila<#if TYPE == "Object"><Object></#if>> SPEC = new IlaFuzzSpec<>(
             "${NAME}IlaFactoryFromArray",
-            new IlaArrayAdapter<>() {
+            new ArrayFuzzAdapter<>() {
                 @Override
                 public ${TYPE}[] create(int length) {
                     return new ${TYPE}[length];
+                }
+
+                @Override
+                public int length(${TYPE}[] array) {
+                    return array.length;
                 }
 
                 @Override

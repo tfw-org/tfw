@@ -24,14 +24,14 @@ public final class IlaFuzzSpec<A, I extends ImmutableLongArray> {
     }
 
     private final String name;
-    private final IlaArrayAdapter<A> adapter;
+    private final ArrayFuzzAdapter<A> adapter;
     private final CreateFunction<A, I> create;
     private final LengthFunction<I> length;
     private final GetFunction<A, I> get;
 
     public IlaFuzzSpec(
             String name,
-            IlaArrayAdapter<A> adapter,
+            ArrayFuzzAdapter<A> adapter,
             CreateFunction<A, I> create,
             LengthFunction<I> length,
             GetFunction<A, I> get) {
@@ -47,7 +47,7 @@ public final class IlaFuzzSpec<A, I extends ImmutableLongArray> {
         return name;
     }
 
-    public IlaArrayAdapter<A> adapter() {
+    public ArrayFuzzAdapter<A> adapter() {
         return adapter;
     }
 
