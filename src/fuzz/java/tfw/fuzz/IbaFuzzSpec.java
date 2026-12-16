@@ -7,7 +7,7 @@ import tfw.immutable.iba.ImmutableBigIntegerArray;
 public final class IbaFuzzSpec<A, I extends ImmutableBigIntegerArray> {
     @FunctionalInterface
     public interface CreateFunction<A, I> {
-        I create(A array) throws Exception;
+        I create(A array) throws IOException;
     }
 
     @FunctionalInterface
@@ -17,7 +17,7 @@ public final class IbaFuzzSpec<A, I extends ImmutableBigIntegerArray> {
 
     @FunctionalInterface
     public interface GetFunction<A, I> {
-        void get(I iba, A destination, int offset, BigInteger start, int length) throws Exception;
+        void get(I iba, A destination, int offset, BigInteger start, int length) throws IOException;
     }
 
     private final String name;
@@ -48,7 +48,7 @@ public final class IbaFuzzSpec<A, I extends ImmutableBigIntegerArray> {
         return adapter;
     }
 
-    public I create(A array) throws Exception {
+    public I create(A array) throws IOException {
         return create.create(array);
     }
 
@@ -56,7 +56,7 @@ public final class IbaFuzzSpec<A, I extends ImmutableBigIntegerArray> {
         return length.length(iba);
     }
 
-    public void get(I iba, A destination, int offset, BigInteger start, int length) throws Exception {
+    public void get(I iba, A destination, int offset, BigInteger start, int length) throws IOException {
         get.get(iba, destination, offset, start, length);
     }
 }

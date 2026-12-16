@@ -659,23 +659,24 @@ public final class TemplateGenerator {
             final String assertElementEquals,
             final String assertValueEquals,
             final boolean singleLineAssertElementEquals) {
+        for (final String suffix : Arrays.asList("ilaf", "ibaf")) {
+            final String key = lowercase + suffix;
+            final TypeDefinition base = types.get(key);
 
-        final String key = lowercase + "ilaf";
-        final TypeDefinition base = types.get(key);
+            if (base == null) {
+                throw new IllegalArgumentException("Unknown fuzz type: " + key);
+            }
 
-        if (base == null) {
-            throw new IllegalArgumentException("Unknown fuzz type: " + key);
+            types.put(
+                    key,
+                    withFuzz(
+                            base,
+                            initialize,
+                            randomInitialize,
+                            assertElementEquals,
+                            assertValueEquals,
+                            singleLineAssertElementEquals));
         }
-
-        types.put(
-                key,
-                withFuzz(
-                        base,
-                        initialize,
-                        randomInitialize,
-                        assertElementEquals,
-                        assertValueEquals,
-                        singleLineAssertElementEquals));
     }
 
     private static TypeDefinition withFuzz(

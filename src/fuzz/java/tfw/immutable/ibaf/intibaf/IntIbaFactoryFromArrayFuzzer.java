@@ -21,7 +21,11 @@ public final class IntIbaFactoryFromArrayFuzzer {
                 }
 
                 @Override
-                public void initialize(int[] array) {}
+                public void initialize(int[] array) {
+                    for (int i = 0; i < array.length; i++) {
+                        array[i] = i * 0x9e3779b9 ^ 0x12345678;
+                    }
+                }
 
                 @Override
                 public int[] copy(int[] array) {
@@ -29,8 +33,12 @@ public final class IntIbaFactoryFromArrayFuzzer {
                 }
 
                 @Override
-                public void assertElementEquals(
-                        final int[] expected, int expectedIndex, int[] actual, int actualIndex) {}
+                public void assertElementEquals(int[] expected, int expectedIndex, int[] actual, int actualIndex) {
+                    if (expected[expectedIndex] != actual[actualIndex]) {
+                        throw new AssertionError(
+                                "expected=" + expected[expectedIndex] + ", actual=" + actual[actualIndex]);
+                    }
+                }
             },
             array -> IntIbaFactoryFromArray.create(array).create(),
             IntIba::length,

@@ -21,7 +21,11 @@ public final class ByteIbaFactoryFromArrayFuzzer {
                 }
 
                 @Override
-                public void initialize(byte[] array) {}
+                public void initialize(byte[] array) {
+                    for (int i = 0; i < array.length; i++) {
+                        array[i] = (byte) (i * 37 + 11);
+                    }
+                }
 
                 @Override
                 public byte[] copy(byte[] array) {
@@ -29,8 +33,12 @@ public final class ByteIbaFactoryFromArrayFuzzer {
                 }
 
                 @Override
-                public void assertElementEquals(
-                        final byte[] expected, int expectedIndex, byte[] actual, int actualIndex) {}
+                public void assertElementEquals(byte[] expected, int expectedIndex, byte[] actual, int actualIndex) {
+                    if (expected[expectedIndex] != actual[actualIndex]) {
+                        throw new AssertionError(
+                                "expected=" + expected[expectedIndex] + ", actual=" + actual[actualIndex]);
+                    }
+                }
             },
             array -> ByteIbaFactoryFromArray.create(array).create(),
             ByteIba::length,

@@ -21,7 +21,11 @@ public final class LongIbaFactoryFromArrayFuzzer {
                 }
 
                 @Override
-                public void initialize(long[] array) {}
+                public void initialize(long[] array) {
+                    for (int i = 0; i < array.length; i++) {
+                        array[i] = 0x123456789ABCDEFL ^ ((long) i * 0x100000001L);
+                    }
+                }
 
                 @Override
                 public long[] copy(long[] array) {
@@ -29,8 +33,12 @@ public final class LongIbaFactoryFromArrayFuzzer {
                 }
 
                 @Override
-                public void assertElementEquals(
-                        final long[] expected, int expectedIndex, long[] actual, int actualIndex) {}
+                public void assertElementEquals(long[] expected, int expectedIndex, long[] actual, int actualIndex) {
+                    if (expected[expectedIndex] != actual[actualIndex]) {
+                        throw new AssertionError(
+                                "expected=" + expected[expectedIndex] + ", actual=" + actual[actualIndex]);
+                    }
+                }
             },
             array -> LongIbaFactoryFromArray.create(array).create(),
             LongIba::length,

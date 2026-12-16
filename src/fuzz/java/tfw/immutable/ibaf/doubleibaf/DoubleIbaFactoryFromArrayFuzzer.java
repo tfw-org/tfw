@@ -21,7 +21,36 @@ public final class DoubleIbaFactoryFromArrayFuzzer {
                 }
 
                 @Override
-                public void initialize(double[] array) {}
+                public void initialize(double[] array) {
+                    for (int i = 0; i < array.length; i++) {
+                        switch (i & 7) {
+                            case 0:
+                                array[i] = 0.0;
+                                break;
+                            case 1:
+                                array[i] = -0.0;
+                                break;
+                            case 2:
+                                array[i] = Double.NaN;
+                                break;
+                            case 3:
+                                array[i] = Double.POSITIVE_INFINITY;
+                                break;
+                            case 4:
+                                array[i] = Double.NEGATIVE_INFINITY;
+                                break;
+                            case 5:
+                                array[i] = Double.MIN_VALUE;
+                                break;
+                            case 6:
+                                array[i] = Double.MAX_VALUE;
+                                break;
+                            default:
+                                array[i] = i * 1.23456789;
+                                break;
+                        }
+                    }
+                }
 
                 @Override
                 public double[] copy(double[] array) {
@@ -30,7 +59,15 @@ public final class DoubleIbaFactoryFromArrayFuzzer {
 
                 @Override
                 public void assertElementEquals(
-                        final double[] expected, int expectedIndex, double[] actual, int actualIndex) {}
+                        double[] expected, int expectedIndex, double[] actual, int actualIndex) {
+                    long expectedBits = Double.doubleToRawLongBits(expected[expectedIndex]);
+                    long actualBits = Double.doubleToRawLongBits(actual[actualIndex]);
+                    if (expectedBits != actualBits) {
+                        throw new AssertionError("expectedBits="
+                                + Long.toHexString(expectedBits)
+                                + ", actualBits=" + Long.toHexString(actualBits));
+                    }
+                }
             },
             array -> DoubleIbaFactoryFromArray.create(array).create(),
             DoubleIba::length,

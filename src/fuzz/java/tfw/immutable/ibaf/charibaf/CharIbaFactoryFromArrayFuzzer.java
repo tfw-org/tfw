@@ -21,7 +21,24 @@ public final class CharIbaFactoryFromArrayFuzzer {
                 }
 
                 @Override
-                public void initialize(char[] array) {}
+                public void initialize(char[] array) {
+                    for (int i = 0; i < array.length; i++) {
+                        switch (i & 3) {
+                            case 0:
+                                array[i] = '\0';
+                                break;
+                            case 1:
+                                array[i] = '\uffff';
+                                break;
+                            case 2:
+                                array[i] = (char) i;
+                                break;
+                            default:
+                                array[i] = (char) (0xffff - i);
+                                break;
+                        }
+                    }
+                }
 
                 @Override
                 public char[] copy(char[] array) {
@@ -29,8 +46,12 @@ public final class CharIbaFactoryFromArrayFuzzer {
                 }
 
                 @Override
-                public void assertElementEquals(
-                        final char[] expected, int expectedIndex, char[] actual, int actualIndex) {}
+                public void assertElementEquals(char[] expected, int expectedIndex, char[] actual, int actualIndex) {
+                    if (expected[expectedIndex] != actual[actualIndex]) {
+                        throw new AssertionError(
+                                "expected=" + (int) expected[expectedIndex] + ", actual=" + (int) actual[actualIndex]);
+                    }
+                }
             },
             array -> CharIbaFactoryFromArray.create(array).create(),
             CharIba::length,

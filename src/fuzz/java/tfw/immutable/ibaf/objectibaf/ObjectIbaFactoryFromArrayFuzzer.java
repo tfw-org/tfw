@@ -21,7 +21,24 @@ public final class ObjectIbaFactoryFromArrayFuzzer {
                 }
 
                 @Override
-                public void initialize(Object[] array) {}
+                public void initialize(Object[] array) {
+                    for (int i = 0; i < array.length; i++) {
+                        switch (i & 3) {
+                            case 0:
+                                array[i] = null;
+                                break;
+                            case 1:
+                                array[i] = "tfw-" + i;
+                                break;
+                            case 2:
+                                array[i] = Integer.valueOf(i);
+                                break;
+                            default:
+                                array[i] = Long.valueOf(i);
+                                break;
+                        }
+                    }
+                }
 
                 @Override
                 public Object[] copy(Object[] array) {
@@ -30,7 +47,13 @@ public final class ObjectIbaFactoryFromArrayFuzzer {
 
                 @Override
                 public void assertElementEquals(
-                        final Object[] expected, int expectedIndex, Object[] actual, int actualIndex) {}
+                        Object[] expected, int expectedIndex, Object[] actual, int actualIndex) {
+                    Object expectedValue = expected[expectedIndex];
+                    Object actualValue = actual[actualIndex];
+                    if (expectedValue == null ? actualValue != null : !expectedValue.equals(actualValue)) {
+                        throw new AssertionError("expected=" + expectedValue + ", actual=" + actualValue);
+                    }
+                }
             },
             array -> ObjectIbaFactoryFromArray.<Object>create(array).create(),
             ObjectIba::length,

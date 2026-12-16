@@ -21,7 +21,11 @@ public final class BooleanIbaFactoryFromArrayFuzzer {
                 }
 
                 @Override
-                public void initialize(boolean[] array) {}
+                public void initialize(boolean[] array) {
+                    for (int i = 0; i < array.length; i++) {
+                        array[i] = (i & 1) != 0;
+                    }
+                }
 
                 @Override
                 public boolean[] copy(boolean[] array) {
@@ -30,7 +34,12 @@ public final class BooleanIbaFactoryFromArrayFuzzer {
 
                 @Override
                 public void assertElementEquals(
-                        final boolean[] expected, int expectedIndex, boolean[] actual, int actualIndex) {}
+                        boolean[] expected, int expectedIndex, boolean[] actual, int actualIndex) {
+                    if (expected[expectedIndex] != actual[actualIndex]) {
+                        throw new AssertionError(
+                                "expected=" + expected[expectedIndex] + ", actual=" + actual[actualIndex]);
+                    }
+                }
             },
             array -> BooleanIbaFactoryFromArray.create(array).create(),
             BooleanIba::length,

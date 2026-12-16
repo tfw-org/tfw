@@ -22,7 +22,9 @@ public final class ${NAME}IbaFactoryFromArrayFuzzer {
                 }
 
                 @Override
-                public void initialize(${TYPE}[] array) {}
+                public void initialize(${TYPE}[] array) {
+${FUZZ_INITIALIZE}
+                }
 
                 @Override
                 public ${TYPE}[] copy(${TYPE}[] array) {
@@ -30,8 +32,10 @@ public final class ${NAME}IbaFactoryFromArrayFuzzer {
                 }
 
                 @Override
-                public void assertElementEquals(<#if FUZZ_SINGLE_LINE_ASSERT_ELEMENT_EQUALS>final ${TYPE}[] expected, int expectedIndex, ${TYPE}[] actual, int actualIndex<#else>
-                        final ${TYPE}[] expected, int expectedIndex, ${TYPE}[] actual, int actualIndex</#if>) {}
+                public void assertElementEquals(<#if FUZZ_SINGLE_LINE_ASSERT_ELEMENT_EQUALS>${TYPE}[] expected, int expectedIndex, ${TYPE}[] actual, int actualIndex<#else>
+                        ${TYPE}[] expected, int expectedIndex, ${TYPE}[] actual, int actualIndex</#if>) {
+${FUZZ_ASSERT_ELEMENT_EQUALS}
+                }
             },
             array -> ${NAME}IbaFactoryFromArray.<#if TYPE == "Object"><Object></#if>create(array).create(),
             ${NAME}Iba::length,

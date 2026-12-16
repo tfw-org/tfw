@@ -1,5 +1,6 @@
 package tfw.fuzz;
 
+import java.io.IOException;
 import java.math.BigInteger;
 import tfw.immutable.iba.ImmutableBigIntegerArray;
 
@@ -10,7 +11,7 @@ public final class IbaFuzzHarness<A, I extends ImmutableBigIntegerArray> {
         this.spec = spec;
     }
 
-    public void fuzz(com.code_intelligence.jazzer.api.FuzzedDataProvider data) throws Exception {
+    public void fuzz(com.code_intelligence.jazzer.api.FuzzedDataProvider data) throws IOException {
         IbaFuzzInput input = IbaFuzzInput.consume(data);
 
         ArrayFuzzAdapter<A> adapter = spec.adapter();
@@ -20,17 +21,7 @@ public final class IbaFuzzHarness<A, I extends ImmutableBigIntegerArray> {
 
         verifyNullCreate();
 
-        I iba;
-
-        try {
-            iba = spec.create(source);
-        } catch (Throwable t) {
-            throw failure(input, "create(array) unexpectedly failed", t);
-        }
-
-        Throwable primaryFailure = null;
-
-        try {
+        try (I iba = spec.create(source)) {
             verifyLength(iba, input);
 
             if (input.sourceLength() > 0) {
@@ -40,23 +31,6 @@ public final class IbaFuzzHarness<A, I extends ImmutableBigIntegerArray> {
             verifyFuzzedGet(iba, source, input);
             verifyNullDestination(iba, input);
             verifyClose(iba, adapter, input);
-
-        } catch (Exception | Error t) {
-            primaryFailure = t;
-            throw t;
-
-        } finally {
-            try {
-                iba.close();
-
-            } catch (Exception | Error closeFailure) {
-
-                if (primaryFailure != null) {
-                    primaryFailure.addSuppressed(closeFailure);
-                } else {
-                    throw closeFailure;
-                }
-            }
         }
     }
 
@@ -68,19 +42,17 @@ public final class IbaFuzzHarness<A, I extends ImmutableBigIntegerArray> {
 
         } catch (IllegalArgumentException expected) {
             // Correct.
-        } catch (AssertionError e) {
-            throw e;
-        } catch (Throwable t) {
+        } catch (Exception e) {
             throw new AssertionError(
                     spec.name()
                             + ": create(null) threw "
-                            + t.getClass().getName()
+                            + e.getClass().getName()
                             + " instead of IllegalArgumentException",
-                    t);
+                    e);
         }
     }
 
-    private void verifyLength(I iba, IbaFuzzInput input) throws Exception {
+    private void verifyLength(I iba, IbaFuzzInput input) throws IOException {
         BigInteger actual = spec.length(iba);
         BigInteger expected = BigInteger.valueOf(input.sourceLength());
 
@@ -89,7 +61,7 @@ public final class IbaFuzzHarness<A, I extends ImmutableBigIntegerArray> {
         }
     }
 
-    private void verifyElement(I iba, A source, int index) throws Exception {
+    private void verifyElement(I iba, A source, int index) throws IOException {
         ArrayFuzzAdapter<A> adapter = spec.adapter();
 
         A destination = adapter.create(1);
@@ -132,8 +104,8 @@ public final class IbaFuzzHarness<A, I extends ImmutableBigIntegerArray> {
 
             verifyUnchanged(before, destination, input);
 
-        } catch (Throwable t) {
-            throw failure(input, "get() threw " + t.getClass().getName(), t);
+        } catch (Exception e) {
+            throw failure(input, "get() threw " + e.getClass().getName(), e);
         }
     }
 
@@ -145,22 +117,22 @@ public final class IbaFuzzHarness<A, I extends ImmutableBigIntegerArray> {
 
         } catch (IllegalArgumentException expected) {
             // Correct.
-        } catch (Throwable t) {
-            throw failure(input, "get(null, ...) threw " + t.getClass().getName(), t);
+        } catch (Exception e) {
+            throw failure(input, "get(null, ...) threw " + e.getClass().getName(), e);
         }
     }
 
     private void verifyClose(I iba, ArrayFuzzAdapter<A> adapter, IbaFuzzInput input) {
         try {
             iba.close();
-        } catch (Throwable t) {
-            throw failure(input, "close() threw " + t.getClass().getName(), t);
+        } catch (Exception e) {
+            throw failure(input, "close() threw " + e.getClass().getName(), e);
         }
 
         try {
             iba.close();
-        } catch (Throwable t) {
-            throw failure(input, "second close() threw " + t.getClass().getName(), t);
+        } catch (Exception e) {
+            throw failure(input, "second close() threw " + e.getClass().getName(), e);
         }
 
         try {
@@ -170,11 +142,11 @@ public final class IbaFuzzHarness<A, I extends ImmutableBigIntegerArray> {
 
         } catch (IllegalStateException expected) {
             // Correct.
-        } catch (Throwable t) {
+        } catch (Exception e) {
             throw failure(
                     input,
-                    "length() after close() threw " + t.getClass().getName() + " instead of IllegalStateException",
-                    t);
+                    "length() after close() threw " + e.getClass().getName() + " instead of IllegalStateException",
+                    e);
         }
 
         A destination = adapter.create(1);
@@ -187,11 +159,11 @@ public final class IbaFuzzHarness<A, I extends ImmutableBigIntegerArray> {
 
         } catch (IllegalStateException expected) {
             // Correct.
-        } catch (Throwable t) {
+        } catch (Exception e) {
             throw failure(
                     input,
-                    "get() after close() threw " + t.getClass().getName() + " instead of IllegalStateException",
-                    t);
+                    "get() after close() threw " + e.getClass().getName() + " instead of IllegalStateException",
+                    e);
         }
     }
 

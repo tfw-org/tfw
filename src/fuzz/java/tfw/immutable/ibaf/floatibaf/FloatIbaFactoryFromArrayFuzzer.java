@@ -21,7 +21,36 @@ public final class FloatIbaFactoryFromArrayFuzzer {
                 }
 
                 @Override
-                public void initialize(float[] array) {}
+                public void initialize(float[] array) {
+                    for (int i = 0; i < array.length; i++) {
+                        switch (i & 7) {
+                            case 0:
+                                array[i] = 0.0f;
+                                break;
+                            case 1:
+                                array[i] = -0.0f;
+                                break;
+                            case 2:
+                                array[i] = Float.NaN;
+                                break;
+                            case 3:
+                                array[i] = Float.POSITIVE_INFINITY;
+                                break;
+                            case 4:
+                                array[i] = Float.NEGATIVE_INFINITY;
+                                break;
+                            case 5:
+                                array[i] = Float.MIN_VALUE;
+                                break;
+                            case 6:
+                                array[i] = Float.MAX_VALUE;
+                                break;
+                            default:
+                                array[i] = i * 1.2345678f;
+                                break;
+                        }
+                    }
+                }
 
                 @Override
                 public float[] copy(float[] array) {
@@ -29,8 +58,15 @@ public final class FloatIbaFactoryFromArrayFuzzer {
                 }
 
                 @Override
-                public void assertElementEquals(
-                        final float[] expected, int expectedIndex, float[] actual, int actualIndex) {}
+                public void assertElementEquals(float[] expected, int expectedIndex, float[] actual, int actualIndex) {
+                    int expectedBits = Float.floatToRawIntBits(expected[expectedIndex]);
+                    int actualBits = Float.floatToRawIntBits(actual[actualIndex]);
+                    if (expectedBits != actualBits) {
+                        throw new AssertionError("expectedBits="
+                                + Integer.toHexString(expectedBits)
+                                + ", actualBits=" + Integer.toHexString(actualBits));
+                    }
+                }
             },
             array -> FloatIbaFactoryFromArray.create(array).create(),
             FloatIba::length,

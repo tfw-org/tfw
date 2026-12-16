@@ -21,7 +21,11 @@ public final class ShortIbaFactoryFromArrayFuzzer {
                 }
 
                 @Override
-                public void initialize(short[] array) {}
+                public void initialize(short[] array) {
+                    for (int i = 0; i < array.length; i++) {
+                        array[i] = (short) (i * 7919 + 12345);
+                    }
+                }
 
                 @Override
                 public short[] copy(short[] array) {
@@ -29,8 +33,12 @@ public final class ShortIbaFactoryFromArrayFuzzer {
                 }
 
                 @Override
-                public void assertElementEquals(
-                        final short[] expected, int expectedIndex, short[] actual, int actualIndex) {}
+                public void assertElementEquals(short[] expected, int expectedIndex, short[] actual, int actualIndex) {
+                    if (expected[expectedIndex] != actual[actualIndex]) {
+                        throw new AssertionError(
+                                "expected=" + expected[expectedIndex] + ", actual=" + actual[actualIndex]);
+                    }
+                }
             },
             array -> ShortIbaFactoryFromArray.create(array).create(),
             ShortIba::length,

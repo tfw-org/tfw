@@ -22,15 +22,15 @@ public final class IbaFuzzInput {
     }
 
     public static IbaFuzzInput consume(FuzzedDataProvider data) {
+        int sourceLength = data.consumeInt(0, MAX_ARRAY_LENGTH);
+        int destinationLength = data.consumeInt(0, MAX_ARRAY_LENGTH);
+        int offset = data.consumeInt();
+        int length = data.consumeInt();
+
         byte[] startBytes = data.consumeBytes(MAX_START_BYTES);
         BigInteger start = startBytes.length == 0 ? BigInteger.ZERO : new BigInteger(startBytes);
 
-        return new IbaFuzzInput(
-                data.consumeInt(0, MAX_ARRAY_LENGTH),
-                data.consumeInt(0, MAX_ARRAY_LENGTH),
-                data.consumeInt(),
-                start,
-                data.consumeInt());
+        return new IbaFuzzInput(sourceLength, destinationLength, offset, start, length);
     }
 
     public int sourceLength() {
