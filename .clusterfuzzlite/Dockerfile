@@ -11,7 +11,7 @@
 #   gcr.io/oss-fuzz-base/base-builder-jvm@
 #
 # and replace the digest below with the value after '@'.
-FROM gcr.io/oss-fuzz-base/base-builder-jvm@sha256:7ff9f83ddc3b4efd064ce48ec5ec28f1eaff7616a4af987253ecd4736fea4bb2
+FROM gcr.io/oss-fuzz-base/base-builder-jvm@sha256:07717d4c81e2b379791c594af70c650cbca7d357977f6a663a9376ff623c517e
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
