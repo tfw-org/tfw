@@ -1,6 +1,8 @@
 package tfw.fuzz;
 
 public final class ArrayFuzzSupport {
+    public static final int MAX_ARRAY_LENGTH = 512;
+
     private ArrayFuzzSupport() {}
 
     public static <A> void verifyGet(

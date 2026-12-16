@@ -3,12 +3,11 @@ package tfw.fuzz;
 import com.code_intelligence.jazzer.api.FuzzedDataProvider;
 
 public final class IlaFuzzInput {
-
     /*
      * Large enough to give the fuzzer useful array shapes without
      * allowing a single input to consume excessive memory.
      */
-    public static final int MAX_ARRAY_LENGTH = 512;
+    public static final int MAX_ARRAY_LENGTH = ArrayFuzzSupport.MAX_ARRAY_LENGTH;
 
     private final int sourceLength;
     private final int destinationLength;
@@ -17,7 +16,6 @@ public final class IlaFuzzInput {
     private final int length;
 
     private IlaFuzzInput(int sourceLength, int destinationLength, int offset, long start, int length) {
-
         this.sourceLength = sourceLength;
         this.destinationLength = destinationLength;
         this.offset = offset;
@@ -26,7 +24,6 @@ public final class IlaFuzzInput {
     }
 
     public static IlaFuzzInput consume(FuzzedDataProvider data) {
-
         return new IlaFuzzInput(
                 data.consumeInt(0, MAX_ARRAY_LENGTH),
                 data.consumeInt(0, MAX_ARRAY_LENGTH),
