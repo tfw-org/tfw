@@ -142,6 +142,7 @@ public final class TemplateGenerator {
     private static final Path ILA_DIRECTORY = Paths.get("tfw", "immutable", "ila");
 
     private static final Path ILAF_DIRECTORY = Paths.get("tfw", "immutable", "ilaf");
+    private static final Path IBAF_DIRECTORY = Paths.get("tfw", "immutable", "ibaf");
 
     private static Map<String, TypeDefinition> createTypes() {
         final Map<String, TypeDefinition> types = new HashMap<>();
@@ -612,7 +613,7 @@ public final class TemplateGenerator {
                         + "}",
                 "Object expectedValue = expected[expectedIndex];\n"
                         + "Object actualValue = actual[actualIndex];\n"
-                        + "if (expectedValue == null ? actualValue != null : !expectedValue.equals(actualValue)) {\n"
+                        + "if (expectedValue != actualValue) {\n"
                         + "    throw new AssertionError(\"expected=\" + expectedValue + \", actual=\" + actualValue);\n"
                         + "}",
                 "if (expected == null ? actual != null : !expected.equals(actual)) {\n"
@@ -658,23 +659,24 @@ public final class TemplateGenerator {
             final String assertElementEquals,
             final String assertValueEquals,
             final boolean singleLineAssertElementEquals) {
+        for (final String suffix : Arrays.asList("ilaf", "ibaf")) {
+            final String key = lowercase + suffix;
+            final TypeDefinition base = types.get(key);
 
-        final String key = lowercase + "ilaf";
-        final TypeDefinition base = types.get(key);
+            if (base == null) {
+                throw new IllegalArgumentException("Unknown fuzz type: " + key);
+            }
 
-        if (base == null) {
-            throw new IllegalArgumentException("Unknown fuzz type: " + key);
+            types.put(
+                    key,
+                    withFuzz(
+                            base,
+                            initialize,
+                            randomInitialize,
+                            assertElementEquals,
+                            assertValueEquals,
+                            singleLineAssertElementEquals));
         }
-
-        types.put(
-                key,
-                withFuzz(
-                        base,
-                        initialize,
-                        randomInitialize,
-                        assertElementEquals,
-                        assertValueEquals,
-                        singleLineAssertElementEquals));
     }
 
     private static TypeDefinition withFuzz(
@@ -820,6 +822,7 @@ public final class TemplateGenerator {
         model.put("FUZZ_INITIALIZE", indent(type.fuzz(FuzzProperty.INITIALIZE), 20));
         model.put("FUZZ_SUPPORT_INITIALIZE", indent(type.fuzz(FuzzProperty.SUPPORT_INITIALIZE), 8));
         model.put("FUZZ_RANDOM_INITIALIZE", indent(type.fuzz(FuzzProperty.RANDOM_INITIALIZE), 8));
+        model.put("IBAF_FUZZ_RANDOM_INITIALIZE", indent(type.fuzz(FuzzProperty.RANDOM_INITIALIZE), 20));
         model.put("FUZZ_ASSERT_ELEMENT_EQUALS", indent(type.fuzz(FuzzProperty.ASSERT_ELEMENT_EQUALS), 20));
         model.put("FUZZ_ASSERT_VALUE_EQUALS", indent(type.fuzz(FuzzProperty.ASSERT_VALUE_EQUALS), 8));
         model.put("FUZZ_SINGLE_LINE_ASSERT_ELEMENT_EQUALS", type.fuzzSingleLineAssertElementEquals);
@@ -848,7 +851,9 @@ public final class TemplateGenerator {
             return;
         }
 
-        if (sourceKind == SourceKind.FUZZ && !ILAF_DIRECTORY.equals(relativeDirectory)) {
+        if (sourceKind == SourceKind.FUZZ
+                && !ILAF_DIRECTORY.equals(relativeDirectory)
+                && !IBAF_DIRECTORY.equals(relativeDirectory)) {
             return;
         }
 

@@ -210,6 +210,15 @@ IntIlaFactoryFromArrayFuzzer
 LongIlaFactoryFromArrayFuzzer
 ObjectIlaFactoryFromArrayFuzzer
 ShortIlaFactoryFromArrayFuzzer
+BooleanIbaFactoryFromArrayFuzzer
+ByteIbaFactoryFromArrayFuzzer
+CharIbaFactoryFromArrayFuzzer
+DoubleIbaFactoryFromArrayFuzzer
+FloatIbaFactoryFromArrayFuzzer
+IntIbaFactoryFromArrayFuzzer
+LongIbaFactoryFromArrayFuzzer
+ObjectIbaFactoryFromArrayFuzzer
+ShortIbaFactoryFromArrayFuzzer
 ```
 
 The important result is that:
