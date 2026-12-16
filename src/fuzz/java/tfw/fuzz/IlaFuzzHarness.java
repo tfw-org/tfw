@@ -10,7 +10,7 @@ public final class IlaFuzzHarness<A, I extends tfw.immutable.ila.ImmutableLongAr
     public void fuzz(com.code_intelligence.jazzer.api.FuzzedDataProvider data) throws Exception {
         IlaFuzzInput input = IlaFuzzInput.consume(data);
 
-        IlaArrayAdapter<A> adapter = spec.adapter();
+        ArrayFuzzAdapter<A> adapter = spec.adapter();
 
         A source = adapter.create(input.sourceLength());
 
@@ -141,7 +141,7 @@ public final class IlaFuzzHarness<A, I extends tfw.immutable.ila.ImmutableLongAr
     }
 
     private void verifyElement(I ila, A source, int index) throws Exception {
-        IlaArrayAdapter<A> adapter = spec.adapter();
+        ArrayFuzzAdapter<A> adapter = spec.adapter();
 
         A destination = adapter.create(1);
 
@@ -153,7 +153,7 @@ public final class IlaFuzzHarness<A, I extends tfw.immutable.ila.ImmutableLongAr
     }
 
     private void verifyFuzzedGet(I ila, A source, IlaFuzzInput input) {
-        IlaArrayAdapter<A> adapter = spec.adapter();
+        ArrayFuzzAdapter<A> adapter = spec.adapter();
 
         boolean valid = isValidGet(
                 input.sourceLength(), input.destinationLength(), input.offset(), input.start(), input.length());
@@ -210,7 +210,7 @@ public final class IlaFuzzHarness<A, I extends tfw.immutable.ila.ImmutableLongAr
         }
     }
 
-    private void verifyClose(I ila, IlaArrayAdapter<A> adapter, IlaFuzzInput input) {
+    private void verifyClose(I ila, ArrayFuzzAdapter<A> adapter, IlaFuzzInput input) {
         try {
             ila.close();
         } catch (Throwable t) {
@@ -274,52 +274,25 @@ public final class IlaFuzzHarness<A, I extends tfw.immutable.ila.ImmutableLongAr
     }
 
     private void verifySuccessfulGet(A source, A before, A destination, IlaFuzzInput input) {
-        IlaArrayAdapter<A> adapter = spec.adapter();
-
-        /*
-         * A successful zero-length operation is a no-op.
-         *
-         * Note that the arguments must still be valid. That validation
-         * is performed by isValidGet().
-         */
-        if (input.length() == 0) {
-            verifyUnchanged(before, destination, input);
-            return;
-        }
-
         /*
          * A successful operation necessarily has a start that fits
          * in a Java array because sourceLength is bounded.
          */
         int sourceIndex = Math.toIntExact(input.start());
 
-        for (int i = 0; i < input.length(); i++) {
-            adapter.assertElementEquals(source, sourceIndex + i, destination, input.offset() + i);
-        }
-
-        /*
-         * Nothing outside the requested destination range may change.
-         */
-        int copyStart = input.offset();
-
-        int copyEnd = copyStart + input.length();
-
-        for (int i = 0; i < input.destinationLength(); i++) {
-
-            if (i >= copyStart && i < copyEnd) {
-                continue;
-            }
-
-            adapter.assertElementEquals(before, i, destination, i);
-        }
+        ArrayFuzzSupport.verifyGet(
+                spec.adapter(),
+                source,
+                before,
+                destination,
+                input.destinationLength(),
+                input.offset(),
+                sourceIndex,
+                input.length());
     }
 
     private void verifyUnchanged(A before, A destination, IlaFuzzInput input) {
-        IlaArrayAdapter<A> adapter = spec.adapter();
-
-        for (int i = 0; i < input.destinationLength(); i++) {
-            adapter.assertElementEquals(before, i, destination, i);
-        }
+        ArrayFuzzSupport.verifyUnchanged(spec.adapter(), before, destination, input.destinationLength());
     }
 
     /*

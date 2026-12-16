@@ -1,6 +1,6 @@
 package tfw.fuzz;
 
-public interface IlaArrayAdapter<A> {
+public interface ArrayFuzzAdapter<A> {
 
     A create(int length);
 

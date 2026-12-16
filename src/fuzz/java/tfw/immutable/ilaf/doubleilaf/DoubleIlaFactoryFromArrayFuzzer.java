@@ -1,7 +1,7 @@
 package tfw.immutable.ilaf.doubleilaf;
 
 import com.code_intelligence.jazzer.api.FuzzedDataProvider;
-import tfw.fuzz.IlaArrayAdapter;
+import tfw.fuzz.ArrayFuzzAdapter;
 import tfw.fuzz.IlaFuzzHarness;
 import tfw.fuzz.IlaFuzzSpec;
 import tfw.immutable.ila.doubleila.DoubleIla;
@@ -9,7 +9,7 @@ import tfw.immutable.ila.doubleila.DoubleIla;
 public final class DoubleIlaFactoryFromArrayFuzzer {
     private static final IlaFuzzSpec<double[], DoubleIla> SPEC = new IlaFuzzSpec<>(
             "DoubleIlaFactoryFromArray",
-            new IlaArrayAdapter<>() {
+            new ArrayFuzzAdapter<>() {
                 @Override
                 public double[] create(int length) {
                     return new double[length];

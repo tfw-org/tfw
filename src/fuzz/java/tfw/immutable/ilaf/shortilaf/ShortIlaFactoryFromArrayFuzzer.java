@@ -1,7 +1,7 @@
 package tfw.immutable.ilaf.shortilaf;
 
 import com.code_intelligence.jazzer.api.FuzzedDataProvider;
-import tfw.fuzz.IlaArrayAdapter;
+import tfw.fuzz.ArrayFuzzAdapter;
 import tfw.fuzz.IlaFuzzHarness;
 import tfw.fuzz.IlaFuzzSpec;
 import tfw.immutable.ila.shortila.ShortIla;
@@ -9,7 +9,7 @@ import tfw.immutable.ila.shortila.ShortIla;
 public final class ShortIlaFactoryFromArrayFuzzer {
     private static final IlaFuzzSpec<short[], ShortIla> SPEC = new IlaFuzzSpec<>(
             "ShortIlaFactoryFromArray",
-            new IlaArrayAdapter<>() {
+            new ArrayFuzzAdapter<>() {
                 @Override
                 public short[] create(int length) {
                     return new short[length];

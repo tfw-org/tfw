@@ -1,7 +1,7 @@
 package tfw.immutable.ilaf.byteilaf;
 
 import com.code_intelligence.jazzer.api.FuzzedDataProvider;
-import tfw.fuzz.IlaArrayAdapter;
+import tfw.fuzz.ArrayFuzzAdapter;
 import tfw.fuzz.IlaFuzzHarness;
 import tfw.fuzz.IlaFuzzSpec;
 import tfw.immutable.ila.byteila.ByteIla;
@@ -9,7 +9,7 @@ import tfw.immutable.ila.byteila.ByteIla;
 public final class ByteIlaFactoryFromArrayFuzzer {
     private static final IlaFuzzSpec<byte[], ByteIla> SPEC = new IlaFuzzSpec<>(
             "ByteIlaFactoryFromArray",
-            new IlaArrayAdapter<>() {
+            new ArrayFuzzAdapter<>() {
                 @Override
                 public byte[] create(int length) {
                     return new byte[length];
