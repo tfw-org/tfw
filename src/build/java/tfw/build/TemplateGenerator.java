@@ -613,7 +613,7 @@ public final class TemplateGenerator {
                         + "}",
                 "Object expectedValue = expected[expectedIndex];\n"
                         + "Object actualValue = actual[actualIndex];\n"
-                        + "if (expectedValue == null ? actualValue != null : !expectedValue.equals(actualValue)) {\n"
+                        + "if (expectedValue != actualValue) {\n"
                         + "    throw new AssertionError(\"expected=\" + expectedValue + \", actual=\" + actualValue);\n"
                         + "}",
                 "if (expected == null ? actual != null : !expected.equals(actual)) {\n"
@@ -822,6 +822,7 @@ public final class TemplateGenerator {
         model.put("FUZZ_INITIALIZE", indent(type.fuzz(FuzzProperty.INITIALIZE), 20));
         model.put("FUZZ_SUPPORT_INITIALIZE", indent(type.fuzz(FuzzProperty.SUPPORT_INITIALIZE), 8));
         model.put("FUZZ_RANDOM_INITIALIZE", indent(type.fuzz(FuzzProperty.RANDOM_INITIALIZE), 8));
+        model.put("IBAF_FUZZ_RANDOM_INITIALIZE", indent(type.fuzz(FuzzProperty.RANDOM_INITIALIZE), 20));
         model.put("FUZZ_ASSERT_ELEMENT_EQUALS", indent(type.fuzz(FuzzProperty.ASSERT_ELEMENT_EQUALS), 20));
         model.put("FUZZ_ASSERT_VALUE_EQUALS", indent(type.fuzz(FuzzProperty.ASSERT_VALUE_EQUALS), 8));
         model.put("FUZZ_SINGLE_LINE_ASSERT_ELEMENT_EQUALS", type.fuzzSingleLineAssertElementEquals);

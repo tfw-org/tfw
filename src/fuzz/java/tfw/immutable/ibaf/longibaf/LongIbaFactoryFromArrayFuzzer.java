@@ -28,6 +28,30 @@ public final class LongIbaFactoryFromArrayFuzzer {
                 }
 
                 @Override
+                public void initialize(long[] array, FuzzedDataProvider data) {
+                    for (int index = 0; index < array.length; index++) {
+                        array[index] = randomValue(index, data);
+                    }
+                }
+
+                private long randomValue(int index, FuzzedDataProvider data) {
+                    switch (index & 7) {
+                        case 0:
+                            return Long.MIN_VALUE;
+                        case 1:
+                            return Long.MAX_VALUE;
+                        case 2:
+                            return 0L;
+                        case 3:
+                            return -1L;
+                        case 4:
+                            return 1L;
+                        default:
+                            return data.consumeLong();
+                    }
+                }
+
+                @Override
                 public long[] copy(long[] array) {
                     return array.clone();
                 }

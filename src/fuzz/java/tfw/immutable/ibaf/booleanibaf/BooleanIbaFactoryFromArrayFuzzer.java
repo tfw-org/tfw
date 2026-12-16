@@ -28,6 +28,24 @@ public final class BooleanIbaFactoryFromArrayFuzzer {
                 }
 
                 @Override
+                public void initialize(boolean[] array, FuzzedDataProvider data) {
+                    for (int index = 0; index < array.length; index++) {
+                        array[index] = randomValue(index, data);
+                    }
+                }
+
+                private boolean randomValue(int index, FuzzedDataProvider data) {
+                    switch (index & 7) {
+                        case 0:
+                            return false;
+                        case 1:
+                            return true;
+                        default:
+                            return data.consumeBoolean();
+                    }
+                }
+
+                @Override
                 public boolean[] copy(boolean[] array) {
                     return array.clone();
                 }

@@ -28,6 +28,30 @@ public final class ShortIbaFactoryFromArrayFuzzer {
                 }
 
                 @Override
+                public void initialize(short[] array, FuzzedDataProvider data) {
+                    for (int index = 0; index < array.length; index++) {
+                        array[index] = randomValue(index, data);
+                    }
+                }
+
+                private short randomValue(int index, FuzzedDataProvider data) {
+                    switch (index & 7) {
+                        case 0:
+                            return Short.MIN_VALUE;
+                        case 1:
+                            return Short.MAX_VALUE;
+                        case 2:
+                            return 0;
+                        case 3:
+                            return -1;
+                        case 4:
+                            return 1;
+                        default:
+                            return (short) data.consumeInt();
+                    }
+                }
+
+                @Override
                 public short[] copy(short[] array) {
                     return array.clone();
                 }

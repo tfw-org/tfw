@@ -41,6 +41,30 @@ public final class CharIbaFactoryFromArrayFuzzer {
                 }
 
                 @Override
+                public void initialize(char[] array, FuzzedDataProvider data) {
+                    for (int index = 0; index < array.length; index++) {
+                        array[index] = randomValue(index, data);
+                    }
+                }
+
+                private char randomValue(int index, FuzzedDataProvider data) {
+                    switch (index & 7) {
+                        case 0:
+                            return '\0';
+                        case 1:
+                            return '\uffff';
+                        case 2:
+                            return 0;
+                        case 3:
+                            return 1;
+                        case 4:
+                            return Character.MAX_VALUE;
+                        default:
+                            return (char) data.consumeInt();
+                    }
+                }
+
+                @Override
                 public char[] copy(char[] array) {
                     return array.clone();
                 }

@@ -28,6 +28,30 @@ public final class IntIbaFactoryFromArrayFuzzer {
                 }
 
                 @Override
+                public void initialize(int[] array, FuzzedDataProvider data) {
+                    for (int index = 0; index < array.length; index++) {
+                        array[index] = randomValue(index, data);
+                    }
+                }
+
+                private int randomValue(int index, FuzzedDataProvider data) {
+                    switch (index & 7) {
+                        case 0:
+                            return Integer.MIN_VALUE;
+                        case 1:
+                            return Integer.MAX_VALUE;
+                        case 2:
+                            return 0;
+                        case 3:
+                            return -1;
+                        case 4:
+                            return 1;
+                        default:
+                            return data.consumeInt();
+                    }
+                }
+
+                @Override
                 public int[] copy(int[] array) {
                     return array.clone();
                 }

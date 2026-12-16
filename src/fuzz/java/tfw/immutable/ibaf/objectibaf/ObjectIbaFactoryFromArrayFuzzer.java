@@ -41,6 +41,30 @@ public final class ObjectIbaFactoryFromArrayFuzzer {
                 }
 
                 @Override
+                public void initialize(Object[] array, FuzzedDataProvider data) {
+                    for (int index = 0; index < array.length; index++) {
+                        array[index] = randomValue(index, data);
+                    }
+                }
+
+                private Object randomValue(int index, FuzzedDataProvider data) {
+                    switch (index & 7) {
+                        case 0:
+                            return null;
+                        case 1:
+                            return "tfw-" + data.consumeInt();
+                        case 2:
+                            return Integer.valueOf(data.consumeInt());
+                        case 3:
+                            return Long.valueOf(data.consumeLong());
+                        case 4:
+                            return Boolean.valueOf(data.consumeBoolean());
+                        default:
+                            return "tfw-" + index;
+                    }
+                }
+
+                @Override
                 public Object[] copy(Object[] array) {
                     return array.clone();
                 }
@@ -50,7 +74,7 @@ public final class ObjectIbaFactoryFromArrayFuzzer {
                         Object[] expected, int expectedIndex, Object[] actual, int actualIndex) {
                     Object expectedValue = expected[expectedIndex];
                     Object actualValue = actual[actualIndex];
-                    if (expectedValue == null ? actualValue != null : !expectedValue.equals(actualValue)) {
+                    if (expectedValue != actualValue) {
                         throw new AssertionError("expected=" + expectedValue + ", actual=" + actualValue);
                     }
                 }

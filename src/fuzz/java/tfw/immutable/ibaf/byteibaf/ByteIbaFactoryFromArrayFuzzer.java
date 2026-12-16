@@ -28,6 +28,30 @@ public final class ByteIbaFactoryFromArrayFuzzer {
                 }
 
                 @Override
+                public void initialize(byte[] array, FuzzedDataProvider data) {
+                    for (int index = 0; index < array.length; index++) {
+                        array[index] = randomValue(index, data);
+                    }
+                }
+
+                private byte randomValue(int index, FuzzedDataProvider data) {
+                    switch (index & 7) {
+                        case 0:
+                            return Byte.MIN_VALUE;
+                        case 1:
+                            return Byte.MAX_VALUE;
+                        case 2:
+                            return 0;
+                        case 3:
+                            return -1;
+                        case 4:
+                            return 1;
+                        default:
+                            return (byte) data.consumeInt();
+                    }
+                }
+
+                @Override
                 public byte[] copy(byte[] array) {
                     return array.clone();
                 }

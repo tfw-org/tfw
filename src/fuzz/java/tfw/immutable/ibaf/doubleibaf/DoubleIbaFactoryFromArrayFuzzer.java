@@ -53,6 +53,34 @@ public final class DoubleIbaFactoryFromArrayFuzzer {
                 }
 
                 @Override
+                public void initialize(double[] array, FuzzedDataProvider data) {
+                    for (int index = 0; index < array.length; index++) {
+                        array[index] = randomValue(index, data);
+                    }
+                }
+
+                private double randomValue(int index, FuzzedDataProvider data) {
+                    switch (index & 7) {
+                        case 0:
+                            return 0.0;
+                        case 1:
+                            return -0.0;
+                        case 2:
+                            return Double.NaN;
+                        case 3:
+                            return Double.POSITIVE_INFINITY;
+                        case 4:
+                            return Double.NEGATIVE_INFINITY;
+                        case 5:
+                            return Double.MIN_VALUE;
+                        case 6:
+                            return Double.MAX_VALUE;
+                        default:
+                            return data.consumeDouble();
+                    }
+                }
+
+                @Override
                 public double[] copy(double[] array) {
                     return array.clone();
                 }

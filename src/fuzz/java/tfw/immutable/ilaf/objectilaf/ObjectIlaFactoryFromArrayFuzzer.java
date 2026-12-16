@@ -50,7 +50,7 @@ public final class ObjectIlaFactoryFromArrayFuzzer {
                         Object[] expected, int expectedIndex, Object[] actual, int actualIndex) {
                     Object expectedValue = expected[expectedIndex];
                     Object actualValue = actual[actualIndex];
-                    if (expectedValue == null ? actualValue != null : !expectedValue.equals(actualValue)) {
+                    if (expectedValue != actualValue) {
                         throw new AssertionError("expected=" + expectedValue + ", actual=" + actualValue);
                     }
                 }

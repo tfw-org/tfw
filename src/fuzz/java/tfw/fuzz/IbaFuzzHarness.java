@@ -17,7 +17,9 @@ public final class IbaFuzzHarness<A, I extends ImmutableBigIntegerArray> {
         ArrayFuzzAdapter<A> adapter = spec.adapter();
 
         A source = adapter.create(input.sourceLength());
-        adapter.initialize(source);
+        adapter.initialize(source, data);
+
+        A expectedSource = adapter.copy(source);
 
         verifyNullCreate();
 
@@ -25,10 +27,10 @@ public final class IbaFuzzHarness<A, I extends ImmutableBigIntegerArray> {
             verifyLength(iba, input);
 
             if (input.sourceLength() > 0) {
-                verifyElement(iba, source, 0);
+                verifyElement(iba, expectedSource, 0);
             }
 
-            verifyFuzzedGet(iba, source, input);
+            verifyFuzzedGet(iba, expectedSource, input);
             verifyNullDestination(iba, input);
             verifyClose(iba, adapter, input);
         }
@@ -111,7 +113,7 @@ public final class IbaFuzzHarness<A, I extends ImmutableBigIntegerArray> {
 
     private void verifyNullDestination(I iba, IbaFuzzInput input) {
         try {
-            spec.get(iba, null, input.offset(), input.start(), input.length());
+            spec.get(iba, null, 0, BigInteger.ZERO, 0);
 
             throw failure(input, "get(null, ...) was accepted", null);
 

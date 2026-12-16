@@ -53,6 +53,34 @@ public final class FloatIbaFactoryFromArrayFuzzer {
                 }
 
                 @Override
+                public void initialize(float[] array, FuzzedDataProvider data) {
+                    for (int index = 0; index < array.length; index++) {
+                        array[index] = randomValue(index, data);
+                    }
+                }
+
+                private float randomValue(int index, FuzzedDataProvider data) {
+                    switch (index & 7) {
+                        case 0:
+                            return 0.0f;
+                        case 1:
+                            return -0.0f;
+                        case 2:
+                            return Float.NaN;
+                        case 3:
+                            return Float.POSITIVE_INFINITY;
+                        case 4:
+                            return Float.NEGATIVE_INFINITY;
+                        case 5:
+                            return Float.MIN_VALUE;
+                        case 6:
+                            return Float.MAX_VALUE;
+                        default:
+                            return data.consumeFloat();
+                    }
+                }
+
+                @Override
                 public float[] copy(float[] array) {
                     return array.clone();
                 }

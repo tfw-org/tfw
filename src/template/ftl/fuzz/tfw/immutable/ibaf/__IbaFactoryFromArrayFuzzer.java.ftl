@@ -27,6 +27,17 @@ ${FUZZ_INITIALIZE}
                 }
 
                 @Override
+                public void initialize(${TYPE}[] array, FuzzedDataProvider data) {
+                    for (int index = 0; index < array.length; index++) {
+                        array[index] = randomValue(index, data);
+                    }
+                }
+
+                private ${TYPE} randomValue(int index, FuzzedDataProvider data) {
+${IBAF_FUZZ_RANDOM_INITIALIZE}
+                }
+
+                @Override
                 public ${TYPE}[] copy(${TYPE}[] array) {
                     return array.clone();
                 }
