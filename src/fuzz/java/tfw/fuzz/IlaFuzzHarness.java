@@ -281,18 +281,11 @@ public final class IlaFuzzHarness<A, I extends tfw.immutable.ila.ImmutableLongAr
         int sourceIndex = Math.toIntExact(input.start());
 
         ArrayFuzzSupport.verifyGet(
-                spec.adapter(),
-                source,
-                before,
-                destination,
-                input.destinationLength(),
-                input.offset(),
-                sourceIndex,
-                input.length());
+                spec.adapter(), source, before, destination, input.offset(), sourceIndex, input.length());
     }
 
     private void verifyUnchanged(A before, A destination, IlaFuzzInput input) {
-        ArrayFuzzSupport.verifyUnchanged(spec.adapter(), before, destination, input.destinationLength());
+        ArrayFuzzSupport.verifyUnchanged(spec.adapter(), before, destination);
     }
 
     /*

@@ -16,6 +16,11 @@ public final class ObjectIlaFactoryFromArrayFuzzer {
                 }
 
                 @Override
+                public int length(Object[] array) {
+                    return array.length;
+                }
+
+                @Override
                 public void initialize(Object[] array) {
                     for (int i = 0; i < array.length; i++) {
                         switch (i & 3) {

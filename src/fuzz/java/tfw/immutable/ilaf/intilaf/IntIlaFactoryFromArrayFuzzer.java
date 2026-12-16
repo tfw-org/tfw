@@ -16,6 +16,11 @@ public final class IntIlaFactoryFromArrayFuzzer {
                 }
 
                 @Override
+                public int length(int[] array) {
+                    return array.length;
+                }
+
+                @Override
                 public void initialize(int[] array) {
                     for (int i = 0; i < array.length; i++) {
                         array[i] = i * 0x9e3779b9 ^ 0x12345678;

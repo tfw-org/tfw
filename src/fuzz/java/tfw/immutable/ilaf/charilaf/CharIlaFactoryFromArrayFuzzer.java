@@ -16,6 +16,11 @@ public final class CharIlaFactoryFromArrayFuzzer {
                 }
 
                 @Override
+                public int length(char[] array) {
+                    return array.length;
+                }
+
+                @Override
                 public void initialize(char[] array) {
                     for (int i = 0; i < array.length; i++) {
                         switch (i & 3) {

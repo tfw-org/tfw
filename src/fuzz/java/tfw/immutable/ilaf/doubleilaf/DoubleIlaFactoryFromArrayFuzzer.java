@@ -16,6 +16,11 @@ public final class DoubleIlaFactoryFromArrayFuzzer {
                 }
 
                 @Override
+                public int length(double[] array) {
+                    return array.length;
+                }
+
+                @Override
                 public void initialize(double[] array) {
                     for (int i = 0; i < array.length; i++) {
                         switch (i & 7) {

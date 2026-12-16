@@ -16,6 +16,11 @@ public final class BooleanIlaFactoryFromArrayFuzzer {
                 }
 
                 @Override
+                public int length(boolean[] array) {
+                    return array.length;
+                }
+
+                @Override
                 public void initialize(boolean[] array) {
                     for (int i = 0; i < array.length; i++) {
                         array[i] = (i & 1) != 0;

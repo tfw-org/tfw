@@ -16,6 +16,11 @@ public final class FloatIlaFactoryFromArrayFuzzer {
                 }
 
                 @Override
+                public int length(float[] array) {
+                    return array.length;
+                }
+
+                @Override
                 public void initialize(float[] array) {
                     for (int i = 0; i < array.length; i++) {
                         switch (i & 7) {

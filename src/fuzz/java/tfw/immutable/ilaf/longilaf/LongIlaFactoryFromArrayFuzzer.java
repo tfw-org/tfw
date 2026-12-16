@@ -16,6 +16,11 @@ public final class LongIlaFactoryFromArrayFuzzer {
                 }
 
                 @Override
+                public int length(long[] array) {
+                    return array.length;
+                }
+
+                @Override
                 public void initialize(long[] array) {
                     for (int i = 0; i < array.length; i++) {
                         array[i] = 0x123456789ABCDEFL ^ ((long) i * 0x100000001L);

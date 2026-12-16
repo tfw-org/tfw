@@ -16,6 +16,11 @@ public final class ByteIlaFactoryFromArrayFuzzer {
                 }
 
                 @Override
+                public int length(byte[] array) {
+                    return array.length;
+                }
+
+                @Override
                 public void initialize(byte[] array) {
                     for (int i = 0; i < array.length; i++) {
                         array[i] = (byte) (i * 37 + 11);

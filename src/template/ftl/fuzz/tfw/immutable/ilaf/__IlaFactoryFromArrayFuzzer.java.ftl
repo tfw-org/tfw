@@ -17,6 +17,11 @@ public final class ${NAME}IlaFactoryFromArrayFuzzer {
                 }
 
                 @Override
+                public int length(${TYPE}[] array) {
+                    return array.length;
+                }
+
+                @Override
                 public void initialize(${TYPE}[] array) {
 ${FUZZ_INITIALIZE}
                 }

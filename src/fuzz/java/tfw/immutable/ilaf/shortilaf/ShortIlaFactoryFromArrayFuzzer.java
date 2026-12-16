@@ -16,6 +16,11 @@ public final class ShortIlaFactoryFromArrayFuzzer {
                 }
 
                 @Override
+                public int length(short[] array) {
+                    return array.length;
+                }
+
+                @Override
                 public void initialize(short[] array) {
                     for (int i = 0; i < array.length; i++) {
                         array[i] = (short) (i * 7919 + 12345);
