@@ -22,6 +22,11 @@ public final class BitIbaFuzzHarness {
 
         BitIbaFactory factory = createFactory(source, input);
 
+        if (!isValidFactory(input)) {
+            verifyInvalidFactory(factory, input);
+            return;
+        }
+
         try (BitIba bitIba = factory.create()) {
             verifyLength(bitIba, input);
             verifyGet(bitIba, expectedSource, input, data);
@@ -35,6 +40,47 @@ public final class BitIbaFuzzHarness {
                 tfw.immutable.ibaf.longibaf.LongIbaFactoryFromArray.create(source),
                 input.firstLongOffsetInBits(),
                 input.bitLength());
+    }
+
+    private boolean isValidFactory(BitIbaFuzzInput input) {
+        int offset = input.firstLongOffsetInBits();
+        BigInteger bitLength = input.bitLength();
+
+        if (offset < 0 || offset >= Long.SIZE) {
+            return false;
+        }
+
+        if (bitLength.signum() < 0) {
+            return false;
+        }
+
+        if (bitLength.signum() == 0) {
+            return true;
+        }
+
+        BigInteger longSize = BigInteger.valueOf(Long.SIZE);
+        BigInteger requiredLongCount = bitLength
+                .divide(longSize)
+                .add(BigInteger.valueOf(offset)
+                        .add(bitLength.remainder(longSize))
+                        .add(longSize.subtract(BigInteger.ONE))
+                        .divide(longSize));
+
+        return requiredLongCount.compareTo(BigInteger.valueOf(input.sourceLength())) <= 0;
+    }
+
+    private void verifyInvalidFactory(BitIbaFactory factory, BitIbaFuzzInput input) throws IOException {
+        BitIba bitIba;
+
+        try {
+            bitIba = factory.create();
+        } catch (IllegalArgumentException expected) {
+            return;
+        }
+
+        try (BitIba ignored = bitIba) {
+            throw failure(input, "factory accepted invalid arguments", null);
+        }
     }
 
     private void initialize(long[] array, com.code_intelligence.jazzer.api.FuzzedDataProvider data) {

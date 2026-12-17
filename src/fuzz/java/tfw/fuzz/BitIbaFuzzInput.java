@@ -34,39 +34,26 @@ public final class BitIbaFuzzInput {
     public static BitIbaFuzzInput consume(FuzzedDataProvider data) {
         int sourceLength = data.consumeInt(0, MAX_ARRAY_LENGTH);
         int destinationLength = data.consumeInt(0, MAX_ARRAY_LENGTH);
-        int firstLongOffsetInBits = data.consumeInt(0, Long.SIZE - 1);
+        int firstLongOffsetInBits = data.consumeInt();
 
-        long availableBits = sourceLength * (long) Long.SIZE - firstLongOffsetInBits;
-        int bitLength = data.consumeInt(0, (int) availableBits);
+        byte[] bitLengthBytes = data.consumeBytes(64);
+        BigInteger bitLength = bitLengthBytes.length == 0 ? BigInteger.ZERO : new BigInteger(bitLengthBytes);
 
-        if (data.consumeBoolean()) {
-            long arrayOffsetInBits = data.consumeInt(0, destinationLength * Long.SIZE);
-            long startInBits = data.consumeInt(0, bitLength);
-            long maxLength =
-                    Math.min(destinationLength * (long) Long.SIZE - arrayOffsetInBits, bitLength - startInBits);
-            long lengthInBits = data.consumeInt(0, (int) maxLength);
+        long arrayOffsetInBits = data.consumeLong();
 
-            return new BitIbaFuzzInput(
-                    sourceLength,
-                    destinationLength,
-                    firstLongOffsetInBits,
-                    BigInteger.valueOf(bitLength),
-                    arrayOffsetInBits,
-                    BigInteger.valueOf(startInBits),
-                    lengthInBits);
-        }
+        byte[] startInBitsBytes = data.consumeBytes(64);
+        BigInteger startInBits = startInBitsBytes.length == 0 ? BigInteger.ZERO : new BigInteger(startInBitsBytes);
 
-        byte[] startBytes = data.consumeBytes(64);
-        BigInteger startInBits = startBytes.length == 0 ? BigInteger.ZERO : new BigInteger(startBytes);
+        long lengthInBits = data.consumeLong();
 
         return new BitIbaFuzzInput(
                 sourceLength,
                 destinationLength,
                 firstLongOffsetInBits,
-                BigInteger.valueOf(bitLength),
-                data.consumeLong(),
+                bitLength,
+                arrayOffsetInBits,
                 startInBits,
-                data.consumeLong());
+                lengthInBits);
     }
 
     public int sourceLength() {

@@ -24,33 +24,12 @@ public final class IbaFuzzInput {
     public static IbaFuzzInput consume(FuzzedDataProvider data) {
         int sourceLength = data.consumeInt(0, MAX_ARRAY_LENGTH);
         int destinationLength = data.consumeInt(0, MAX_ARRAY_LENGTH);
-
-        if (data.consumeBoolean()) {
-            /*
-             * Generate a valid range.
-             *
-             * Both the source start and destination offset are selected
-             * within their respective arrays. The length is then bounded
-             * by the remaining capacity in both arrays.
-             */
-            int offset = data.consumeInt(0, destinationLength);
-            int sourceStart = data.consumeInt(0, sourceLength);
-
-            int maxLength = Math.min(destinationLength - offset, sourceLength - sourceStart);
-            int length = data.consumeInt(0, maxLength);
-
-            return new IbaFuzzInput(sourceLength, destinationLength, offset, BigInteger.valueOf(sourceStart), length);
-        }
-
-        /*
-         * Generate arbitrary arguments to exercise invalid ranges,
-         * including negative values and full-precision BigIntegers.
-         */
         int offset = data.consumeInt();
-        int length = data.consumeInt();
 
         byte[] startBytes = data.consumeBytes(MAX_START_BYTES);
         BigInteger start = startBytes.length == 0 ? BigInteger.ZERO : new BigInteger(startBytes);
+
+        int length = data.consumeInt();
 
         return new IbaFuzzInput(sourceLength, destinationLength, offset, start, length);
     }
