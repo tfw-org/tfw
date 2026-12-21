@@ -85,11 +85,11 @@ public final class IisFromIla<I extends ImmutableLongArray, A> implements Closea
         Argument.assertNotGreaterThan(offset, arrayLength, "offset");
         Arguments.checkLessThanOrEqual(length, "length", arrayLength - offset);
 
-        if (closedManager.isClosed()) {
-            return -1;
-        }
         if (length == 0) {
             return 0;
+        }
+        if (closedManager.isClosed()) {
+            return -1;
         }
 
         final long ilaLength = ila.length();

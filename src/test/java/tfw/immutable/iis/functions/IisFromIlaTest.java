@@ -119,7 +119,7 @@ final class IisFromIlaTest {
                 .hasMessage("This object is closed!");
 
         assertThat(iis.read(new boolean[1], 1, 0, 1)).isEqualTo(-1);
-        assertThat(iis.read(new boolean[1], 1, 0, 0)).isEqualTo(-1);
+        assertThat(iis.read(new boolean[1], 1, 0, 0)).isZero();
         assertThat(iis.skip(1)).isZero();
         assertThat(iis.skip(0)).isZero();
     }

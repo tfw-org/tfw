@@ -55,14 +55,14 @@ public abstract class AbstractBitIis implements BitIis {
 
         final long arrayLengthInBits = array.length * (long) Long.SIZE;
 
-        Argument.assertNotGreaterThan(arrayOffsetInBits, arrayLengthInBits, "arrayOffsetInBits");
+        Arguments.checkLessThanOrEqual(arrayOffsetInBits, "arrayOffsetInBits", arrayLengthInBits);
         Arguments.checkLessThanOrEqual(lengthInBits, "lengthInBits", arrayLengthInBits - arrayOffsetInBits);
 
-        if (closedManager.isClosed()) {
-            return -1;
-        }
         if (lengthInBits == 0) {
             return 0;
+        }
+        if (closedManager.isClosed()) {
+            return -1;
         }
 
         return readImpl(array, arrayOffsetInBits, lengthInBits);

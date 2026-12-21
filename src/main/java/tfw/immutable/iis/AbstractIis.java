@@ -41,11 +41,11 @@ public abstract class AbstractIis {
         Argument.assertNotGreaterThan(offset, arrayLength, "offset");
         Arguments.checkLessThanOrEqual(length, "length", arrayLength - offset);
 
-        if (closedManager.isClosed()) {
-            return NEGATIVE_ONE;
-        }
         if (length == 0) {
             return ZERO;
+        }
+        if (closedManager.isClosed()) {
+            return NEGATIVE_ONE;
         }
 
         return null;
