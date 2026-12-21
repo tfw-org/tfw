@@ -33,7 +33,7 @@ final class AbstractCharIisTest {
 
         assertThat(ti.isCloseCalled()).isTrue();
         assertThat(ti.read(array, 0, array.length)).isEqualTo(-1);
-        assertThat(ti.skip(10)).isEqualTo(-1);
+        assertThat(ti.skip(10)).isZero();
 
         ti.setCloseCalled(false);
         ti.close();

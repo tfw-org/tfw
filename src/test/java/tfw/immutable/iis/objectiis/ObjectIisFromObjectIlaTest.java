@@ -64,7 +64,7 @@ final class ObjectIisFromObjectIlaTest {
                 assertThat(iis.skip(expectedArray.length / 4)).isEqualTo(expectedArray.length / 4);
             }
 
-            assertThat(iis.skip(1)).isEqualTo(-1);
+            assertThat(iis.skip(1)).isZero();
         }
 
         final ObjectIla<Object> ila2 = ObjectIlaFromArray.create(expectedArray);

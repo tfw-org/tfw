@@ -64,7 +64,7 @@ final class FloatIisFromFloatIlaTest {
                 assertThat(iis.skip(expectedArray.length / 4)).isEqualTo(expectedArray.length / 4);
             }
 
-            assertThat(iis.skip(1)).isEqualTo(-1);
+            assertThat(iis.skip(1)).isZero();
         }
 
         final FloatIla ila2 = FloatIlaFromArray.create(expectedArray);
