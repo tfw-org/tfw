@@ -41,6 +41,26 @@ public abstract class AbstractIis {
         Argument.assertNotGreaterThan(offset, arrayLength, "offset");
         Arguments.checkLessThanOrEqual(length, "length", arrayLength - offset);
 
+        return readStateCheck(length);
+    }
+
+    /**
+     * Retains compatibility with subclasses using the original readCheck signature.
+     *
+     * @param array the destination array.
+     * @param offset the destination array offset.
+     * @param length the number of elements to read.
+     * @return the read result when no elements should be read, or null otherwise.
+     */
+    protected final BigInteger readCheck(final Object array, final int offset, final int length) {
+        Argument.assertNotNull(array, "array");
+        Argument.assertNotLessThan(offset, 0, "offset");
+        Argument.assertNotLessThan(length, 0, "length");
+
+        return readStateCheck(length);
+    }
+
+    private BigInteger readStateCheck(final int length) {
         if (length == 0) {
             return ZERO;
         }

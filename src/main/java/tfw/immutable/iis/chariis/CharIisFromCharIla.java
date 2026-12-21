@@ -25,7 +25,7 @@ public final class CharIisFromCharIla {
 
         @Override
         protected int readImpl(char[] array, int offset, int length) throws IOException {
-            return iisFromIla.read(array, array.length, offset, length);
+            return iisFromIla.read(array, offset, length);
         }
 
         @Override

@@ -25,7 +25,7 @@ public final class ObjectIisFromObjectIla {
 
         @Override
         protected int readImpl(T[] array, int offset, int length) throws IOException {
-            return iisFromIla.read(array, array.length, offset, length);
+            return iisFromIla.read(array, offset, length);
         }
 
         @Override

@@ -71,19 +71,15 @@ public final class IisFromIla<I extends ImmutableLongArray, A> implements Closea
      * Reads elements from the ILA.
      *
      * @param array the destination array.
-     * @param arrayLength the length of the destination array.
      * @param offset the destination array offset.
      * @param length the maximum number of elements to read.
      * @return the number of elements read, or -1 at end of stream.
      * @throws IOException if an I/O error occurs.
      */
-    public int read(final A array, final int arrayLength, final int offset, final int length) throws IOException {
+    public int read(final A array, final int offset, final int length) throws IOException {
         Arguments.checkNotNull(array, "array");
-        Argument.assertNotLessThan(arrayLength, 0, "arrayLength");
         Argument.assertNotLessThan(offset, 0, "offset");
         Argument.assertNotLessThan(length, 0, "length");
-        Argument.assertNotGreaterThan(offset, arrayLength, "offset");
-        Arguments.checkLessThanOrEqual(length, "length", arrayLength - offset);
 
         if (length == 0) {
             return 0;

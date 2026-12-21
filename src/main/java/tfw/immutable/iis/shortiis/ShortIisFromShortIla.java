@@ -25,7 +25,7 @@ public final class ShortIisFromShortIla {
 
         @Override
         protected int readImpl(short[] array, int offset, int length) throws IOException {
-            return iisFromIla.read(array, array.length, offset, length);
+            return iisFromIla.read(array, offset, length);
         }
 
         @Override
