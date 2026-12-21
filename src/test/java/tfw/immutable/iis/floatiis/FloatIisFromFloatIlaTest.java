@@ -70,7 +70,7 @@ final class FloatIisFromFloatIlaTest {
         final FloatIla ila2 = FloatIlaFromArray.create(expectedArray);
 
         try (FloatIis iis = FloatIisFromFloatIla.create(ila2)) {
-            assertThat(iis.skip(1)).isZero();
+            assertThat(iis.skip(1)).isEqualTo(1);
             assertThat(iis.skip(Long.MAX_VALUE)).isEqualTo(expectedArray.length - 1);
             assertThat(iis.skip(1)).isZero();
         }

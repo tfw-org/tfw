@@ -39,7 +39,7 @@ final class IisFromIlaTest {
 
         assertThatThrownBy(() -> iis.read(new boolean[1], 1, 2, 0))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("offset (=2) > arrayLength (=1) not allowed!");
+                .hasMessage("offset (=2) > 1 not allowed!");
 
         assertThatThrownBy(() -> iis.read(new boolean[1], 1, 0, 2))
                 .isInstanceOf(IllegalArgumentException.class)

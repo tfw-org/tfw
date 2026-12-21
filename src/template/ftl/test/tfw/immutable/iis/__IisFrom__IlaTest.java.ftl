@@ -71,7 +71,7 @@ final class ${NAME}IisFrom${NAME}IlaTest {
         final ${NAME}Ila${TEMPLATE} ila2 = ${NAME}IlaFromArray.create(expectedArray);
 
         try (${NAME}Iis${TEMPLATE} iis = ${NAME}IisFrom${NAME}Ila.create(ila2)) {
-            assertThat(iis.skip(1)).isZero();
+            assertThat(iis.skip(1)).isEqualTo(1);
             assertThat(iis.skip(Long.MAX_VALUE)).isEqualTo(expectedArray.length - 1);
             assertThat(iis.skip(1)).isZero();
         }

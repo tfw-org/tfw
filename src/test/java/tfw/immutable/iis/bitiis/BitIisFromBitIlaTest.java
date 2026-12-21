@@ -81,7 +81,7 @@ final class BitIisFromBitIlaTest {
             assertThat(iis.skip(1)).isZero();
         }
         try (BitIis iis = BitIisFromBitIla.create(ila)) {
-            assertThat(iis.skip(1)).isZero();
+            assertThat(iis.skip(1)).isEqualTo(1);
             assertThat(iis.skip(Long.MAX_VALUE)).isEqualTo(numberOfBits - 1);
             assertThat(iis.skip(1)).isZero();
         }

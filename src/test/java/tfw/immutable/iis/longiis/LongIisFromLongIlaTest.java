@@ -70,7 +70,7 @@ final class LongIisFromLongIlaTest {
         final LongIla ila2 = LongIlaFromArray.create(expectedArray);
 
         try (LongIis iis = LongIisFromLongIla.create(ila2)) {
-            assertThat(iis.skip(1)).isZero();
+            assertThat(iis.skip(1)).isEqualTo(1);
             assertThat(iis.skip(Long.MAX_VALUE)).isEqualTo(expectedArray.length - 1);
             assertThat(iis.skip(1)).isZero();
         }

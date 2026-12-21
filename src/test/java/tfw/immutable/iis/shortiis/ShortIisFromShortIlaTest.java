@@ -70,7 +70,7 @@ final class ShortIisFromShortIlaTest {
         final ShortIla ila2 = ShortIlaFromArray.create(expectedArray);
 
         try (ShortIis iis = ShortIisFromShortIla.create(ila2)) {
-            assertThat(iis.skip(1)).isZero();
+            assertThat(iis.skip(1)).isEqualTo(1);
             assertThat(iis.skip(Long.MAX_VALUE)).isEqualTo(expectedArray.length - 1);
             assertThat(iis.skip(1)).isZero();
         }

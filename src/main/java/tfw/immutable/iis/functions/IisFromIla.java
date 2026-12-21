@@ -111,7 +111,7 @@ public final class IisFromIla<I extends ImmutableLongArray, A> implements Closea
      * Skips elements in the ILA.
      *
      * @param n the maximum number of elements to skip.
-     * @return the number of elements skipped, or -1 at end of stream.
+     * @return the number of elements skipped, or 0 if no elements can be skipped.
      * @throws IOException if an I/O error occurs.
      */
     public long skip(final long n) throws IOException {
