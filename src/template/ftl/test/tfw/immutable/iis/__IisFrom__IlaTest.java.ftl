@@ -71,9 +71,9 @@ final class ${NAME}IisFrom${NAME}IlaTest {
         final ${NAME}Ila${TEMPLATE} ila2 = ${NAME}IlaFromArray.create(expectedArray);
 
         try (${NAME}Iis${TEMPLATE} iis = ${NAME}IisFrom${NAME}Ila.create(ila2)) {
-            assertThat(iis.skip(1)).isEqualTo(1);
+            assertThat(iis.skip(1)).isZero();
             assertThat(iis.skip(Long.MAX_VALUE)).isEqualTo(expectedArray.length - 1);
-            assertThat(iis.skip(1)).isEqualTo(-1);
+            assertThat(iis.skip(1)).isZero();
         }
     }
 
@@ -89,5 +89,16 @@ final class ${NAME}IisFrom${NAME}IlaTest {
         assertThatThrownBy(ila::length)
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("This object is closed!");
+    }
+
+    @Test
+    void readBoundsTest() throws IOException {
+        final ${NAME}Ila${TEMPLATE} ila = ${NAME}IlaFromArray.create(new ${TYPE}[0]);
+
+        try (${NAME}Iis${TEMPLATE} iis = ${NAME}IisFrom${NAME}Ila.create(ila)) {
+            assertThat(iis.read(new ${TYPE}[1], 1, 0)).isZero();
+            assertThatThrownBy(() -> iis.read(new ${TYPE}[1], 2, 0)).isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() -> iis.read(new ${TYPE}[1], 0, 2)).isInstanceOf(IllegalArgumentException.class);
+        }
     }
 }

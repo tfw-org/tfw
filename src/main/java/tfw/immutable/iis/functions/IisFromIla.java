@@ -3,6 +3,7 @@ package tfw.immutable.iis.functions;
 import java.io.Closeable;
 import java.io.IOException;
 import tfw.check.Argument;
+import tfw.check.Arguments;
 import tfw.check.ClosedManager;
 import tfw.immutable.ila.ImmutableLongArray;
 
@@ -70,15 +71,19 @@ public final class IisFromIla<I extends ImmutableLongArray, A> implements Closea
      * Reads elements from the ILA.
      *
      * @param array the destination array.
+     * @param arrayLength the length of the destination array.
      * @param offset the destination array offset.
      * @param length the maximum number of elements to read.
      * @return the number of elements read, or -1 at end of stream.
      * @throws IOException if an I/O error occurs.
      */
-    public int read(final A array, final int offset, final int length) throws IOException {
-        Argument.assertNotNull(array, "array");
+    public int read(final A array, final int arrayLength, final int offset, final int length) throws IOException {
+        Arguments.checkNotNull(array, "array");
+        Argument.assertNotLessThan(arrayLength, 0, "arrayLength");
         Argument.assertNotLessThan(offset, 0, "offset");
         Argument.assertNotLessThan(length, 0, "length");
+        Argument.assertNotGreaterThan(offset, arrayLength, "offset");
+        Arguments.checkLessThanOrEqual(length, "length", arrayLength - offset);
 
         if (closedManager.isClosed()) {
             return -1;
@@ -110,17 +115,14 @@ public final class IisFromIla<I extends ImmutableLongArray, A> implements Closea
      * @throws IOException if an I/O error occurs.
      */
     public long skip(final long n) throws IOException {
-        if (closedManager.isClosed()) {
-            return -1;
-        }
-        if (n < 1) {
+        if (closedManager.isClosed() || n <= 0) {
             return 0;
         }
 
         final long ilaLength = ila.length();
 
         if (index >= ilaLength) {
-            return -1;
+            return 0;
         }
 
         final long originalIndex = index;

@@ -25,7 +25,7 @@ public final class ByteIisFromByteIla {
 
         @Override
         protected int readImpl(byte[] array, int offset, int length) throws IOException {
-            return iisFromIla.read(array, offset, length);
+            return iisFromIla.read(array, array.length, offset, length);
         }
 
         @Override

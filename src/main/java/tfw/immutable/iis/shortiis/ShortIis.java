@@ -22,7 +22,7 @@ public interface ShortIis extends Closeable {
      * This method is analogous to InputStream.skip(long).
      *
      * @param n the number of shorts to skip.
-     * @return the number of shorts skipped or -1 if at end of stream.
+     * @return the number of shorts skipped, or 0 if no shorts can be skipped.
      * @throws IOException if there is a problem skipping the shorts.
      */
     long skip(long n) throws IOException;

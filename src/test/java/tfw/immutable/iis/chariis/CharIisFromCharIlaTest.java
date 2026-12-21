@@ -70,9 +70,9 @@ final class CharIisFromCharIlaTest {
         final CharIla ila2 = CharIlaFromArray.create(expectedArray);
 
         try (CharIis iis = CharIisFromCharIla.create(ila2)) {
-            assertThat(iis.skip(1)).isEqualTo(1);
+            assertThat(iis.skip(1)).isZero();
             assertThat(iis.skip(Long.MAX_VALUE)).isEqualTo(expectedArray.length - 1);
-            assertThat(iis.skip(1)).isEqualTo(-1);
+            assertThat(iis.skip(1)).isZero();
         }
     }
 
@@ -88,6 +88,17 @@ final class CharIisFromCharIlaTest {
         assertThatThrownBy(ila::length)
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("This object is closed!");
+    }
+
+    @Test
+    void readBoundsTest() throws IOException {
+        final CharIla ila = CharIlaFromArray.create(new char[0]);
+
+        try (CharIis iis = CharIisFromCharIla.create(ila)) {
+            assertThat(iis.read(new char[1], 1, 0)).isZero();
+            assertThatThrownBy(() -> iis.read(new char[1], 2, 0)).isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() -> iis.read(new char[1], 0, 2)).isInstanceOf(IllegalArgumentException.class);
+        }
     }
 }
 // AUTO GENERATED FROM TEMPLATE

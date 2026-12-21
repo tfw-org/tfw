@@ -1,0 +1,427 @@
+diff --git a/src/main/java/tfw/immutable/iis/AbstractIis.java b/src/main/java/tfw/immutable/iis/AbstractIis.java
+index ad4008ba..d6c16441 100644
+--- a/src/main/java/tfw/immutable/iis/AbstractIis.java
++++ b/src/main/java/tfw/immutable/iis/AbstractIis.java
+@@ -3,6 +3,7 @@ package tfw.immutable.iis;
+ import java.io.IOException;
+ import java.math.BigInteger;
+ import tfw.check.Argument;
++import tfw.check.Arguments;
+ import tfw.check.ClosedManager;
+ 
+ public abstract class AbstractIis {
+@@ -33,10 +34,12 @@ public abstract class AbstractIis {
+         }
+     }
+ 
+-    protected final BigInteger readCheck(final Object array, final int offset, final int length) {
+-        Argument.assertNotNull(array, "array");
++    protected final BigInteger readCheck(final int arrayLength, final int offset, final int length) {
++        Argument.assertNotLessThan(arrayLength, 0, "arrayLength");
+         Argument.assertNotLessThan(offset, 0, "offset");
+         Argument.assertNotLessThan(length, 0, "length");
++        Argument.assertNotGreaterThan(offset, arrayLength, "offset");
++        Arguments.checkLessThanOrEqual(length, "length", arrayLength - offset);
+ 
+         if (closedManager.isClosed()) {
+             return NEGATIVE_ONE;
+@@ -49,10 +52,7 @@ public abstract class AbstractIis {
+     }
+ 
+     public final long skip(final long n) throws IOException {
+-        if (closedManager.isClosed()) {
+-            return -1;
+-        }
+-        if (n < 1) {
++        if (closedManager.isClosed() || n <= 0) {
+             return 0;
+         }
+ 
+diff --git a/src/main/java/tfw/immutable/iis/booleaniis/AbstractBooleanIis.java b/src/main/java/tfw/immutable/iis/booleaniis/AbstractBooleanIis.java
+index 1a4f23d4..322fcb42 100644
+--- a/src/main/java/tfw/immutable/iis/booleaniis/AbstractBooleanIis.java
++++ b/src/main/java/tfw/immutable/iis/booleaniis/AbstractBooleanIis.java
+@@ -2,6 +2,7 @@ package tfw.immutable.iis.booleaniis;
+ 
+ import java.io.IOException;
+ import java.math.BigInteger;
++import tfw.check.Arguments;
+ import tfw.immutable.iis.AbstractIis;
+ 
+ /**
+@@ -22,7 +23,9 @@ public abstract class AbstractBooleanIis extends AbstractIis implements BooleanI
+ 
+     @Override
+     public final int read(final boolean[] array, final int offset, final int length) throws IOException {
+-        final BigInteger r = readCheck(array, offset, length);
++        Arguments.checkNotNull(array, "array");
++
++        final BigInteger r = readCheck(array.length, offset, length);
+ 
+         return r == null ? readImpl(array, offset, length) : r.intValue();
+     }
+diff --git a/src/main/java/tfw/immutable/iis/booleaniis/BooleanIisFromBooleanIla.java b/src/main/java/tfw/immutable/iis/booleaniis/BooleanIisFromBooleanIla.java
+index 6f27672d..d220615b 100644
+--- a/src/main/java/tfw/immutable/iis/booleaniis/BooleanIisFromBooleanIla.java
++++ b/src/main/java/tfw/immutable/iis/booleaniis/BooleanIisFromBooleanIla.java
+@@ -25,7 +25,7 @@ public final class BooleanIisFromBooleanIla {
+ 
+         @Override
+         protected int readImpl(boolean[] array, int offset, int length) throws IOException {
+-            return iisFromIla.read(array, offset, length);
++            return iisFromIla.read(array, array.length, offset, length);
+         }
+ 
+         @Override
+diff --git a/src/main/java/tfw/immutable/iis/byteiis/AbstractByteIis.java b/src/main/java/tfw/immutable/iis/byteiis/AbstractByteIis.java
+index 674839bc..a1e8c037 100644
+--- a/src/main/java/tfw/immutable/iis/byteiis/AbstractByteIis.java
++++ b/src/main/java/tfw/immutable/iis/byteiis/AbstractByteIis.java
+@@ -2,6 +2,7 @@ package tfw.immutable.iis.byteiis;
+ 
+ import java.io.IOException;
+ import java.math.BigInteger;
++import tfw.check.Arguments;
+ import tfw.immutable.iis.AbstractIis;
+ 
+ /**
+@@ -22,7 +23,9 @@ public abstract class AbstractByteIis extends AbstractIis implements ByteIis {
+ 
+     @Override
+     public final int read(final byte[] array, final int offset, final int length) throws IOException {
+-        final BigInteger r = readCheck(array, offset, length);
++        Arguments.checkNotNull(array, "array");
++
++        final BigInteger r = readCheck(array.length, offset, length);
+ 
+         return r == null ? readImpl(array, offset, length) : r.intValue();
+     }
+diff --git a/src/main/java/tfw/immutable/iis/byteiis/ByteIisFromByteIla.java b/src/main/java/tfw/immutable/iis/byteiis/ByteIisFromByteIla.java
+index 74d9e0bf..ceeac18b 100644
+--- a/src/main/java/tfw/immutable/iis/byteiis/ByteIisFromByteIla.java
++++ b/src/main/java/tfw/immutable/iis/byteiis/ByteIisFromByteIla.java
+@@ -25,7 +25,7 @@ public final class ByteIisFromByteIla {
+ 
+         @Override
+         protected int readImpl(byte[] array, int offset, int length) throws IOException {
+-            return iisFromIla.read(array, offset, length);
++            return iisFromIla.read(array, array.length, offset, length);
+         }
+ 
+         @Override
+diff --git a/src/main/java/tfw/immutable/iis/chariis/AbstractCharIis.java b/src/main/java/tfw/immutable/iis/chariis/AbstractCharIis.java
+index f38618ac..0d6e15ab 100644
+--- a/src/main/java/tfw/immutable/iis/chariis/AbstractCharIis.java
++++ b/src/main/java/tfw/immutable/iis/chariis/AbstractCharIis.java
+@@ -2,6 +2,7 @@ package tfw.immutable.iis.chariis;
+ 
+ import java.io.IOException;
+ import java.math.BigInteger;
++import tfw.check.Arguments;
+ import tfw.immutable.iis.AbstractIis;
+ 
+ /**
+@@ -22,7 +23,9 @@ public abstract class AbstractCharIis extends AbstractIis implements CharIis {
+ 
+     @Override
+     public final int read(final char[] array, final int offset, final int length) throws IOException {
+-        final BigInteger r = readCheck(array, offset, length);
++        Arguments.checkNotNull(array, "array");
++
++        final BigInteger r = readCheck(array.length, offset, length);
+ 
+         return r == null ? readImpl(array, offset, length) : r.intValue();
+     }
+diff --git a/src/main/java/tfw/immutable/iis/chariis/CharIisFromCharIla.java b/src/main/java/tfw/immutable/iis/chariis/CharIisFromCharIla.java
+index 30672657..51dc0dba 100644
+--- a/src/main/java/tfw/immutable/iis/chariis/CharIisFromCharIla.java
++++ b/src/main/java/tfw/immutable/iis/chariis/CharIisFromCharIla.java
+@@ -25,7 +25,7 @@ public final class CharIisFromCharIla {
+ 
+         @Override
+         protected int readImpl(char[] array, int offset, int length) throws IOException {
+-            return iisFromIla.read(array, offset, length);
++            return iisFromIla.read(array, array.length, offset, length);
+         }
+ 
+         @Override
+diff --git a/src/main/java/tfw/immutable/iis/doubleiis/AbstractDoubleIis.java b/src/main/java/tfw/immutable/iis/doubleiis/AbstractDoubleIis.java
+index ea93ae02..032db64b 100644
+--- a/src/main/java/tfw/immutable/iis/doubleiis/AbstractDoubleIis.java
++++ b/src/main/java/tfw/immutable/iis/doubleiis/AbstractDoubleIis.java
+@@ -2,6 +2,7 @@ package tfw.immutable.iis.doubleiis;
+ 
+ import java.io.IOException;
+ import java.math.BigInteger;
++import tfw.check.Arguments;
+ import tfw.immutable.iis.AbstractIis;
+ 
+ /**
+@@ -22,7 +23,9 @@ public abstract class AbstractDoubleIis extends AbstractIis implements DoubleIis
+ 
+     @Override
+     public final int read(final double[] array, final int offset, final int length) throws IOException {
+-        final BigInteger r = readCheck(array, offset, length);
++        Arguments.checkNotNull(array, "array");
++
++        final BigInteger r = readCheck(array.length, offset, length);
+ 
+         return r == null ? readImpl(array, offset, length) : r.intValue();
+     }
+diff --git a/src/main/java/tfw/immutable/iis/doubleiis/DoubleIisFromDoubleIla.java b/src/main/java/tfw/immutable/iis/doubleiis/DoubleIisFromDoubleIla.java
+index aa92cca8..de51f7b0 100644
+--- a/src/main/java/tfw/immutable/iis/doubleiis/DoubleIisFromDoubleIla.java
++++ b/src/main/java/tfw/immutable/iis/doubleiis/DoubleIisFromDoubleIla.java
+@@ -25,7 +25,7 @@ public final class DoubleIisFromDoubleIla {
+ 
+         @Override
+         protected int readImpl(double[] array, int offset, int length) throws IOException {
+-            return iisFromIla.read(array, offset, length);
++            return iisFromIla.read(array, array.length, offset, length);
+         }
+ 
+         @Override
+diff --git a/src/main/java/tfw/immutable/iis/floatiis/AbstractFloatIis.java b/src/main/java/tfw/immutable/iis/floatiis/AbstractFloatIis.java
+index dd2c912f..925b69e9 100644
+--- a/src/main/java/tfw/immutable/iis/floatiis/AbstractFloatIis.java
++++ b/src/main/java/tfw/immutable/iis/floatiis/AbstractFloatIis.java
+@@ -2,6 +2,7 @@ package tfw.immutable.iis.floatiis;
+ 
+ import java.io.IOException;
+ import java.math.BigInteger;
++import tfw.check.Arguments;
+ import tfw.immutable.iis.AbstractIis;
+ 
+ /**
+@@ -22,7 +23,9 @@ public abstract class AbstractFloatIis extends AbstractIis implements FloatIis {
+ 
+     @Override
+     public final int read(final float[] array, final int offset, final int length) throws IOException {
+-        final BigInteger r = readCheck(array, offset, length);
++        Arguments.checkNotNull(array, "array");
++
++        final BigInteger r = readCheck(array.length, offset, length);
+ 
+         return r == null ? readImpl(array, offset, length) : r.intValue();
+     }
+diff --git a/src/main/java/tfw/immutable/iis/floatiis/FloatIisFromFloatIla.java b/src/main/java/tfw/immutable/iis/floatiis/FloatIisFromFloatIla.java
+index 2b6727ea..36a2365a 100644
+--- a/src/main/java/tfw/immutable/iis/floatiis/FloatIisFromFloatIla.java
++++ b/src/main/java/tfw/immutable/iis/floatiis/FloatIisFromFloatIla.java
+@@ -25,7 +25,7 @@ public final class FloatIisFromFloatIla {
+ 
+         @Override
+         protected int readImpl(float[] array, int offset, int length) throws IOException {
+-            return iisFromIla.read(array, offset, length);
++            return iisFromIla.read(array, array.length, offset, length);
+         }
+ 
+         @Override
+diff --git a/src/main/java/tfw/immutable/iis/functions/IisFromIla.java b/src/main/java/tfw/immutable/iis/functions/IisFromIla.java
+index 7c087961..77295863 100644
+--- a/src/main/java/tfw/immutable/iis/functions/IisFromIla.java
++++ b/src/main/java/tfw/immutable/iis/functions/IisFromIla.java
+@@ -3,6 +3,7 @@ package tfw.immutable.iis.functions;
+ import java.io.Closeable;
+ import java.io.IOException;
+ import tfw.check.Argument;
++import tfw.check.Arguments;
+ import tfw.check.ClosedManager;
+ import tfw.immutable.ila.ImmutableLongArray;
+ 
+@@ -75,10 +76,13 @@ public final class IisFromIla<I extends ImmutableLongArray, A> implements Closea
+      * @return the number of elements read, or -1 at end of stream.
+      * @throws IOException if an I/O error occurs.
+      */
+-    public int read(final A array, final int offset, final int length) throws IOException {
+-        Argument.assertNotNull(array, "array");
++    public int read(final A array, final int arrayLength, final int offset, final int length) throws IOException {
++        Arguments.checkNotNull(array, "array");
++        Argument.assertNotLessThan(arrayLength, 0, "arrayLength");
+         Argument.assertNotLessThan(offset, 0, "offset");
+         Argument.assertNotLessThan(length, 0, "length");
++        Argument.assertNotGreaterThan(offset, arrayLength, "offset");
++        Arguments.checkLessThanOrEqual(length, "length", arrayLength - offset);
+ 
+         if (closedManager.isClosed()) {
+             return -1;
+diff --git a/src/main/java/tfw/immutable/iis/intiis/AbstractIntIis.java b/src/main/java/tfw/immutable/iis/intiis/AbstractIntIis.java
+index a6da0c34..5c3291b9 100644
+--- a/src/main/java/tfw/immutable/iis/intiis/AbstractIntIis.java
++++ b/src/main/java/tfw/immutable/iis/intiis/AbstractIntIis.java
+@@ -2,6 +2,7 @@ package tfw.immutable.iis.intiis;
+ 
+ import java.io.IOException;
+ import java.math.BigInteger;
++import tfw.check.Arguments;
+ import tfw.immutable.iis.AbstractIis;
+ 
+ /**
+@@ -22,7 +23,9 @@ public abstract class AbstractIntIis extends AbstractIis implements IntIis {
+ 
+     @Override
+     public final int read(final int[] array, final int offset, final int length) throws IOException {
+-        final BigInteger r = readCheck(array, offset, length);
++        Arguments.checkNotNull(array, "array");
++
++        final BigInteger r = readCheck(array.length, offset, length);
+ 
+         return r == null ? readImpl(array, offset, length) : r.intValue();
+     }
+diff --git a/src/main/java/tfw/immutable/iis/intiis/IntIisFromIntIla.java b/src/main/java/tfw/immutable/iis/intiis/IntIisFromIntIla.java
+index b9814fb9..97d9acc2 100644
+--- a/src/main/java/tfw/immutable/iis/intiis/IntIisFromIntIla.java
++++ b/src/main/java/tfw/immutable/iis/intiis/IntIisFromIntIla.java
+@@ -25,7 +25,7 @@ public final class IntIisFromIntIla {
+ 
+         @Override
+         protected int readImpl(int[] array, int offset, int length) throws IOException {
+-            return iisFromIla.read(array, offset, length);
++            return iisFromIla.read(array, array.length, offset, length);
+         }
+ 
+         @Override
+diff --git a/src/main/java/tfw/immutable/iis/longiis/AbstractLongIis.java b/src/main/java/tfw/immutable/iis/longiis/AbstractLongIis.java
+index 494912b4..6d0c1ec4 100644
+--- a/src/main/java/tfw/immutable/iis/longiis/AbstractLongIis.java
++++ b/src/main/java/tfw/immutable/iis/longiis/AbstractLongIis.java
+@@ -2,6 +2,7 @@ package tfw.immutable.iis.longiis;
+ 
+ import java.io.IOException;
+ import java.math.BigInteger;
++import tfw.check.Arguments;
+ import tfw.immutable.iis.AbstractIis;
+ 
+ /**
+@@ -22,7 +23,9 @@ public abstract class AbstractLongIis extends AbstractIis implements LongIis {
+ 
+     @Override
+     public final int read(final long[] array, final int offset, final int length) throws IOException {
+-        final BigInteger r = readCheck(array, offset, length);
++        Arguments.checkNotNull(array, "array");
++
++        final BigInteger r = readCheck(array.length, offset, length);
+ 
+         return r == null ? readImpl(array, offset, length) : r.intValue();
+     }
+diff --git a/src/main/java/tfw/immutable/iis/longiis/LongIisFromLongIla.java b/src/main/java/tfw/immutable/iis/longiis/LongIisFromLongIla.java
+index 7bd9adcd..6bc21098 100644
+--- a/src/main/java/tfw/immutable/iis/longiis/LongIisFromLongIla.java
++++ b/src/main/java/tfw/immutable/iis/longiis/LongIisFromLongIla.java
+@@ -25,7 +25,7 @@ public final class LongIisFromLongIla {
+ 
+         @Override
+         protected int readImpl(long[] array, int offset, int length) throws IOException {
+-            return iisFromIla.read(array, offset, length);
++            return iisFromIla.read(array, array.length, offset, length);
+         }
+ 
+         @Override
+diff --git a/src/main/java/tfw/immutable/iis/objectiis/AbstractObjectIis.java b/src/main/java/tfw/immutable/iis/objectiis/AbstractObjectIis.java
+index bf14f74e..566f1afc 100644
+--- a/src/main/java/tfw/immutable/iis/objectiis/AbstractObjectIis.java
++++ b/src/main/java/tfw/immutable/iis/objectiis/AbstractObjectIis.java
+@@ -2,6 +2,7 @@ package tfw.immutable.iis.objectiis;
+ 
+ import java.io.IOException;
+ import java.math.BigInteger;
++import tfw.check.Arguments;
+ import tfw.immutable.iis.AbstractIis;
+ 
+ /**
+@@ -22,7 +23,9 @@ public abstract class AbstractObjectIis<T> extends AbstractIis implements Object
+ 
+     @Override
+     public final int read(final T[] array, final int offset, final int length) throws IOException {
+-        final BigInteger r = readCheck(array, offset, length);
++        Arguments.checkNotNull(array, "array");
++
++        final BigInteger r = readCheck(array.length, offset, length);
+ 
+         return r == null ? readImpl(array, offset, length) : r.intValue();
+     }
+diff --git a/src/main/java/tfw/immutable/iis/objectiis/ObjectIisFromObjectIla.java b/src/main/java/tfw/immutable/iis/objectiis/ObjectIisFromObjectIla.java
+index 89ccf2b5..bfe4ca4a 100644
+--- a/src/main/java/tfw/immutable/iis/objectiis/ObjectIisFromObjectIla.java
++++ b/src/main/java/tfw/immutable/iis/objectiis/ObjectIisFromObjectIla.java
+@@ -25,7 +25,7 @@ public final class ObjectIisFromObjectIla {
+ 
+         @Override
+         protected int readImpl(T[] array, int offset, int length) throws IOException {
+-            return iisFromIla.read(array, offset, length);
++            return iisFromIla.read(array, array.length, offset, length);
+         }
+ 
+         @Override
+diff --git a/src/main/java/tfw/immutable/iis/shortiis/AbstractShortIis.java b/src/main/java/tfw/immutable/iis/shortiis/AbstractShortIis.java
+index 90dd6f34..6da1dc36 100644
+--- a/src/main/java/tfw/immutable/iis/shortiis/AbstractShortIis.java
++++ b/src/main/java/tfw/immutable/iis/shortiis/AbstractShortIis.java
+@@ -2,6 +2,7 @@ package tfw.immutable.iis.shortiis;
+ 
+ import java.io.IOException;
+ import java.math.BigInteger;
++import tfw.check.Arguments;
+ import tfw.immutable.iis.AbstractIis;
+ 
+ /**
+@@ -22,7 +23,9 @@ public abstract class AbstractShortIis extends AbstractIis implements ShortIis {
+ 
+     @Override
+     public final int read(final short[] array, final int offset, final int length) throws IOException {
+-        final BigInteger r = readCheck(array, offset, length);
++        Arguments.checkNotNull(array, "array");
++
++        final BigInteger r = readCheck(array.length, offset, length);
+ 
+         return r == null ? readImpl(array, offset, length) : r.intValue();
+     }
+diff --git a/src/main/java/tfw/immutable/iis/shortiis/ShortIisFromShortIla.java b/src/main/java/tfw/immutable/iis/shortiis/ShortIisFromShortIla.java
+index d5fa7179..ac20d4a6 100644
+--- a/src/main/java/tfw/immutable/iis/shortiis/ShortIisFromShortIla.java
++++ b/src/main/java/tfw/immutable/iis/shortiis/ShortIisFromShortIla.java
+@@ -25,7 +25,7 @@ public final class ShortIisFromShortIla {
+ 
+         @Override
+         protected int readImpl(short[] array, int offset, int length) throws IOException {
+-            return iisFromIla.read(array, offset, length);
++            return iisFromIla.read(array, array.length, offset, length);
+         }
+ 
+         @Override
+diff --git a/src/template/ftl/main/tfw/immutable/iis/Abstract__Iis.java.ftl b/src/template/ftl/main/tfw/immutable/iis/Abstract__Iis.java.ftl
+index 2b2e0af9..f9d43587 100644
+--- a/src/template/ftl/main/tfw/immutable/iis/Abstract__Iis.java.ftl
++++ b/src/template/ftl/main/tfw/immutable/iis/Abstract__Iis.java.ftl
+@@ -3,6 +3,7 @@ package ${PACKAGE};
+ 
+ import java.io.IOException;
+ import java.math.BigInteger;
++import tfw.check.Arguments;
+ import tfw.immutable.iis.AbstractIis;
+ 
+ /**
+@@ -23,7 +24,9 @@ public abstract class Abstract${NAME}Iis${TEMPLATE} extends AbstractIis implemen
+ 
+     @Override
+     public final int read(final ${TYPE_OR_TEMPLATE}[] array, final int offset, final int length) throws IOException {
+-        final BigInteger r = readCheck(array, offset, length);
++        Arguments.checkNotNull(array, "array");
++
++        final BigInteger r = readCheck(array.length, offset, length);
+ 
+         return r == null ? readImpl(array, offset, length) : r.intValue();
+     }
+diff --git a/src/template/ftl/main/tfw/immutable/iis/__IisFrom__Ila.java.ftl b/src/template/ftl/main/tfw/immutable/iis/__IisFrom__Ila.java.ftl
+index 735a3b51..214e505c 100644
+--- a/src/template/ftl/main/tfw/immutable/iis/__IisFrom__Ila.java.ftl
++++ b/src/template/ftl/main/tfw/immutable/iis/__IisFrom__Ila.java.ftl
+@@ -26,7 +26,7 @@ public final class ${NAME}IisFrom${NAME}Ila {
+ 
+         @Override
+         protected int readImpl(${TYPE_OR_TEMPLATE}[] array, int offset, int length) throws IOException {
+-            return iisFromIla.read(array, offset, length);
++            return iisFromIla.read(array, array.length, offset, length);
+         }
+ 
+         @Override

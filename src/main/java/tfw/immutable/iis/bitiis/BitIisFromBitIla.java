@@ -45,7 +45,7 @@ public final class BitIisFromBitIla {
         @Override
         protected long skipImpl(long n) throws IOException {
             if (index == ila.lengthInBits()) {
-                return -1;
+                return 0;
             }
 
             final long originalIndex = index;

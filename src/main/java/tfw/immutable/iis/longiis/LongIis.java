@@ -22,7 +22,7 @@ public interface LongIis extends Closeable {
      * This method is analogous to InputStream.skip(long).
      *
      * @param n the number of longs to skip.
-     * @return the number of longs skipped or -1 if at end of stream.
+     * @return the number of longs skipped, or 0 if no longs can be skipped.
      * @throws IOException if there is a problem skipping the longs.
      */
     long skip(long n) throws IOException;

@@ -3,6 +3,7 @@ package tfw.immutable.iis;
 import java.io.IOException;
 import java.math.BigInteger;
 import tfw.check.Argument;
+import tfw.check.Arguments;
 import tfw.check.ClosedManager;
 
 public abstract class AbstractIis {
@@ -33,10 +34,12 @@ public abstract class AbstractIis {
         }
     }
 
-    protected final BigInteger readCheck(final Object array, final int offset, final int length) {
-        Argument.assertNotNull(array, "array");
+    protected final BigInteger readCheck(final int arrayLength, final int offset, final int length) {
+        Argument.assertNotLessThan(arrayLength, 0, "arrayLength");
         Argument.assertNotLessThan(offset, 0, "offset");
         Argument.assertNotLessThan(length, 0, "length");
+        Argument.assertNotGreaterThan(offset, arrayLength, "offset");
+        Arguments.checkLessThanOrEqual(length, "length", arrayLength - offset);
 
         if (closedManager.isClosed()) {
             return NEGATIVE_ONE;
@@ -49,10 +52,7 @@ public abstract class AbstractIis {
     }
 
     public final long skip(final long n) throws IOException {
-        if (closedManager.isClosed()) {
-            return -1;
-        }
-        if (n < 1) {
+        if (closedManager.isClosed() || n <= 0) {
             return 0;
         }
 

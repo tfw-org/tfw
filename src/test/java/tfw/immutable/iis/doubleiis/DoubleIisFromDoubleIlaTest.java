@@ -70,9 +70,9 @@ final class DoubleIisFromDoubleIlaTest {
         final DoubleIla ila2 = DoubleIlaFromArray.create(expectedArray);
 
         try (DoubleIis iis = DoubleIisFromDoubleIla.create(ila2)) {
-            assertThat(iis.skip(1)).isEqualTo(1);
+            assertThat(iis.skip(1)).isZero();
             assertThat(iis.skip(Long.MAX_VALUE)).isEqualTo(expectedArray.length - 1);
-            assertThat(iis.skip(1)).isEqualTo(-1);
+            assertThat(iis.skip(1)).isZero();
         }
     }
 
@@ -88,6 +88,17 @@ final class DoubleIisFromDoubleIlaTest {
         assertThatThrownBy(ila::length)
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("This object is closed!");
+    }
+
+    @Test
+    void readBoundsTest() throws IOException {
+        final DoubleIla ila = DoubleIlaFromArray.create(new double[0]);
+
+        try (DoubleIis iis = DoubleIisFromDoubleIla.create(ila)) {
+            assertThat(iis.read(new double[1], 1, 0)).isZero();
+            assertThatThrownBy(() -> iis.read(new double[1], 2, 0)).isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() -> iis.read(new double[1], 0, 2)).isInstanceOf(IllegalArgumentException.class);
+        }
     }
 }
 // AUTO GENERATED FROM TEMPLATE

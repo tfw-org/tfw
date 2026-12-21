@@ -22,7 +22,7 @@ public interface BooleanIis extends Closeable {
      * This method is analogous to InputStream.skip(long).
      *
      * @param n the number of booleans to skip.
-     * @return the number of booleans skipped or -1 if at end of stream.
+     * @return the number of booleans skipped, or 0 if no booleans can be skipped.
      * @throws IOException if there is a problem skipping the booleans.
      */
     long skip(long n) throws IOException;

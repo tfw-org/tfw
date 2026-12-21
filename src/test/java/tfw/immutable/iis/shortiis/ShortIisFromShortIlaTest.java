@@ -70,9 +70,9 @@ final class ShortIisFromShortIlaTest {
         final ShortIla ila2 = ShortIlaFromArray.create(expectedArray);
 
         try (ShortIis iis = ShortIisFromShortIla.create(ila2)) {
-            assertThat(iis.skip(1)).isEqualTo(1);
+            assertThat(iis.skip(1)).isZero();
             assertThat(iis.skip(Long.MAX_VALUE)).isEqualTo(expectedArray.length - 1);
-            assertThat(iis.skip(1)).isEqualTo(-1);
+            assertThat(iis.skip(1)).isZero();
         }
     }
 
@@ -88,6 +88,17 @@ final class ShortIisFromShortIlaTest {
         assertThatThrownBy(ila::length)
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("This object is closed!");
+    }
+
+    @Test
+    void readBoundsTest() throws IOException {
+        final ShortIla ila = ShortIlaFromArray.create(new short[0]);
+
+        try (ShortIis iis = ShortIisFromShortIla.create(ila)) {
+            assertThat(iis.read(new short[1], 1, 0)).isZero();
+            assertThatThrownBy(() -> iis.read(new short[1], 2, 0)).isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() -> iis.read(new short[1], 0, 2)).isInstanceOf(IllegalArgumentException.class);
+        }
     }
 }
 // AUTO GENERATED FROM TEMPLATE
