@@ -2,6 +2,7 @@ package tfw.immutable.ila.bitila;
 
 import java.io.IOException;
 import tfw.check.Argument;
+import tfw.immutable.Bit;
 import tfw.immutable.ila.longila.LongIla;
 
 public final class BitIlaFromLongIla {
@@ -47,16 +48,27 @@ public final class BitIlaFromLongIla {
         protected void getImpl(
                 final long[] array, final long arrayOffsetInBits, final long ilaStartInBits, final long lengthInBits)
                 throws IOException {
-            final long ilaStartInLongs = ilaStartInBits / Long.SIZE;
-            final int ilaStartOffsetInBits = (int) (ilaStartInBits % Long.SIZE);
-            final int sourceOffsetInBits = firstLongOffsetInBits + ilaStartOffsetInBits;
-            final long requiredLengthInLongs = requiredLengthInLongs(sourceOffsetInBits, lengthInBits);
-            final int lengthInLongs = (int) requiredLengthInLongs;
-            final long[] tempArray = new long[lengthInLongs];
+            long sourceStartInLongs = ilaStartInBits / Long.SIZE;
+            final int sourceOffsetInBits = firstLongOffsetInBits + (int) (ilaStartInBits % Long.SIZE);
+            final long leadingLongCount = (sourceOffsetInBits + Long.SIZE - 1) / Long.SIZE;
+            final long maxChunkLengthInBits = Bit.MAX_BITS_IN_ARRAY - leadingLongCount * Long.SIZE;
 
-            longIla.get(tempArray, 0, ilaStartInLongs, lengthInLongs);
+            long destinationOffsetInBits = arrayOffsetInBits;
+            long remainingLengthInBits = lengthInBits;
 
-            BitIlaUtil.copy(array, arrayOffsetInBits, tempArray, sourceOffsetInBits, lengthInBits);
+            while (remainingLengthInBits > 0) {
+                final long chunkLengthInBits = Math.min(remainingLengthInBits, maxChunkLengthInBits);
+                final int chunkLengthInLongs = (int) requiredLengthInLongs(sourceOffsetInBits, chunkLengthInBits);
+                final long[] tempArray = new long[chunkLengthInLongs];
+
+                longIla.get(tempArray, 0, sourceStartInLongs, chunkLengthInLongs);
+
+                BitIlaUtil.copy(array, destinationOffsetInBits, tempArray, sourceOffsetInBits, chunkLengthInBits);
+
+                sourceStartInLongs += chunkLengthInBits / Long.SIZE;
+                destinationOffsetInBits += chunkLengthInBits;
+                remainingLengthInBits -= chunkLengthInBits;
+            }
         }
 
         @Override

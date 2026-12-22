@@ -2,6 +2,7 @@ package tfw.fuzz;
 
 import java.io.IOException;
 import java.math.BigInteger;
+import tfw.immutable.Bit;
 import tfw.immutable.iba.bitiba.BitIba;
 import tfw.immutable.ibaf.bitibaf.BitIbaFactory;
 

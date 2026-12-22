@@ -3,6 +3,7 @@ package tfw.immutable.iba.bitiba;
 import java.io.IOException;
 import java.math.BigInteger;
 import tfw.check.Arguments;
+import tfw.immutable.Bit;
 import tfw.immutable.iba.longiba.LongIba;
 import tfw.immutable.ila.bitila.BitIlaUtil;
 
@@ -58,21 +59,30 @@ public final class BitIbaFromLongIba {
                 final BigInteger ibaStartInBits,
                 final long lengthInBits)
                 throws IOException {
-            final BigInteger ibaStartInLongs = ibaStartInBits.divide(LONG_SIZE);
-            final int ibaStartOffsetInBits = ibaStartInBits.remainder(LONG_SIZE).intValueExact();
-            final int sourceOffsetInBits = firstLongOffsetInBits + ibaStartOffsetInBits;
+            BigInteger sourceStartInLongs = ibaStartInBits.divide(LONG_SIZE);
+            final int sourceOffsetInBits =
+                    firstLongOffsetInBits + ibaStartInBits.remainder(LONG_SIZE).intValueExact();
+            final long leadingLongCount = (sourceOffsetInBits + Long.SIZE - 1) / Long.SIZE;
+            final long maxChunkLengthInBits = Bit.MAX_BITS_IN_ARRAY - leadingLongCount * Long.SIZE;
 
-            final BigInteger requiredLengthInLongs = BigInteger.valueOf(sourceOffsetInBits)
-                    .add(BigInteger.valueOf(lengthInBits))
-                    .add(LONG_SIZE_MINUS_ONE)
-                    .divide(LONG_SIZE);
-            final int lengthInLongs = requiredLengthInLongs.intValueExact();
+            long destinationOffsetInBits = arrayOffsetInBits;
+            long remainingLengthInBits = lengthInBits;
 
-            final long[] tempArray = new long[lengthInLongs];
+            while (remainingLengthInBits > 0) {
+                final long chunkLengthInBits = Math.min(remainingLengthInBits, maxChunkLengthInBits);
+                final int chunkLengthInLongs = requiredLengthInLongs(
+                                sourceOffsetInBits, BigInteger.valueOf(chunkLengthInBits))
+                        .intValueExact();
+                final long[] tempArray = new long[chunkLengthInLongs];
 
-            longIba.get(tempArray, 0, ibaStartInLongs, lengthInLongs);
+                longIba.get(tempArray, 0, sourceStartInLongs, chunkLengthInLongs);
 
-            BitIlaUtil.copy(array, arrayOffsetInBits, tempArray, sourceOffsetInBits, lengthInBits);
+                BitIlaUtil.copy(array, destinationOffsetInBits, tempArray, sourceOffsetInBits, chunkLengthInBits);
+
+                sourceStartInLongs = sourceStartInLongs.add(BigInteger.valueOf(chunkLengthInBits / Long.SIZE));
+                destinationOffsetInBits += chunkLengthInBits;
+                remainingLengthInBits -= chunkLengthInBits;
+            }
         }
 
         private static BigInteger requiredLengthInLongs(final int offsetInBits, final BigInteger lengthInBits) {
