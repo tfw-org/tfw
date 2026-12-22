@@ -29,6 +29,8 @@ final class BitIlaFindTest {
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> BitIlaFind.find(bitIla, 0, Bit.MAX_BITS_IN_ARRAY + 1, new boolean[1], new long[1]))
                 .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> BitIlaFind.find(bitIla, Bit.MAX_BITS_IN_ARRAY + 1, 0, new boolean[1], new long[1]))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test

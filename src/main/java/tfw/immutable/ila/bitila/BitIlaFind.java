@@ -14,6 +14,7 @@ public final class BitIlaFind {
         Argument.assertNotNull(pattern, "pattern");
         Argument.assertNotLessThan(pattern.length, 1, "pattern.length");
         Argument.assertNotGreaterThan(length, Bit.MAX_BITS_IN_ARRAY, "length", "MAX_BITS_IN_ARRAY");
+        Argument.assertNotGreaterThan(offset, Bit.MAX_BITS_IN_ARRAY, "offset", "MAX_BITS_IN_ARRAY");
         Argument.assertNotNull(patternLocations, "patternLocations");
         Argument.assertNotLessThan(patternLocations.length, 1, "patternLocations.length");
 
