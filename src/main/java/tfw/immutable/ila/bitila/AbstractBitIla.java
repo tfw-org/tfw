@@ -39,7 +39,7 @@ public abstract class AbstractBitIla implements BitIla {
         Arguments.checkLessThanOrEqual(lengthInBits, "length", arrayLengthInBits - arrayOffsetInBits);
         Argument.assertNotLessThan(ilaStartInBits, 0, "start");
         Argument.assertNotLessThan(lengthInBits, 0, "length");
-        Argument.assertLessThan(lengthInBits, MAX_BITS_IN_ARRAY, "lengthInBits", "MAX_BITS_IN_ARRAY");
+        Argument.assertNotGreaterThan(lengthInBits, MAX_BITS_IN_ARRAY, "lengthInBits", "MAX_BITS_IN_ARRAY");
         Argument.assertNotGreaterThan(
                 ilaStartInBits + lengthInBits, lengthInBits(), "start+length", "Ila.lengthInBits()");
 

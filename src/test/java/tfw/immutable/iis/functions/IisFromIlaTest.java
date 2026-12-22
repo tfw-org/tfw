@@ -133,6 +133,17 @@ final class IisFromIlaTest {
         assertThat(iis.read(new boolean[1], 0, 1)).isEqualTo(-1);
     }
 
+    @Test
+    void zeroSkipDoesNotQueryLengthTest() throws IOException {
+        final BooleanIla ila = new FailingLengthBooleanIla();
+        final IisFromIla<BooleanIla, boolean[]> iis = new IisFromIla<>(ila, BooleanIla::get);
+
+        assertThat(iis.skip(0)).isZero();
+        assertThat(iis.skip(-1)).isZero();
+
+        iis.close();
+    }
+
     private static final class FailingCloseBooleanIla extends AbstractBooleanIla {
         private boolean failClose = true;
         private int closeCalls = 0;
@@ -157,6 +168,23 @@ final class IisFromIlaTest {
         @Override
         protected long lengthImpl() {
             return 0;
+        }
+
+        @Override
+        protected void getImpl(final boolean[] array, final int offset, final long start, final int length) {
+            // No elements are needed by this test.
+        }
+    }
+
+    private static final class FailingLengthBooleanIla extends AbstractBooleanIla {
+        @Override
+        protected void closeImpl() {
+            // Nothing to close.
+        }
+
+        @Override
+        protected long lengthImpl() throws IOException {
+            throw new IOException("Length should not be queried");
         }
 
         @Override

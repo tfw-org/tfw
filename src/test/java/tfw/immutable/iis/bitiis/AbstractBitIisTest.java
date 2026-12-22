@@ -15,8 +15,9 @@ final class AbstractBitIisTest {
             assertThatThrownBy(() -> ti.read(null, 0, 1)).isInstanceOf(IllegalArgumentException.class);
             assertThatThrownBy(() -> ti.read(array, -1, 1)).isInstanceOf(IllegalArgumentException.class);
             assertThatThrownBy(() -> ti.read(array, 0, -1)).isInstanceOf(IllegalArgumentException.class);
-            assertThatThrownBy(() -> ti.read(array, BitIis.MAX_BITS_IN_ARRAY, 1))
-                    .isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() -> ti.read(array, Long.SIZE * 11L + 1, 1))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("arrayOffsetInBits (=705) > 704 not allowed!");
             assertThatThrownBy(() -> ti.read(array, 0, BitIis.MAX_BITS_IN_ARRAY))
                     .isInstanceOf(IllegalArgumentException.class);
             assertThat(ti.read(array, 0, 0)).isZero();
