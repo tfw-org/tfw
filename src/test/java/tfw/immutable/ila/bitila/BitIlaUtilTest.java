@@ -331,7 +331,7 @@ final class BitIlaUtilTest {
         assertThatThrownBy(() -> BitIlaUtil.performBitFunction(
                         VALIDATION_ONLY_BIT_FUNCTION, new long[1], 0, new long[1], 0, Bit.MAX_BITS_IN_ARRAY + 1))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("lengthInBits (=" + (Bit.MAX_BITS_IN_ARRAY + 1) + ") > " + Bit.MAX_BITS_IN_ARRAY
-                        + " not allowed!");
+                .hasMessage("lengthInBits (=" + (Bit.MAX_BITS_IN_ARRAY + 1) + ") > MAX_BITS_IN_ARRAY (="
+                        + Bit.MAX_BITS_IN_ARRAY + ") not allowed!");
     }
 }

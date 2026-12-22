@@ -160,7 +160,7 @@ class ImmutableBigIntegerArrayUtilTest {
     @Test
     void validateBitParametersRejectsLengthAboveMaximum() {
         assertThatThrownBy(() -> ImmutableBigIntegerArrayUtil.validateGetParameters(
-                        Integer.MAX_VALUE, 0L, BigInteger.ZERO, MAX_BITS_IN_ARRAY_BIG_INTEGER, MAX_BITS_IN_ARRAY))
+                        MAX_ARRAY_LENGTH, 0L, BigInteger.ZERO, MAX_BITS_IN_ARRAY_BIG_INTEGER, MAX_BITS_IN_ARRAY + 1))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("lengthInBits (=" + (MAX_BITS_IN_ARRAY + 1) + ") > " + MAX_BITS_IN_ARRAY + " not allowed!");
     }

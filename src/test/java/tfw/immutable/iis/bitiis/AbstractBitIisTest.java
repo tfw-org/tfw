@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.io.IOException;
 import org.junit.jupiter.api.Test;
+import tfw.immutable.Bit;
 
 final class AbstractBitIisTest {
     @Test
@@ -19,8 +20,8 @@ final class AbstractBitIisTest {
                     .isInstanceOf(IllegalArgumentException.class);
             assertThatThrownBy(() -> ti.read(array, 0, BitIis.MAX_BITS_IN_ARRAY + 1))
                     .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessage("lengthInBits (=" + (BitIis.MAX_BITS_IN_ARRAY + 1) + ") > " + BitIis.MAX_BITS_IN_ARRAY
-                            + " not allowed!");
+                    .hasMessage("lengthInBits (=" + (Bit.MAX_BITS_IN_ARRAY + 1) + ") > MAX_BITS_IN_ARRAY (="
+                            + Bit.MAX_BITS_IN_ARRAY + ") not allowed!");
             assertThat(ti.read(array, 0, 0)).isZero();
             assertThat(ti.read(array, 0, 1)).isEqualTo(1);
             assertThat(ti.skip(0)).isZero();
