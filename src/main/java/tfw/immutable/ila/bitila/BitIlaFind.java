@@ -1,6 +1,8 @@
 package tfw.immutable.ila.bitila;
 
 import tfw.check.Argument;
+import tfw.check.Arguments;
+import tfw.immutable.Bit;
 
 public final class BitIlaFind {
     private BitIlaFind() {}
@@ -11,6 +13,7 @@ public final class BitIlaFind {
         Argument.assertNotLessThan(length, 0, "length");
         Argument.assertNotNull(pattern, "pattern");
         Argument.assertNotLessThan(pattern.length, 1, "pattern.length");
+        Argument.assertNotGreaterThan(length, Bit.MAX_BITS_IN_ARRAY, "length", "MAX_BITS_IN_ARRAY");
         Argument.assertNotNull(patternLocations, "patternLocations");
         Argument.assertNotLessThan(patternLocations.length, 1, "patternLocations.length");
 
@@ -19,10 +22,18 @@ public final class BitIlaFind {
 
     public static long find(long[] array, long offset, long length, boolean[] pattern, long[] patternLocations) {
         Argument.assertNotNull(array, "array");
+        Arguments.checkLessThanOrEqual(array.length, "array.length", Bit.MAX_BITS_IN_ARRAY / Long.SIZE);
         Argument.assertNotLessThan(offset, 0, "offset");
         Argument.assertNotLessThan(length, 0, "length");
         Argument.assertNotNull(pattern, "pattern");
         Argument.assertNotLessThan(pattern.length, 1, "pattern.length");
+        Argument.assertNotGreaterThan(offset, Bit.MAX_BITS_IN_ARRAY, "offset", "MAX_BITS_IN_ARRAY");
+        Argument.assertNotGreaterThan(length, Bit.MAX_BITS_IN_ARRAY, "length", "MAX_BITS_IN_ARRAY");
+
+        final long arrayLengthInBits = array.length * (long) Long.SIZE;
+
+        Argument.assertNotGreaterThan(offset, arrayLengthInBits, "offset", "arrayLengthInBits");
+        Arguments.checkLessThanOrEqual(length, "length", arrayLengthInBits - offset);
         Argument.assertNotNull(patternLocations, "patternLocations");
         Argument.assertNotLessThan(patternLocations.length, 1, "patternLocations.length");
 

@@ -17,8 +17,10 @@ final class AbstractBitIisTest {
             assertThatThrownBy(() -> ti.read(array, 0, -1)).isInstanceOf(IllegalArgumentException.class);
             assertThatThrownBy(() -> ti.read(array, BitIis.MAX_BITS_IN_ARRAY, 1))
                     .isInstanceOf(IllegalArgumentException.class);
-            assertThatThrownBy(() -> ti.read(array, 0, BitIis.MAX_BITS_IN_ARRAY))
-                    .isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() -> ti.read(array, 0, BitIis.MAX_BITS_IN_ARRAY + 1))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("lengthInBits (=" + (BitIis.MAX_BITS_IN_ARRAY + 1) + ") > " + BitIis.MAX_BITS_IN_ARRAY
+                            + " not allowed!");
             assertThat(ti.read(array, 0, 0)).isZero();
             assertThat(ti.read(array, 0, 1)).isEqualTo(1);
             assertThat(ti.skip(0)).isZero();

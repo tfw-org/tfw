@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.junit.jupiter.api.Test;
+import tfw.immutable.Bit;
 
 final class BitIlaUtilTest {
     private static final BitIlaUtil.BitFunction VALIDATION_ONLY_BIT_FUNCTION = new BitIlaUtil.BitFunction() {
@@ -323,5 +324,14 @@ final class BitIlaUtilTest {
                         VALIDATION_ONLY_BIT_FUNCTION, new long[1], 0, new long[1], Long.SIZE - 1, 2))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("lengthInBits (=2) > 1 not allowed!");
+    }
+
+    @Test
+    void performBitFunctionRejectsLengthAboveMaximumTest() {
+        assertThatThrownBy(() -> BitIlaUtil.performBitFunction(
+                        VALIDATION_ONLY_BIT_FUNCTION, new long[1], 0, new long[1], 0, Bit.MAX_BITS_IN_ARRAY + 1))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("lengthInBits (=" + (Bit.MAX_BITS_IN_ARRAY + 1) + ") > " + Bit.MAX_BITS_IN_ARRAY
+                        + " not allowed!");
     }
 }

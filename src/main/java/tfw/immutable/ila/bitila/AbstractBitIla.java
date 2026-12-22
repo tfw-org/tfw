@@ -4,6 +4,7 @@ import java.io.IOException;
 import tfw.check.Argument;
 import tfw.check.Arguments;
 import tfw.check.ClosedManager;
+import tfw.immutable.Bit;
 
 public abstract class AbstractBitIla implements BitIla {
     protected abstract void closeImpl() throws IOException;
@@ -30,16 +31,18 @@ public abstract class AbstractBitIla implements BitIla {
         checkClosed();
 
         Argument.assertNotNull(array, "array");
+        Arguments.checkLessThanOrEqual(array.length, "array.length", Bit.MAX_BITS_IN_ARRAY / Long.SIZE);
         Argument.assertNotLessThan(arrayOffsetInBits, 0, "offset");
-        Argument.assertLessThan(arrayOffsetInBits, MAX_BITS_IN_ARRAY, "arrayOffsetInBits", "MAX_BITS_IN_ARRAY");
+        Argument.assertNotGreaterThan(
+                arrayOffsetInBits, Bit.MAX_BITS_IN_ARRAY, "arrayOffsetInBits", "MAX_BITS_IN_ARRAY");
+        Argument.assertNotLessThan(lengthInBits, 0, "length");
+        Argument.assertNotGreaterThan(lengthInBits, Bit.MAX_BITS_IN_ARRAY, "lengthInBits", "MAX_BITS_IN_ARRAY");
 
         final long arrayLengthInBits = array.length * (long) Long.SIZE;
 
         Argument.assertNotGreaterThan(arrayOffsetInBits, arrayLengthInBits, "offset", "arrayLengthInBits");
         Arguments.checkLessThanOrEqual(lengthInBits, "length", arrayLengthInBits - arrayOffsetInBits);
         Argument.assertNotLessThan(ilaStartInBits, 0, "start");
-        Argument.assertNotLessThan(lengthInBits, 0, "length");
-        Argument.assertLessThan(lengthInBits, MAX_BITS_IN_ARRAY, "lengthInBits", "MAX_BITS_IN_ARRAY");
         Argument.assertNotGreaterThan(
                 ilaStartInBits + lengthInBits, lengthInBits(), "start+length", "Ila.lengthInBits()");
 

@@ -2,6 +2,7 @@ package tfw.immutable.ila.bitila;
 
 import tfw.check.Argument;
 import tfw.check.Arguments;
+import tfw.immutable.Bit;
 
 public final class BitIlaUtil {
     private static final String OFFSET_IN_BITS_PARAMETER_NAME = "offsetInBits";
@@ -96,9 +97,12 @@ public final class BitIlaUtil {
         Argument.assertNotNull(bitFunction, "bitFunction");
         Argument.assertNotNull(left, "left");
         Argument.assertNotNull(right, "right");
+        Arguments.checkLessThanOrEqual(left.length, "left.length", Bit.MAX_BITS_IN_ARRAY / Long.SIZE);
+        Arguments.checkLessThanOrEqual(right.length, "right.length", Bit.MAX_BITS_IN_ARRAY / Long.SIZE);
         Argument.assertNotLessThan(leftOffsetInBits, 0, "leftOffsetInBits");
         Argument.assertNotLessThan(rightOffsetInBits, 0, "rightOffsetInBits");
         Argument.assertNotLessThan(lengthInBits, 1, "lengthInBits");
+        Argument.assertNotGreaterThan(lengthInBits, Bit.MAX_BITS_IN_ARRAY, "lengthInBits", "MAX_BITS_IN_ARRAY");
 
         final long leftLengthInBits = left.length * (long) Long.SIZE;
         final long rightLengthInBits = right.length * (long) Long.SIZE;
@@ -213,6 +217,7 @@ public final class BitIlaUtil {
 
     public static long getPartialLong(final long[] array, final long offsetInBits, final long lengthInBits) {
         Argument.assertNotNull(array, "array");
+        Arguments.checkLessThanOrEqual(array.length, "array.length", Bit.MAX_BITS_IN_ARRAY / Long.SIZE);
         Argument.assertNotLessThan(offsetInBits, 0, OFFSET_IN_BITS_PARAMETER_NAME);
         Argument.assertNotLessThan(lengthInBits, 0, "lengthInBits");
         Arguments.checkLessThanOrEqual(lengthInBits, "lengthInBits", Long.SIZE);
@@ -242,6 +247,7 @@ public final class BitIlaUtil {
     public static void setPartialLong(
             final long[] array, final long offsetInBits, long partialLong, final long lengthInBits) {
         Argument.assertNotNull(array, "array");
+        Arguments.checkLessThanOrEqual(array.length, "array.length", Bit.MAX_BITS_IN_ARRAY / Long.SIZE);
         Argument.assertNotLessThan(offsetInBits, 0, OFFSET_IN_BITS_PARAMETER_NAME);
         Argument.assertNotLessThan(lengthInBits, 0, "lengthInBits");
         Arguments.checkLessThanOrEqual(lengthInBits, "lengthInBits", Long.SIZE);
