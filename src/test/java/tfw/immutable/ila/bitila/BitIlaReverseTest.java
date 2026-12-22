@@ -42,4 +42,27 @@ final class BitIlaReverseTest {
 
         BitIlaCheck.checkGetArguments(BitIlaReverse.create(bitIla1));
     }
+
+    @Test
+    void reverseContentTest() {
+        final long[] actual = {0x0123456789ABCDEFL, 0xFEDCBA9876543210L, 0x55AA55AA55AA55AAL};
+        final long[] expected = actual.clone();
+        final int offset = 5;
+        final int length = 127;
+
+        for (int i = 0; i < length; i++) {
+            final int sourceBit = offset + length - 1 - i;
+            final long bit = (actual[sourceBit / Long.SIZE] >>> (Long.SIZE - 1 - sourceBit % Long.SIZE)) & 1L;
+
+            final int destinationBit = offset + i;
+            final int destinationLong = destinationBit / Long.SIZE;
+            final long mask = 1L << (Long.SIZE - 1 - destinationBit % Long.SIZE);
+
+            expected[destinationLong] = (expected[destinationLong] & ~mask) | (bit == 0 ? 0 : mask);
+        }
+
+        BitIlaReverse.reverse(actual, offset, length);
+
+        assertThat(actual).containsExactly(expected);
+    }
 }
