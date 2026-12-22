@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.io.IOException;
 import org.junit.jupiter.api.Test;
+import tfw.immutable.Bit;
 import tfw.immutable.ila.longila.LongIlaFromArray;
 
 final class BitIlaReverseTest {
@@ -14,6 +15,10 @@ final class BitIlaReverseTest {
         assertThatThrownBy(() -> BitIlaReverse.reverse(new long[1], -1, 0))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> BitIlaReverse.reverse(new long[1], 0, -1))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> BitIlaReverse.reverse(new long[1], Bit.MAX_BITS_IN_ARRAY + 1, 0))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> BitIlaReverse.reverse(new long[1], 0, Bit.MAX_BITS_IN_ARRAY + 1))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 

@@ -3,6 +3,7 @@ package tfw.immutable.ila.bitila;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.junit.jupiter.api.Test;
+import tfw.immutable.Bit;
 import tfw.immutable.ila.longila.LongIla;
 import tfw.immutable.ila.longila.LongIlaFromArray;
 
@@ -26,6 +27,8 @@ final class BitIlaFindTest {
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> BitIlaFind.find(bitIla, 0, 0, new boolean[1], new long[0]))
                 .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> BitIlaFind.find(bitIla, 0, Bit.MAX_BITS_IN_ARRAY + 1, new boolean[1], new long[1]))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
@@ -43,6 +46,12 @@ final class BitIlaFindTest {
         assertThatThrownBy(() -> BitIlaFind.find(new long[0], 0, 0, new boolean[1], null))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> BitIlaFind.find(new long[0], 0, 0, new boolean[1], new long[0]))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(
+                        () -> BitIlaFind.find(new long[0], Bit.MAX_BITS_IN_ARRAY + 1, 0, new boolean[1], new long[1]))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(
+                        () -> BitIlaFind.find(new long[0], 0, Bit.MAX_BITS_IN_ARRAY + 1, new boolean[1], new long[1]))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 }
