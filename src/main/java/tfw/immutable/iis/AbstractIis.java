@@ -9,6 +9,8 @@ import tfw.check.ClosedManager;
 public abstract class AbstractIis {
     private static final BigInteger NEGATIVE_ONE = BigInteger.valueOf(-1);
     private static final BigInteger ZERO = BigInteger.valueOf(0);
+    private static final String OFFSET = "offset";
+    private static final String LENGTH = "length";
 
     /**
      * This method replaces the actual close method.
@@ -36,10 +38,10 @@ public abstract class AbstractIis {
 
     protected final BigInteger readCheck(final int arrayLength, final int offset, final int length) {
         Argument.assertNotLessThan(arrayLength, 0, "arrayLength");
-        Argument.assertNotLessThan(offset, 0, "offset");
-        Argument.assertNotLessThan(length, 0, "length");
-        Argument.assertNotGreaterThan(offset, arrayLength, "offset");
-        Arguments.checkLessThanOrEqual(length, "length", arrayLength - offset);
+        Argument.assertNotLessThan(offset, 0, OFFSET);
+        Argument.assertNotLessThan(length, 0, LENGTH);
+        Argument.assertNotGreaterThan(offset, arrayLength, OFFSET);
+        Arguments.checkLessThanOrEqual(length, LENGTH, arrayLength - offset);
 
         return readStateCheck(length);
     }
@@ -54,8 +56,8 @@ public abstract class AbstractIis {
      */
     protected final BigInteger readCheck(final Object array, final int offset, final int length) {
         Argument.assertNotNull(array, "array");
-        Argument.assertNotLessThan(offset, 0, "offset");
-        Argument.assertNotLessThan(length, 0, "length");
+        Argument.assertNotLessThan(offset, 0, OFFSET);
+        Argument.assertNotLessThan(length, 0, LENGTH);
 
         return readStateCheck(length);
     }

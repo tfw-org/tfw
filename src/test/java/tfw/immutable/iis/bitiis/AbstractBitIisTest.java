@@ -23,6 +23,8 @@ final class AbstractBitIisTest {
             assertThat(ti.read(array, 0, 1)).isEqualTo(1);
             assertThat(ti.skip(0)).isZero();
             assertThat(ti.skip(1)).isEqualTo(1);
+            assertThatThrownBy(() -> ti.read(array, Long.SIZE, Long.SIZE * 10L + 1))
+                    .isInstanceOf(IllegalArgumentException.class);
         }
     }
 
@@ -58,10 +60,23 @@ final class AbstractBitIisTest {
         assertThat(ti.read(new long[1], 0, 1)).isEqualTo(-1);
     }
 
+    @Test
+    void skipTest() throws IOException {
+        final TestBitIis ti = new TestBitIis();
+
+        assertThat(ti.skip(0)).isZero();
+        assertThat(ti.skip(-1)).isZero();
+        assertThat(ti.getSkipCalls()).isZero();
+
+        assertThat(ti.skip(1)).isEqualTo(1);
+        assertThat(ti.getSkipCalls()).isEqualTo(1);
+    }
+
     private static class TestBitIis extends AbstractBitIis {
         private boolean closeCalled = false;
         private boolean failClose = false;
         private int closeCalls = 0;
+        private int skipCalls;
 
         private void setCloseCalled(final boolean closeCalled) {
             this.closeCalled = closeCalled;
@@ -73,6 +88,10 @@ final class AbstractBitIisTest {
 
         private void setFailClose(final boolean failClose) {
             this.failClose = failClose;
+        }
+
+        private int getSkipCalls() {
+            return skipCalls;
         }
 
         @Override
@@ -91,7 +110,9 @@ final class AbstractBitIisTest {
         }
 
         @Override
-        protected long skipImpl(long n) throws IOException {
+        protected long skipImpl(final long n) throws IOException {
+            skipCalls++;
+
             return n;
         }
     }

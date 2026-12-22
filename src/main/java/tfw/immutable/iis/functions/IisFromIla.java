@@ -116,11 +116,6 @@ public final class IisFromIla<I extends ImmutableLongArray, A> implements Closea
         }
 
         final long ilaLength = ila.length();
-
-        if (index >= ilaLength) {
-            return 0;
-        }
-
         final long originalIndex = index;
 
         index += Math.min(n, ilaLength - index);
