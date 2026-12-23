@@ -64,7 +64,7 @@ final class FloatIisFromFloatIlaTest {
                 assertThat(iis.skip(expectedArray.length / 4)).isEqualTo(expectedArray.length / 4);
             }
 
-            assertThat(iis.skip(1)).isEqualTo(-1);
+            assertThat(iis.skip(1)).isZero();
         }
 
         final FloatIla ila2 = FloatIlaFromArray.create(expectedArray);
@@ -72,7 +72,7 @@ final class FloatIisFromFloatIlaTest {
         try (FloatIis iis = FloatIisFromFloatIla.create(ila2)) {
             assertThat(iis.skip(1)).isEqualTo(1);
             assertThat(iis.skip(Long.MAX_VALUE)).isEqualTo(expectedArray.length - 1);
-            assertThat(iis.skip(1)).isEqualTo(-1);
+            assertThat(iis.skip(1)).isZero();
         }
     }
 
@@ -88,6 +88,17 @@ final class FloatIisFromFloatIlaTest {
         assertThatThrownBy(ila::length)
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("This object is closed!");
+    }
+
+    @Test
+    void readBoundsTest() throws IOException {
+        final FloatIla ila = FloatIlaFromArray.create(new float[0]);
+
+        try (FloatIis iis = FloatIisFromFloatIla.create(ila)) {
+            assertThat(iis.read(new float[1], 1, 0)).isZero();
+            assertThatThrownBy(() -> iis.read(new float[1], 2, 0)).isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() -> iis.read(new float[1], 0, 2)).isInstanceOf(IllegalArgumentException.class);
+        }
     }
 }
 // AUTO GENERATED FROM TEMPLATE

@@ -25,7 +25,7 @@ public interface BitIis extends Closeable, Bit {
      * This method is analogous to InputStream.skip(long).
      *
      * @param numberOfBits the number of bits to skip.
-     * @return the number of bits skipped or -1 if at end of stream.
+     * @return the number of bits skipped, or 0 if no bits can be skipped.
      * @throws IOException if there is a problem skipping the bits.
      */
     long skip(long numberOfBits) throws IOException;

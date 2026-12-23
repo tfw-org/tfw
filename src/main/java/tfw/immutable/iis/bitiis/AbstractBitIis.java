@@ -84,10 +84,7 @@ public abstract class AbstractBitIis implements BitIis {
 
     @Override
     public final long skip(final long numberOfBIts) throws IOException {
-        if (closedManager.isClosed()) {
-            return -1;
-        }
-        if (numberOfBIts < 1) {
+        if (closedManager.isClosed() || numberOfBIts <= 0) {
             return 0;
         }
 

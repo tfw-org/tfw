@@ -22,7 +22,7 @@ public interface IntIis extends Closeable {
      * This method is analogous to InputStream.skip(long).
      *
      * @param n the number of ints to skip.
-     * @return the number of ints skipped or -1 if at end of stream.
+     * @return the number of ints skipped, or 0 if no ints can be skipped.
      * @throws IOException if there is a problem skipping the ints.
      */
     long skip(long n) throws IOException;

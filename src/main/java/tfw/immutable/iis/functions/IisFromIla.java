@@ -3,6 +3,7 @@ package tfw.immutable.iis.functions;
 import java.io.Closeable;
 import java.io.IOException;
 import tfw.check.Argument;
+import tfw.check.Arguments;
 import tfw.check.ClosedManager;
 import tfw.immutable.ila.ImmutableLongArray;
 
@@ -76,15 +77,15 @@ public final class IisFromIla<I extends ImmutableLongArray, A> implements Closea
      * @throws IOException if an I/O error occurs.
      */
     public int read(final A array, final int offset, final int length) throws IOException {
-        Argument.assertNotNull(array, "array");
+        Arguments.checkNotNull(array, "array");
         Argument.assertNotLessThan(offset, 0, "offset");
         Argument.assertNotLessThan(length, 0, "length");
 
-        if (closedManager.isClosed()) {
-            return -1;
-        }
         if (length == 0) {
             return 0;
+        }
+        if (closedManager.isClosed()) {
+            return -1;
         }
 
         final long ilaLength = ila.length();
@@ -106,23 +107,15 @@ public final class IisFromIla<I extends ImmutableLongArray, A> implements Closea
      * Skips elements in the ILA.
      *
      * @param n the maximum number of elements to skip.
-     * @return the number of elements skipped, or -1 at end of stream.
+     * @return the number of elements skipped, or 0 if no elements can be skipped.
      * @throws IOException if an I/O error occurs.
      */
     public long skip(final long n) throws IOException {
-        if (closedManager.isClosed()) {
-            return -1;
-        }
-        if (n < 1) {
+        if (closedManager.isClosed() || n <= 0) {
             return 0;
         }
 
         final long ilaLength = ila.length();
-
-        if (index >= ilaLength) {
-            return -1;
-        }
-
         final long originalIndex = index;
 
         index += Math.min(n, ilaLength - index);

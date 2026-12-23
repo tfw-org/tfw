@@ -64,7 +64,7 @@ final class ObjectIisFromObjectIlaTest {
                 assertThat(iis.skip(expectedArray.length / 4)).isEqualTo(expectedArray.length / 4);
             }
 
-            assertThat(iis.skip(1)).isEqualTo(-1);
+            assertThat(iis.skip(1)).isZero();
         }
 
         final ObjectIla<Object> ila2 = ObjectIlaFromArray.create(expectedArray);
@@ -72,7 +72,7 @@ final class ObjectIisFromObjectIlaTest {
         try (ObjectIis<Object> iis = ObjectIisFromObjectIla.create(ila2)) {
             assertThat(iis.skip(1)).isEqualTo(1);
             assertThat(iis.skip(Long.MAX_VALUE)).isEqualTo(expectedArray.length - 1);
-            assertThat(iis.skip(1)).isEqualTo(-1);
+            assertThat(iis.skip(1)).isZero();
         }
     }
 
@@ -88,6 +88,17 @@ final class ObjectIisFromObjectIlaTest {
         assertThatThrownBy(ila::length)
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("This object is closed!");
+    }
+
+    @Test
+    void readBoundsTest() throws IOException {
+        final ObjectIla<Object> ila = ObjectIlaFromArray.create(new Object[0]);
+
+        try (ObjectIis<Object> iis = ObjectIisFromObjectIla.create(ila)) {
+            assertThat(iis.read(new Object[1], 1, 0)).isZero();
+            assertThatThrownBy(() -> iis.read(new Object[1], 2, 0)).isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() -> iis.read(new Object[1], 0, 2)).isInstanceOf(IllegalArgumentException.class);
+        }
     }
 }
 // AUTO GENERATED FROM TEMPLATE

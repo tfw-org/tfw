@@ -22,7 +22,7 @@ public interface DoubleIis extends Closeable {
      * This method is analogous to InputStream.skip(long).
      *
      * @param n the number of doubles to skip.
-     * @return the number of doubles skipped or -1 if at end of stream.
+     * @return the number of doubles skipped, or 0 if no doubles can be skipped.
      * @throws IOException if there is a problem skipping the doubles.
      */
     long skip(long n) throws IOException;

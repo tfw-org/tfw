@@ -64,7 +64,7 @@ final class ByteIisFromByteIlaTest {
                 assertThat(iis.skip(expectedArray.length / 4)).isEqualTo(expectedArray.length / 4);
             }
 
-            assertThat(iis.skip(1)).isEqualTo(-1);
+            assertThat(iis.skip(1)).isZero();
         }
 
         final ByteIla ila2 = ByteIlaFromArray.create(expectedArray);
@@ -72,7 +72,7 @@ final class ByteIisFromByteIlaTest {
         try (ByteIis iis = ByteIisFromByteIla.create(ila2)) {
             assertThat(iis.skip(1)).isEqualTo(1);
             assertThat(iis.skip(Long.MAX_VALUE)).isEqualTo(expectedArray.length - 1);
-            assertThat(iis.skip(1)).isEqualTo(-1);
+            assertThat(iis.skip(1)).isZero();
         }
     }
 
@@ -88,6 +88,17 @@ final class ByteIisFromByteIlaTest {
         assertThatThrownBy(ila::length)
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("This object is closed!");
+    }
+
+    @Test
+    void readBoundsTest() throws IOException {
+        final ByteIla ila = ByteIlaFromArray.create(new byte[0]);
+
+        try (ByteIis iis = ByteIisFromByteIla.create(ila)) {
+            assertThat(iis.read(new byte[1], 1, 0)).isZero();
+            assertThatThrownBy(() -> iis.read(new byte[1], 2, 0)).isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() -> iis.read(new byte[1], 0, 2)).isInstanceOf(IllegalArgumentException.class);
+        }
     }
 }
 // AUTO GENERATED FROM TEMPLATE

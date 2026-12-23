@@ -12,7 +12,7 @@ import tfw.immutable.ila.booleanila.BooleanIlaFromArray;
 final class IisFromIlaTest {
     @Test
     void argumentsTest() throws IOException {
-        final BooleanIla ila = BooleanIlaFromArray.create(new boolean[1]);
+        final BooleanIla ila = BooleanIlaFromArray.create(new boolean[2]);
 
         assertThatThrownBy(() -> new IisFromIla<>(null, BooleanIla::get))
                 .isInstanceOf(IllegalArgumentException.class)
@@ -22,12 +22,11 @@ final class IisFromIlaTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("ilaReader == null not allowed!");
 
-        final IisFromIla<BooleanIla, boolean[]> iis =
-                new IisFromIla<>(ila, (source, array, offset, start, length) -> {});
+        final IisFromIla<BooleanIla, boolean[]> iis = new IisFromIla<>(ila, BooleanIla::get);
 
         assertThatThrownBy(() -> iis.read(null, 0, 1))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("array == null not allowed!");
+                .hasMessage("array (=null) == null not allowed!");
 
         assertThatThrownBy(() -> iis.read(new boolean[1], -1, 1))
                 .isInstanceOf(IllegalArgumentException.class)
@@ -36,6 +35,10 @@ final class IisFromIlaTest {
         assertThatThrownBy(() -> iis.read(new boolean[1], 0, -1))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("length (=-1) < 0 not allowed!");
+
+        assertThatThrownBy(() -> iis.read(new boolean[1], 0, 2))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("offset+length (=2) > array.length (=1) not allowed!");
 
         iis.close();
     }
@@ -93,7 +96,7 @@ final class IisFromIlaTest {
         assertThat(iis.skip(-1)).isZero();
         assertThat(iis.skip(2)).isEqualTo(2);
         assertThat(iis.skip(Long.MAX_VALUE)).isEqualTo(2);
-        assertThat(iis.skip(1)).isEqualTo(-1);
+        assertThat(iis.skip(1)).isZero();
 
         iis.close();
     }
@@ -111,9 +114,9 @@ final class IisFromIlaTest {
                 .hasMessage("This object is closed!");
 
         assertThat(iis.read(new boolean[1], 0, 1)).isEqualTo(-1);
-        assertThat(iis.read(new boolean[1], 0, 0)).isEqualTo(-1);
-        assertThat(iis.skip(1)).isEqualTo(-1);
-        assertThat(iis.skip(0)).isEqualTo(-1);
+        assertThat(iis.read(new boolean[1], 0, 0)).isZero();
+        assertThat(iis.skip(1)).isZero();
+        assertThat(iis.skip(0)).isZero();
     }
 
     @Test
@@ -128,6 +131,17 @@ final class IisFromIlaTest {
 
         assertThat(ila.getCloseCalls()).isEqualTo(1);
         assertThat(iis.read(new boolean[1], 0, 1)).isEqualTo(-1);
+    }
+
+    @Test
+    void zeroSkipDoesNotQueryLengthTest() throws IOException {
+        final BooleanIla ila = new FailingLengthBooleanIla();
+        final IisFromIla<BooleanIla, boolean[]> iis = new IisFromIla<>(ila, BooleanIla::get);
+
+        assertThat(iis.skip(0)).isZero();
+        assertThat(iis.skip(-1)).isZero();
+
+        iis.close();
     }
 
     private static final class FailingCloseBooleanIla extends AbstractBooleanIla {
@@ -154,6 +168,23 @@ final class IisFromIlaTest {
         @Override
         protected long lengthImpl() {
             return 0;
+        }
+
+        @Override
+        protected void getImpl(final boolean[] array, final int offset, final long start, final int length) {
+            // No elements are needed by this test.
+        }
+    }
+
+    private static final class FailingLengthBooleanIla extends AbstractBooleanIla {
+        @Override
+        protected void closeImpl() {
+            // Nothing to close.
+        }
+
+        @Override
+        protected long lengthImpl() throws IOException {
+            throw new IOException("Length should not be queried");
         }
 
         @Override

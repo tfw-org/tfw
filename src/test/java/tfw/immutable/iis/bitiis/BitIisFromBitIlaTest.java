@@ -78,12 +78,27 @@ final class BitIisFromBitIlaTest {
                 assertThat(iis.skip(numberOfBits / 4)).isEqualTo(numberOfBits / 4);
             }
 
-            assertThat(iis.skip(1)).isEqualTo(-1);
+            assertThat(iis.skip(1)).isZero();
         }
         try (BitIis iis = BitIisFromBitIla.create(ila)) {
             assertThat(iis.skip(1)).isEqualTo(1);
             assertThat(iis.skip(Long.MAX_VALUE)).isEqualTo(numberOfBits - 1);
-            assertThat(iis.skip(1)).isEqualTo(-1);
+            assertThat(iis.skip(1)).isZero();
+        }
+    }
+
+    @Test
+    void readBoundsTest() throws IOException {
+        final BitIla ila = BitIlaFromLongIla.create(LongIlaFromArray.create(new long[1]), 0, 0);
+
+        try (BitIis iis = BitIisFromBitIla.create(ila)) {
+            assertThat(iis.read(new long[1], Long.SIZE, 0)).isZero();
+
+            assertThatThrownBy(() -> iis.read(new long[1], Long.SIZE + 1L, 0))
+                    .isInstanceOf(IllegalArgumentException.class);
+
+            assertThatThrownBy(() -> iis.read(new long[1], 0, Long.SIZE + 1L))
+                    .isInstanceOf(IllegalArgumentException.class);
         }
     }
 }

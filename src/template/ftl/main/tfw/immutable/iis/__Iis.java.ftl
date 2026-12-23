@@ -23,7 +23,7 @@ public interface ${NAME}Iis${TEMPLATE} extends Closeable {
      * This method is analogous to InputStream.skip(long).
      *
      * @param n the number of ${TYPE}s to skip.
-     * @return the number of ${TYPE}s skipped or -1 if at end of stream.
+     * @return the number of ${TYPE}s skipped, or 0 if no ${TYPE}s can be skipped.
      * @throws IOException if there is a problem skipping the ${TYPE}s.
      */
     long skip(long n) throws IOException;

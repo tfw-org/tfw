@@ -22,7 +22,7 @@ public interface FloatIis extends Closeable {
      * This method is analogous to InputStream.skip(long).
      *
      * @param n the number of floats to skip.
-     * @return the number of floats skipped or -1 if at end of stream.
+     * @return the number of floats skipped, or 0 if no floats can be skipped.
      * @throws IOException if there is a problem skipping the floats.
      */
     long skip(long n) throws IOException;

@@ -2,6 +2,7 @@ package tfw.immutable.iis.byteiis;
 
 import java.io.IOException;
 import java.math.BigInteger;
+import tfw.check.Arguments;
 import tfw.immutable.iis.AbstractIis;
 
 /**
@@ -22,7 +23,9 @@ public abstract class AbstractByteIis extends AbstractIis implements ByteIis {
 
     @Override
     public final int read(final byte[] array, final int offset, final int length) throws IOException {
-        final BigInteger r = readCheck(array, offset, length);
+        Arguments.checkNotNull(array, "array");
+
+        final BigInteger r = readCheck(array.length, offset, length);
 
         return r == null ? readImpl(array, offset, length) : r.intValue();
     }
