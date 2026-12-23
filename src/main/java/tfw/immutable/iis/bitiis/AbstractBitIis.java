@@ -2,13 +2,18 @@ package tfw.immutable.iis.bitiis;
 
 import java.io.IOException;
 import tfw.check.Argument;
+import tfw.check.Arguments;
 import tfw.check.ClosedManager;
+import tfw.immutable.Bit;
 
 /**
  * This class is an optional abstract class that implements BitIis and provides
  * some common parameter validation.
  */
 public abstract class AbstractBitIis implements BitIis {
+    private static final String ARRAY_OFFSET_IN_BITS = "arrayOffsetInBits";
+    private static final String LENGTH_IN_BITS = "lengthInBits";
+
     /**
      * This method replaces the actual close method.
      *
@@ -36,6 +41,12 @@ public abstract class AbstractBitIis implements BitIis {
      */
     protected abstract long skipImpl(long n) throws IOException;
 
+    static int validateArrayLength(final int arrayLength) {
+        final int maxArrayLength = (int) (Bit.MAX_BITS_IN_ARRAY / Long.SIZE);
+        Arguments.checkLessThanOrEqual(arrayLength, "array.length", maxArrayLength);
+        return arrayLength;
+    }
+
     private final ClosedManager closedManager = new ClosedManager();
 
     @Override
@@ -49,16 +60,23 @@ public abstract class AbstractBitIis implements BitIis {
     public final long read(final long[] array, final long arrayOffsetInBits, final long lengthInBits)
             throws IOException {
         Argument.assertNotNull(array, "array");
-        Argument.assertNotLessThan(arrayOffsetInBits, 0, "arrayOffsetInBits");
-        Argument.assertLessThan(arrayOffsetInBits, MAX_BITS_IN_ARRAY, "arrayOffsetInBits", "BitIis.MAX_BITS_IN_ARRAY");
-        Argument.assertNotLessThan(lengthInBits, 0, "lengthInBits");
-        Argument.assertLessThan(lengthInBits, MAX_BITS_IN_ARRAY, "lengthInBits", "BitsIis.MAX_BITS_IN_ARRAY");
 
-        if (closedManager.isClosed()) {
-            return -1;
-        }
+        final long arrayLengthInBits = validateArrayLength(array.length) * (long) Long.SIZE;
+
+        Argument.assertNotLessThan(arrayOffsetInBits, 0, ARRAY_OFFSET_IN_BITS);
+        Argument.assertNotGreaterThan(
+                arrayOffsetInBits, Bit.MAX_BITS_IN_ARRAY, ARRAY_OFFSET_IN_BITS, "MAX_BITS_IN_ARRAY");
+        Argument.assertNotLessThan(lengthInBits, 0, LENGTH_IN_BITS);
+        Argument.assertNotGreaterThan(lengthInBits, Bit.MAX_BITS_IN_ARRAY, LENGTH_IN_BITS, "MAX_BITS_IN_ARRAY");
+
+        Arguments.checkLessThanOrEqual(arrayOffsetInBits, ARRAY_OFFSET_IN_BITS, arrayLengthInBits);
+        Arguments.checkLessThanOrEqual(lengthInBits, LENGTH_IN_BITS, arrayLengthInBits - arrayOffsetInBits);
+
         if (lengthInBits == 0) {
             return 0;
+        }
+        if (closedManager.isClosed()) {
+            return -1;
         }
 
         return readImpl(array, arrayOffsetInBits, lengthInBits);

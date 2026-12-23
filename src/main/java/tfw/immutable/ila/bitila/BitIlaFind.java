@@ -1,16 +1,24 @@
 package tfw.immutable.ila.bitila;
 
 import tfw.check.Argument;
+import tfw.check.Arguments;
+import tfw.immutable.Bit;
 
 public final class BitIlaFind {
+    private static final String OFFSET = "offset";
+    private static final String LENGTH = "length";
+    private static final String MAX_BITS_IN_ARRAY_NAME = "MAX_BITS_IN_ARRAY";
+
     private BitIlaFind() {}
 
     public static long find(BitIla bitIla, long offset, long length, boolean[] pattern, long[] patternLocations) {
         Argument.assertNotNull(bitIla, "bitIla");
-        Argument.assertNotLessThan(offset, 0, "offset");
-        Argument.assertNotLessThan(length, 0, "length");
+        Argument.assertNotLessThan(offset, 0, OFFSET);
+        Argument.assertNotLessThan(length, 0, LENGTH);
         Argument.assertNotNull(pattern, "pattern");
         Argument.assertNotLessThan(pattern.length, 1, "pattern.length");
+        Argument.assertNotGreaterThan(length, Bit.MAX_BITS_IN_ARRAY, LENGTH, MAX_BITS_IN_ARRAY_NAME);
+        Argument.assertNotGreaterThan(offset, Bit.MAX_BITS_IN_ARRAY, OFFSET, MAX_BITS_IN_ARRAY_NAME);
         Argument.assertNotNull(patternLocations, "patternLocations");
         Argument.assertNotLessThan(patternLocations.length, 1, "patternLocations.length");
 
@@ -19,10 +27,18 @@ public final class BitIlaFind {
 
     public static long find(long[] array, long offset, long length, boolean[] pattern, long[] patternLocations) {
         Argument.assertNotNull(array, "array");
-        Argument.assertNotLessThan(offset, 0, "offset");
-        Argument.assertNotLessThan(length, 0, "length");
+
+        final long arrayLengthInBits = BitIlaUtil.validateArrayLength(array.length, "array.length") * (long) Long.SIZE;
+
+        Argument.assertNotLessThan(offset, 0, OFFSET);
+        Argument.assertNotLessThan(length, 0, LENGTH);
         Argument.assertNotNull(pattern, "pattern");
         Argument.assertNotLessThan(pattern.length, 1, "pattern.length");
+        Argument.assertNotGreaterThan(offset, Bit.MAX_BITS_IN_ARRAY, OFFSET, MAX_BITS_IN_ARRAY_NAME);
+        Argument.assertNotGreaterThan(length, Bit.MAX_BITS_IN_ARRAY, LENGTH, MAX_BITS_IN_ARRAY_NAME);
+
+        Argument.assertNotGreaterThan(offset, arrayLengthInBits, OFFSET, "arrayLengthInBits");
+        Arguments.checkLessThanOrEqual(length, LENGTH, arrayLengthInBits - offset);
         Argument.assertNotNull(patternLocations, "patternLocations");
         Argument.assertNotLessThan(patternLocations.length, 1, "patternLocations.length");
 

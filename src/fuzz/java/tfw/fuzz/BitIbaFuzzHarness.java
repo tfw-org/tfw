@@ -2,6 +2,7 @@ package tfw.fuzz;
 
 import java.io.IOException;
 import java.math.BigInteger;
+import tfw.immutable.Bit;
 import tfw.immutable.iba.bitiba.BitIba;
 import tfw.immutable.ibaf.bitibaf.BitIbaFactory;
 
@@ -155,11 +156,11 @@ public final class BitIbaFuzzHarness {
         long length = input.lengthInBits();
         BigInteger start = input.startInBits();
 
-        if (offset < 0 || offset > BitIba.MAX_BITS_IN_ARRAY) {
+        if (offset < 0 || offset > Bit.MAX_BITS_IN_ARRAY) {
             return false;
         }
 
-        if (length < 0 || length >= BitIba.MAX_BITS_IN_ARRAY) {
+        if (length < 0 || length > Bit.MAX_BITS_IN_ARRAY) {
             return false;
         }
 
@@ -172,6 +173,10 @@ public final class BitIbaFuzzHarness {
         }
 
         if (start.signum() < 0 || start.compareTo(input.bitLength()) > 0) {
+            return false;
+        }
+
+        if (input.destinationLength() > Bit.MAX_BITS_IN_ARRAY / Long.SIZE) {
             return false;
         }
 
