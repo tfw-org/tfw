@@ -14,7 +14,9 @@ public final class BitIlaCheck {
 
         assertThatThrownBy(() -> ila.get(null, 0, 0, 1)).isInstanceOf(IllegalArgumentException.class);
 
-        assertThatThrownBy(() -> ila.get(array, -1, 0, 1)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> ila.get(array, -1, 0, 1))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("offset (=-1) < 0 not allowed!");
 
         assertThatThrownBy(() -> ila.get(array, 0, -1, 1)).isInstanceOf(IllegalArgumentException.class);
 
