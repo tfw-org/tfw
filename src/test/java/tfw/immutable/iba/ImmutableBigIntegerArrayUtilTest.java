@@ -2,7 +2,7 @@ package tfw.immutable.iba;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static tfw.immutable.iba.bitiba.BitIba.MAX_BITS_IN_ARRAY;
+import static tfw.immutable.Bit.MAX_BITS_IN_ARRAY;
 
 import java.math.BigInteger;
 import org.junit.jupiter.api.Test;
@@ -16,6 +16,7 @@ class ImmutableBigIntegerArrayUtilTest {
     private static final BigInteger SIXTY_FOUR = BigInteger.valueOf(64);
     private static final BigInteger SIXTY_FIVE = BigInteger.valueOf(65);
     private static final BigInteger MAX_BITS_IN_ARRAY_BIG_INTEGER = BigInteger.valueOf(MAX_BITS_IN_ARRAY);
+    private static final int MAX_ARRAY_LENGTH = (int) (MAX_BITS_IN_ARRAY / Long.SIZE);
 
     @Test
     void validateElementParametersAcceptsValidRange() {
@@ -106,7 +107,7 @@ class ImmutableBigIntegerArrayUtilTest {
         assertThatThrownBy(() ->
                         ImmutableBigIntegerArrayUtil.validateGetParameters(-1, 0L, BigInteger.ZERO, SIXTY_FOUR, 0L))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("lengthInBits (=0) > arrayLength*Long.SIZE-arrayOffsetInBits (=-64) not allowed!");
+                .hasMessage("arrayLength (=-1) < 0 not allowed!");
     }
 
     @Test
@@ -150,18 +151,18 @@ class ImmutableBigIntegerArrayUtilTest {
     @Test
     void validateBitParametersRejectsArrayOffsetBeyondMaximum() {
         assertThatThrownBy(() -> ImmutableBigIntegerArrayUtil.validateGetParameters(
-                        Integer.MAX_VALUE, MAX_BITS_IN_ARRAY + 1, BigInteger.ZERO, MAX_BITS_IN_ARRAY_BIG_INTEGER, 0L))
+                        MAX_ARRAY_LENGTH, MAX_BITS_IN_ARRAY + 1, BigInteger.ZERO, MAX_BITS_IN_ARRAY_BIG_INTEGER, 0L))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("arrayOffsetInBits (=" + (MAX_BITS_IN_ARRAY + 1) + ") > " + MAX_BITS_IN_ARRAY
                         + " not allowed!");
     }
 
     @Test
-    void validateBitParametersRejectsLengthAtMaximum() {
+    void validateBitParametersRejectsLengthAboveMaximum() {
         assertThatThrownBy(() -> ImmutableBigIntegerArrayUtil.validateGetParameters(
-                        Integer.MAX_VALUE, 0L, BigInteger.ZERO, MAX_BITS_IN_ARRAY_BIG_INTEGER, MAX_BITS_IN_ARRAY))
+                        MAX_ARRAY_LENGTH, 0L, BigInteger.ZERO, MAX_BITS_IN_ARRAY_BIG_INTEGER, MAX_BITS_IN_ARRAY + 1))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("lengthInBits (=" + MAX_BITS_IN_ARRAY + ") >= " + MAX_BITS_IN_ARRAY + " not allowed!");
+                .hasMessage("lengthInBits (=" + (MAX_BITS_IN_ARRAY + 1) + ") > " + MAX_BITS_IN_ARRAY + " not allowed!");
     }
 
     @Test
@@ -205,14 +206,22 @@ class ImmutableBigIntegerArrayUtilTest {
     @Test
     void validateBitParametersAcceptsMaximumValidLength() {
         assertThatCode(() -> ImmutableBigIntegerArrayUtil.validateGetParameters(
-                        Integer.MAX_VALUE, 0L, BigInteger.ZERO, MAX_BITS_IN_ARRAY_BIG_INTEGER, MAX_BITS_IN_ARRAY - 1))
+                        MAX_ARRAY_LENGTH, 0L, BigInteger.ZERO, MAX_BITS_IN_ARRAY_BIG_INTEGER, MAX_BITS_IN_ARRAY))
                 .doesNotThrowAnyException();
     }
 
     @Test
     void validateBitParametersAcceptsMaximumValidOffset() {
         assertThatCode(() -> ImmutableBigIntegerArrayUtil.validateGetParameters(
-                        Integer.MAX_VALUE, MAX_BITS_IN_ARRAY, BigInteger.ZERO, MAX_BITS_IN_ARRAY_BIG_INTEGER, 0L))
+                        MAX_ARRAY_LENGTH, MAX_BITS_IN_ARRAY, BigInteger.ZERO, MAX_BITS_IN_ARRAY_BIG_INTEGER, 0L))
                 .doesNotThrowAnyException();
+    }
+
+    @Test
+    void validateBitParametersRejectsArrayLengthAboveMaximum() {
+        assertThatThrownBy(() -> ImmutableBigIntegerArrayUtil.validateGetParameters(
+                        MAX_ARRAY_LENGTH + 1, 0L, BigInteger.ZERO, MAX_BITS_IN_ARRAY_BIG_INTEGER, 0L))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("arrayLength (=" + (MAX_ARRAY_LENGTH + 1) + ") > " + MAX_ARRAY_LENGTH + " not allowed!");
     }
 }

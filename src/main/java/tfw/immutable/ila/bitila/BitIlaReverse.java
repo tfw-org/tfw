@@ -2,6 +2,8 @@ package tfw.immutable.ila.bitila;
 
 import java.io.IOException;
 import tfw.check.Argument;
+import tfw.check.Arguments;
+import tfw.immutable.Bit;
 
 public final class BitIlaReverse {
     private static final long REVERSE_MASK_32 = 0x00000000FFFFFFFFL;
@@ -16,13 +18,22 @@ public final class BitIlaReverse {
     private static final long NOT_REVERSE_MASK_4 = ~REVERSE_MASK_4;
     private static final long NOT_REVERSE_MASK_2 = ~REVERSE_MASK_2;
     private static final long NOT_REVERSE_MASK_1 = ~REVERSE_MASK_1;
+    private static final String OFFSET = "offset";
+    private static final String LENGTH = "length";
 
     private BitIlaReverse() {}
 
     public static void reverse(final long[] array, final long offset, final long length) {
         Argument.assertNotNull(array, "array");
-        Argument.assertNotLessThan(offset, 0, "offset");
-        Argument.assertNotLessThan(length, 0, "length");
+
+        final long arrayLengthInBits = BitIlaUtil.validateArrayLength(array.length, "array.length") * (long) Long.SIZE;
+
+        Argument.assertNotLessThan(offset, 0, OFFSET);
+        Argument.assertNotLessThan(length, 0, LENGTH);
+        Argument.assertNotGreaterThan(offset, Bit.MAX_BITS_IN_ARRAY, OFFSET, "MAX_BITS_IN_ARRAY");
+        Argument.assertNotGreaterThan(length, Bit.MAX_BITS_IN_ARRAY, LENGTH, "MAX_BITS_IN_ARRAY");
+        Argument.assertNotGreaterThan(offset, arrayLengthInBits, OFFSET, "arrayLengthInBits");
+        Arguments.checkLessThanOrEqual(length, LENGTH, arrayLengthInBits - offset);
 
         long leadPartial = 0;
         long leadPartialSize = 0;

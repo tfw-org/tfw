@@ -1,6 +1,6 @@
 package tfw.immutable.iba;
 
-import static tfw.immutable.iba.bitiba.BitIba.MAX_BITS_IN_ARRAY;
+import static tfw.immutable.Bit.MAX_BITS_IN_ARRAY;
 
 import java.math.BigInteger;
 import tfw.check.Arguments;
@@ -32,12 +32,15 @@ public class ImmutableBigIntegerArrayUtil {
             BigInteger ibaStartInBits,
             BigInteger ibaLengthInBits,
             long lengthInBits) {
+        Arguments.checkGreaterThanOrEqual(arrayLength, ARRAY_LENGTH, 0);
+        Arguments.checkLessThanOrEqual(arrayLength, ARRAY_LENGTH, MAX_BITS_IN_ARRAY / Long.SIZE);
+
         final long arrayLengthInBits = arrayLength * (long) Long.SIZE;
 
         Arguments.checkGreaterThanOrEqual(arrayOffsetInBits, ARRAY_OFFSET_IN_BITS, 0);
         Arguments.checkLessThanOrEqual(arrayOffsetInBits, ARRAY_OFFSET_IN_BITS, MAX_BITS_IN_ARRAY);
         Arguments.checkGreaterThanOrEqual(lengthInBits, LENGTH_IN_BITS, 0);
-        Arguments.checkLessThan(lengthInBits, LENGTH_IN_BITS, MAX_BITS_IN_ARRAY);
+        Arguments.checkLessThanOrEqual(lengthInBits, LENGTH_IN_BITS, MAX_BITS_IN_ARRAY);
         Arguments.checkNotNull(ibaLengthInBits, "ibaLengthInBits");
         Arguments.checkGreaterThanOrEqual(ibaStartInBits, "ibaStartInBits", BigInteger.ZERO);
         Arguments.checkLessThanOrEqual(
