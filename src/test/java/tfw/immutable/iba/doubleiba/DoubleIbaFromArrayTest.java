@@ -51,8 +51,11 @@ class DoubleIbaFromArrayTest {
 
             // Empty ranges beyond either end are invalid.
             assertThatThrownBy(() -> iba.get(destination, destination.length + 1, THREE, 0))
-                    .isInstanceOf(IllegalArgumentException.class);
-            assertThatThrownBy(() -> iba.get(destination, 0, FOUR, 0)).isInstanceOf(IllegalArgumentException.class);
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("length (=0) > arrayLength-arrayOffset (=-1) not allowed!");
+            assertThatThrownBy(() -> iba.get(destination, 0, FOUR, 0))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("length (=0) > ibaLength-ibaStart (=-1) not allowed!");
         }
     }
 
@@ -63,13 +66,20 @@ class DoubleIbaFromArrayTest {
 
         try (DoubleIba iba = DoubleIbaFromArray.create(source)) {
             assertThatThrownBy(() -> iba.get(destination, -1, BigInteger.ZERO, 1))
-                    .isInstanceOf(IllegalArgumentException.class);
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("arrayOffset (=-1) < 0 not allowed!");
             assertThatThrownBy(() -> iba.get(destination, 0, BigInteger.ZERO, -1))
-                    .isInstanceOf(IllegalArgumentException.class);
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("length (=-1) < 0 not allowed!");
             assertThatThrownBy(() -> iba.get(destination, 2, BigInteger.ZERO, 2))
-                    .isInstanceOf(IllegalArgumentException.class);
-            assertThatThrownBy(() -> iba.get(destination, 0, TWO, 2)).isInstanceOf(IllegalArgumentException.class);
-            assertThatThrownBy(() -> iba.get(null, 0, BigInteger.ZERO, 0)).isInstanceOf(IllegalArgumentException.class);
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("length (=2) > arrayLength-arrayOffset (=1) not allowed!");
+            assertThatThrownBy(() -> iba.get(destination, 0, TWO, 2))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("length (=2) > ibaLength-ibaStart (=1) not allowed!");
+            assertThatThrownBy(() -> iba.get(null, 0, BigInteger.ZERO, 0))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("array (=null) == null not allowed!");
         }
     }
 

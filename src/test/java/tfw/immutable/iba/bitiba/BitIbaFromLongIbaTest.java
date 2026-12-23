@@ -146,15 +146,18 @@ class BitIbaFromLongIbaTest {
 
         try (LongIba longIba = LongIbaFromArray.create(new long[1])) {
             assertThatThrownBy(() -> BitIbaFromLongIba.create(longIba, 1, SIXTY_FOUR))
-                    .isInstanceOf(IllegalArgumentException.class);
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("requiredLongCount (=2) > 1 not allowed!");
         }
         try (LongIba longIba = LongIbaFromArray.create(new long[2])) {
             assertThatThrownBy(() -> BitIbaFromLongIba.create(longIba, 63, SIXTY_SIX))
-                    .isInstanceOf(IllegalArgumentException.class);
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("requiredLongCount (=3) > 2 not allowed!");
         }
         try (LongIba longIba = LongIbaFromArray.create(new long[0])) {
             assertThatThrownBy(() -> BitIbaFromLongIba.create(longIba, 0, BigInteger.ONE))
-                    .isInstanceOf(IllegalArgumentException.class);
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("requiredLongCount (=1) > 0 not allowed!");
         }
     }
 
@@ -164,7 +167,8 @@ class BitIbaFromLongIbaTest {
 
         try (LongIba longIba = LongIbaFromArray.create(new long[1])) {
             assertThatThrownBy(() -> BitIbaFromLongIba.create(longIba, 0, length))
-                    .isInstanceOf(IllegalArgumentException.class);
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("requiredLongCount (=144115188075855872) > 1 not allowed!");
         }
     }
 
@@ -190,7 +194,8 @@ class BitIbaFromLongIbaTest {
         };
 
         assertThatThrownBy(() -> BitIbaFromLongIba.create(longIba, 0, BigInteger.ONE))
-                .isSameAs(exception);
+                .isSameAs(exception)
+                .hasMessage("Could not determine length!");
     }
 
     @Test
