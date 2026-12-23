@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.io.IOException;
 import java.util.Arrays;
 import org.junit.jupiter.api.Test;
+import tfw.immutable.Bit;
 import tfw.immutable.ila.longila.LongIla;
 import tfw.immutable.ila.longila.LongIlaFromArray;
 
@@ -226,5 +227,45 @@ final class BitIlaFromLongIlaTest {
         try (BitIla bitIla = BitIlaFromLongIla.create(longIla, 63, 0)) {
             assertThat(bitIla.lengthInBits()).isZero();
         }
+    }
+
+    @Test
+    void maxChunkLengthTest() {
+        assertThat(BitIlaFromLongIla.getMaxChunkLengthInBits(0)).isEqualTo(Bit.MAX_BITS_IN_ARRAY);
+        assertThat(BitIlaFromLongIla.getMaxChunkLengthInBits(1)).isEqualTo(Bit.MAX_BITS_IN_ARRAY - 64);
+        assertThat(BitIlaFromLongIla.getMaxChunkLengthInBits(64)).isEqualTo(Bit.MAX_BITS_IN_ARRAY - 64);
+        assertThat(BitIlaFromLongIla.getMaxChunkLengthInBits(65)).isEqualTo(Bit.MAX_BITS_IN_ARRAY - 128);
+        assertThat(BitIlaFromLongIla.getMaxChunkLengthInBits(126)).isEqualTo(Bit.MAX_BITS_IN_ARRAY - 128);
+    }
+
+    @Test
+    void copyChunksAcrossMultipleChunksTest() throws IOException {
+        final long[] source = {
+            0x0123456789ABCDEFL, 0xFEDCBA9876543210L, 0x55AA55AA55AA55AAL, 0x0F0F0F0F0F0F0F0FL, 0xA5A5A5A5A5A5A5A5L
+        };
+        final long[] actual = new long[3];
+        final long[] expected = new long[3];
+        final long sourceStartInLongs = 1;
+        final int sourceOffsetInBits = 5;
+        final long lengthInBits = 160;
+
+        for (int i = 0; i < lengthInBits; i++) {
+            final long sourceBitIndex = sourceStartInLongs * Long.SIZE + sourceOffsetInBits + i;
+            final long bit =
+                    (source[(int) (sourceBitIndex / Long.SIZE)] >>> (Long.SIZE - 1 - sourceBitIndex % Long.SIZE)) & 1L;
+
+            if (bit != 0) {
+                final int destinationLongIndex = i / Long.SIZE;
+                final int destinationBitOffset = i % Long.SIZE;
+                expected[destinationLongIndex] |= 1L << (Long.SIZE - 1 - destinationBitOffset);
+            }
+        }
+
+        try (LongIla longIla = LongIlaFromArray.create(source)) {
+            BitIlaFromLongIla.copyChunks(
+                    longIla, actual, 0, sourceStartInLongs, sourceOffsetInBits, lengthInBits, Long.SIZE);
+        }
+
+        assertThat(actual).containsExactly(expected);
     }
 }

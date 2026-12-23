@@ -1,5 +1,6 @@
 package tfw.immutable.ila.bitila;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.junit.jupiter.api.Test;
@@ -55,5 +56,39 @@ final class BitIlaFindTest {
         assertThatThrownBy(
                         () -> BitIlaFind.find(new long[0], 0, Bit.MAX_BITS_IN_ARRAY + 1, new boolean[1], new long[1]))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void findAcrossLongBoundaryTest() {
+        final long[] array = new long[2];
+        BitIlaUtil.setBit(array, 70, 1);
+
+        assertThat(BitIlaFind.find(array, 0, 128, new boolean[] {true}, new long[] {0}))
+                .isEqualTo(70);
+    }
+
+    @Test
+    void bitArrayFindRangeValidationTest() {
+        final long[] array = new long[1];
+        final boolean[] pattern = {true};
+        final long[] patternLocations = {0};
+
+        assertThatThrownBy(() -> BitIlaFind.find(array, Bit.MAX_BITS_IN_ARRAY + 1, 0, pattern, patternLocations))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("offset (=" + (Bit.MAX_BITS_IN_ARRAY + 1) + ") > MAX_BITS_IN_ARRAY (="
+                        + Bit.MAX_BITS_IN_ARRAY + ") not allowed!");
+
+        assertThatThrownBy(() -> BitIlaFind.find(array, 0, Bit.MAX_BITS_IN_ARRAY + 1, pattern, patternLocations))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("length (=" + (Bit.MAX_BITS_IN_ARRAY + 1) + ") > MAX_BITS_IN_ARRAY (="
+                        + Bit.MAX_BITS_IN_ARRAY + ") not allowed!");
+
+        assertThatThrownBy(() -> BitIlaFind.find(array, 65, 0, pattern, patternLocations))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("offset (=65) > arrayLengthInBits (=64) not allowed!");
+
+        assertThatThrownBy(() -> BitIlaFind.find(array, 63, 2, pattern, patternLocations))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("length (=2) > 1 not allowed!");
     }
 }

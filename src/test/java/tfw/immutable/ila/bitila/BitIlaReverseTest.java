@@ -11,15 +11,35 @@ import tfw.immutable.ila.longila.LongIlaFromArray;
 final class BitIlaReverseTest {
     @Test
     void reverseArgumentsTest() {
-        assertThatThrownBy(() -> BitIlaReverse.reverse(null, 0, 0)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> BitIlaReverse.reverse(null, 0, 0))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("array == null not allowed!");
+
         assertThatThrownBy(() -> BitIlaReverse.reverse(new long[1], -1, 0))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("offset (=-1) < 0 not allowed!");
+
         assertThatThrownBy(() -> BitIlaReverse.reverse(new long[1], 0, -1))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("length (=-1) < 0 not allowed!");
+
         assertThatThrownBy(() -> BitIlaReverse.reverse(new long[1], Bit.MAX_BITS_IN_ARRAY + 1, 0))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("offset (=" + (Bit.MAX_BITS_IN_ARRAY + 1) + ") > MAX_BITS_IN_ARRAY (="
+                        + Bit.MAX_BITS_IN_ARRAY + ") not allowed!");
+
         assertThatThrownBy(() -> BitIlaReverse.reverse(new long[1], 0, Bit.MAX_BITS_IN_ARRAY + 1))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("length (=" + (Bit.MAX_BITS_IN_ARRAY + 1) + ") > MAX_BITS_IN_ARRAY (="
+                        + Bit.MAX_BITS_IN_ARRAY + ") not allowed!");
+
+        assertThatThrownBy(() -> BitIlaReverse.reverse(new long[1], 65, 0))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("offset (=65) > arrayLengthInBits (=64) not allowed!");
+
+        assertThatThrownBy(() -> BitIlaReverse.reverse(new long[1], 63, 2))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("length (=2) > 1 not allowed!");
     }
 
     @Test

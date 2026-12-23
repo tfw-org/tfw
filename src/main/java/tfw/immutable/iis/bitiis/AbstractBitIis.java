@@ -38,6 +38,12 @@ public abstract class AbstractBitIis implements BitIis {
      */
     protected abstract long skipImpl(long n) throws IOException;
 
+    static int validateArrayLength(final int arrayLength) {
+        final int maxArrayLength = (int) (Bit.MAX_BITS_IN_ARRAY / Long.SIZE);
+        Arguments.checkLessThanOrEqual(arrayLength, "array.length", maxArrayLength);
+        return arrayLength;
+    }
+
     private final ClosedManager closedManager = new ClosedManager();
 
     @Override
@@ -51,14 +57,14 @@ public abstract class AbstractBitIis implements BitIis {
     public final long read(final long[] array, final long arrayOffsetInBits, final long lengthInBits)
             throws IOException {
         Argument.assertNotNull(array, "array");
-        Arguments.checkLessThanOrEqual(array.length, "array.length", Bit.MAX_BITS_IN_ARRAY / Long.SIZE);
+
+        final long arrayLengthInBits = validateArrayLength(array.length) * (long) Long.SIZE;
+
         Argument.assertNotLessThan(arrayOffsetInBits, 0, "arrayOffsetInBits");
         Argument.assertNotGreaterThan(
                 arrayOffsetInBits, Bit.MAX_BITS_IN_ARRAY, "arrayOffsetInBits", "MAX_BITS_IN_ARRAY");
         Argument.assertNotLessThan(lengthInBits, 0, "lengthInBits");
         Argument.assertNotGreaterThan(lengthInBits, Bit.MAX_BITS_IN_ARRAY, "lengthInBits", "MAX_BITS_IN_ARRAY");
-
-        final long arrayLengthInBits = array.length * (long) Long.SIZE;
 
         Arguments.checkLessThanOrEqual(arrayOffsetInBits, "arrayOffsetInBits", arrayLengthInBits);
         Arguments.checkLessThanOrEqual(lengthInBits, "lengthInBits", arrayLengthInBits - arrayOffsetInBits);

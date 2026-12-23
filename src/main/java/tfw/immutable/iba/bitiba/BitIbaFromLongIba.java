@@ -18,6 +18,55 @@ public final class BitIbaFromLongIba {
         return new BitIbaImpl(longIba, firstLongOffsetInBits, lengthInBits);
     }
 
+    static long getMaxChunkLengthInBits(final int sourceOffsetInBits) {
+        final long leadingLongCount = (sourceOffsetInBits + Long.SIZE - 1) / Long.SIZE;
+        return Bit.MAX_BITS_IN_ARRAY - leadingLongCount * Long.SIZE;
+    }
+
+    static void copyChunks(
+            final LongIba longIba,
+            final long[] array,
+            final long destinationOffsetInBits,
+            final BigInteger sourceStartInLongs,
+            final int sourceOffsetInBits,
+            final long lengthInBits,
+            final long maxChunkLengthInBits)
+            throws IOException {
+        BigInteger currentSourceStartInLongs = sourceStartInLongs;
+        long currentDestinationOffsetInBits = destinationOffsetInBits;
+        long remainingLengthInBits = lengthInBits;
+
+        while (remainingLengthInBits > 0) {
+            final long chunkLengthInBits = Math.min(remainingLengthInBits, maxChunkLengthInBits);
+            final int chunkLengthInLongs = requiredLengthInLongs(
+                            sourceOffsetInBits, BigInteger.valueOf(chunkLengthInBits))
+                    .intValueExact();
+            final long[] tempArray = new long[chunkLengthInLongs];
+
+            longIba.get(tempArray, 0, currentSourceStartInLongs, chunkLengthInLongs);
+
+            BitIlaUtil.copy(array, currentDestinationOffsetInBits, tempArray, sourceOffsetInBits, chunkLengthInBits);
+
+            currentSourceStartInLongs =
+                    currentSourceStartInLongs.add(BigInteger.valueOf(chunkLengthInBits / Long.SIZE));
+            currentDestinationOffsetInBits += chunkLengthInBits;
+            remainingLengthInBits -= chunkLengthInBits;
+        }
+    }
+
+    private static BigInteger requiredLengthInLongs(final int offsetInBits, final BigInteger lengthInBits) {
+        if (lengthInBits.signum() == 0) {
+            return BigInteger.ZERO;
+        }
+
+        return lengthInBits
+                .divide(LONG_SIZE)
+                .add(BigInteger.valueOf(offsetInBits)
+                        .add(lengthInBits.remainder(LONG_SIZE))
+                        .add(LONG_SIZE_MINUS_ONE)
+                        .divide(LONG_SIZE));
+    }
+
     private static class BitIbaImpl extends AbstractBitIba {
         private final LongIba longIba;
         private final int firstLongOffsetInBits;
@@ -59,43 +108,19 @@ public final class BitIbaFromLongIba {
                 final BigInteger ibaStartInBits,
                 final long lengthInBits)
                 throws IOException {
-            BigInteger sourceStartInLongs = ibaStartInBits.divide(LONG_SIZE);
+            final BigInteger sourceStartInLongs = ibaStartInBits.divide(LONG_SIZE);
             final int sourceOffsetInBits =
                     firstLongOffsetInBits + ibaStartInBits.remainder(LONG_SIZE).intValueExact();
-            final long leadingLongCount = (sourceOffsetInBits + Long.SIZE - 1) / Long.SIZE;
-            final long maxChunkLengthInBits = Bit.MAX_BITS_IN_ARRAY - leadingLongCount * Long.SIZE;
+            final long maxChunkLengthInBits = getMaxChunkLengthInBits(sourceOffsetInBits);
 
-            long destinationOffsetInBits = arrayOffsetInBits;
-            long remainingLengthInBits = lengthInBits;
-
-            while (remainingLengthInBits > 0) {
-                final long chunkLengthInBits = Math.min(remainingLengthInBits, maxChunkLengthInBits);
-                final int chunkLengthInLongs = requiredLengthInLongs(
-                                sourceOffsetInBits, BigInteger.valueOf(chunkLengthInBits))
-                        .intValueExact();
-                final long[] tempArray = new long[chunkLengthInLongs];
-
-                longIba.get(tempArray, 0, sourceStartInLongs, chunkLengthInLongs);
-
-                BitIlaUtil.copy(array, destinationOffsetInBits, tempArray, sourceOffsetInBits, chunkLengthInBits);
-
-                sourceStartInLongs = sourceStartInLongs.add(BigInteger.valueOf(chunkLengthInBits / Long.SIZE));
-                destinationOffsetInBits += chunkLengthInBits;
-                remainingLengthInBits -= chunkLengthInBits;
-            }
-        }
-
-        private static BigInteger requiredLengthInLongs(final int offsetInBits, final BigInteger lengthInBits) {
-            if (lengthInBits.signum() == 0) {
-                return BigInteger.ZERO;
-            }
-
-            return lengthInBits
-                    .divide(LONG_SIZE)
-                    .add(BigInteger.valueOf(offsetInBits)
-                            .add(lengthInBits.remainder(LONG_SIZE))
-                            .add(LONG_SIZE_MINUS_ONE)
-                            .divide(LONG_SIZE));
+            copyChunks(
+                    longIba,
+                    array,
+                    arrayOffsetInBits,
+                    sourceStartInLongs,
+                    sourceOffsetInBits,
+                    lengthInBits,
+                    maxChunkLengthInBits);
         }
     }
 }

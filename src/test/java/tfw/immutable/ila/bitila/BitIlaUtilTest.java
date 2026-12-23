@@ -334,4 +334,16 @@ final class BitIlaUtilTest {
                 .hasMessage("lengthInBits (=" + (Bit.MAX_BITS_IN_ARRAY + 1) + ") > MAX_BITS_IN_ARRAY (="
                         + Bit.MAX_BITS_IN_ARRAY + ") not allowed!");
     }
+
+    @Test
+    void validateArrayLengthTest() {
+        final int maxArrayLength = (int) (Bit.MAX_BITS_IN_ARRAY / Long.SIZE);
+
+        assertThat(BitIlaUtil.validateArrayLength(maxArrayLength, "array.length"))
+                .isEqualTo(maxArrayLength);
+
+        assertThatThrownBy(() -> BitIlaUtil.validateArrayLength(maxArrayLength + 1, "array.length"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("array.length (=" + (maxArrayLength + 1) + ") > " + maxArrayLength + " not allowed!");
+    }
 }
