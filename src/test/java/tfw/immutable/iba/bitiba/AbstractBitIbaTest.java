@@ -66,15 +66,20 @@ class AbstractBitIbaTest {
             final long[] array = new long[1];
 
             assertThatThrownBy(() -> tabi.get(array, -1, BIG_INTEGER_ZERO, 1))
-                    .isInstanceOf(IllegalArgumentException.class);
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("arrayOffsetInBits (=-1) < 0 not allowed!");
             assertThatThrownBy(() -> tabi.get(array, 0, BIG_INTEGER_NEGATIVE_ONE, 1))
-                    .isInstanceOf(IllegalArgumentException.class);
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("ibaStartInBits (=-1) < 0 not allowed!");
             assertThatThrownBy(() -> tabi.get(array, 0, BIG_INTEGER_FIVE, 1))
-                    .isInstanceOf(IllegalArgumentException.class);
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("lengthInBits (=1) > ibaLengthInBits-ibaStartInBits (=0) not allowed!");
             assertThatThrownBy(() -> tabi.get(array, 0, BIG_INTEGER_ZERO, -1))
-                    .isInstanceOf(IllegalArgumentException.class);
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("lengthInBits (=-1) < 0 not allowed!");
             assertThatThrownBy(() -> tabi.get(array, 64, BIG_INTEGER_ZERO, 1))
-                    .isInstanceOf(IllegalArgumentException.class);
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("lengthInBits (=1) > arrayLength*Long.SIZE-arrayOffsetInBits (=0) not allowed!");
 
             assertThat(tabi.getImplCalls()).isZero();
         }

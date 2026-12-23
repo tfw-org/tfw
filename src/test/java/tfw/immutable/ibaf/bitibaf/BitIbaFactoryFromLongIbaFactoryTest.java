@@ -145,7 +145,7 @@ final class BitIbaFactoryFromLongIbaFactoryTest {
         final LongIbaFactory longIbaFactory = () -> longIba;
         final BitIbaFactory bitIbaFactory = BitIbaFactoryFromLongIbaFactory.create(longIbaFactory, 0, TEN);
 
-        assertThatThrownBy(bitIbaFactory::create).isSameAs(lengthException);
+        assertThatThrownBy(bitIbaFactory::create).isSameAs(lengthException).hasMessage("length failed");
 
         assertThatThrownBy(() -> longIba.get(new long[1], 0, ZERO, 1))
                 .isInstanceOf(IllegalStateException.class)
@@ -181,6 +181,7 @@ final class BitIbaFactoryFromLongIbaFactoryTest {
 
         assertThatThrownBy(bitIbaFactory::create)
                 .isSameAs(exception)
+                .hasMessage("length and close failed")
                 .satisfies(actual -> assertThat(actual.getSuppressed()).isEmpty());
 
         assertThatThrownBy(() -> longIba.get(new long[1], 0, ZERO, 1))
