@@ -11,6 +11,9 @@ import tfw.immutable.Bit;
  * some common parameter validation.
  */
 public abstract class AbstractBitIis implements BitIis {
+    private static final String ARRAY_OFFSET_IN_BITS = "arrayOffsetInBits";
+    private static final String LENGTH_IN_BITS = "lengthInBits";
+
     /**
      * This method replaces the actual close method.
      *
@@ -60,14 +63,14 @@ public abstract class AbstractBitIis implements BitIis {
 
         final long arrayLengthInBits = validateArrayLength(array.length) * (long) Long.SIZE;
 
-        Argument.assertNotLessThan(arrayOffsetInBits, 0, "arrayOffsetInBits");
+        Argument.assertNotLessThan(arrayOffsetInBits, 0, ARRAY_OFFSET_IN_BITS);
         Argument.assertNotGreaterThan(
-                arrayOffsetInBits, Bit.MAX_BITS_IN_ARRAY, "arrayOffsetInBits", "MAX_BITS_IN_ARRAY");
-        Argument.assertNotLessThan(lengthInBits, 0, "lengthInBits");
-        Argument.assertNotGreaterThan(lengthInBits, Bit.MAX_BITS_IN_ARRAY, "lengthInBits", "MAX_BITS_IN_ARRAY");
+                arrayOffsetInBits, Bit.MAX_BITS_IN_ARRAY, ARRAY_OFFSET_IN_BITS, "MAX_BITS_IN_ARRAY");
+        Argument.assertNotLessThan(lengthInBits, 0, LENGTH_IN_BITS);
+        Argument.assertNotGreaterThan(lengthInBits, Bit.MAX_BITS_IN_ARRAY, LENGTH_IN_BITS, "MAX_BITS_IN_ARRAY");
 
-        Arguments.checkLessThanOrEqual(arrayOffsetInBits, "arrayOffsetInBits", arrayLengthInBits);
-        Arguments.checkLessThanOrEqual(lengthInBits, "lengthInBits", arrayLengthInBits - arrayOffsetInBits);
+        Arguments.checkLessThanOrEqual(arrayOffsetInBits, ARRAY_OFFSET_IN_BITS, arrayLengthInBits);
+        Arguments.checkLessThanOrEqual(lengthInBits, LENGTH_IN_BITS, arrayLengthInBits - arrayOffsetInBits);
 
         if (lengthInBits == 0) {
             return 0;

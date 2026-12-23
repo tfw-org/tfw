@@ -65,14 +65,55 @@ final class BitIlaReverseTest {
 
     @Test
     void reverseContentTest() {
-        final long[] actual = {0x0123456789ABCDEFL, 0xFEDCBA9876543210L, 0x55AA55AA55AA55AAL};
-        final long[] expected = actual.clone();
-        final int offset = 5;
-        final int length = 127;
+        final long[] source = {
+            0x0123456789ABCDEFL,
+            0xFEDCBA9876543210L,
+            0x55AA55AA55AA55AAL,
+            0x0F0F0F0F0F0F0F0FL,
+            0xA5A5A5A5A5A5A5A5L,
+            0xC3C3C3C3C3C3C3C3L
+        };
+
+        final int[][] ranges = {
+            {0, 0},
+            {0, 1},
+            {0, 63},
+            {0, 64},
+            {0, 128},
+            {0, 192},
+            {0, 193},
+            {1, 1},
+            {1, 63},
+            {1, 64},
+            {1, 127},
+            {1, 128},
+            {5, 3},
+            {5, 59},
+            {5, 60},
+            {5, 123},
+            {5, 127},
+            {5, 182},
+            {5, 246},
+            {5, 310},
+            {5, 249},
+            {63, 1},
+            {63, 65},
+            {63, 66},
+            {63, 130}
+        };
+
+        for (final int[] range : ranges) {
+            assertReverse(source, range[0], range[1]);
+        }
+    }
+
+    private static void assertReverse(final long[] source, final int offset, final int length) {
+        final long[] actual = source.clone();
+        final long[] expected = source.clone();
 
         for (int i = 0; i < length; i++) {
             final int sourceBit = offset + length - 1 - i;
-            final long bit = (actual[sourceBit / Long.SIZE] >>> (Long.SIZE - 1 - sourceBit % Long.SIZE)) & 1L;
+            final long bit = (source[sourceBit / Long.SIZE] >>> (Long.SIZE - 1 - sourceBit % Long.SIZE)) & 1L;
 
             final int destinationBit = offset + i;
             final int destinationLong = destinationBit / Long.SIZE;

@@ -18,6 +18,8 @@ public final class BitIlaReverse {
     private static final long NOT_REVERSE_MASK_4 = ~REVERSE_MASK_4;
     private static final long NOT_REVERSE_MASK_2 = ~REVERSE_MASK_2;
     private static final long NOT_REVERSE_MASK_1 = ~REVERSE_MASK_1;
+    private static final String OFFSET = "offset";
+    private static final String LENGTH = "length";
 
     private BitIlaReverse() {}
 
@@ -26,15 +28,12 @@ public final class BitIlaReverse {
 
         final long arrayLengthInBits = BitIlaUtil.validateArrayLength(array.length, "array.length") * (long) Long.SIZE;
 
-        Argument.assertNotLessThan(offset, 0, "offset");
-        Argument.assertNotLessThan(length, 0, "length");
-        Argument.assertNotGreaterThan(offset, Bit.MAX_BITS_IN_ARRAY, "offset", "MAX_BITS_IN_ARRAY");
-        Argument.assertNotGreaterThan(length, Bit.MAX_BITS_IN_ARRAY, "length", "MAX_BITS_IN_ARRAY");
-        Argument.assertNotGreaterThan(offset, arrayLengthInBits, "offset", "arrayLengthInBits");
-        Arguments.checkLessThanOrEqual(length, "length", arrayLengthInBits - offset);
-
-        Argument.assertNotGreaterThan(offset, arrayLengthInBits, "offset", "arrayLengthInBits");
-        Arguments.checkLessThanOrEqual(length, "length", arrayLengthInBits - offset);
+        Argument.assertNotLessThan(offset, 0, OFFSET);
+        Argument.assertNotLessThan(length, 0, LENGTH);
+        Argument.assertNotGreaterThan(offset, Bit.MAX_BITS_IN_ARRAY, OFFSET, "MAX_BITS_IN_ARRAY");
+        Argument.assertNotGreaterThan(length, Bit.MAX_BITS_IN_ARRAY, LENGTH, "MAX_BITS_IN_ARRAY");
+        Argument.assertNotGreaterThan(offset, arrayLengthInBits, OFFSET, "arrayLengthInBits");
+        Arguments.checkLessThanOrEqual(length, LENGTH, arrayLengthInBits - offset);
 
         long leadPartial = 0;
         long leadPartialSize = 0;

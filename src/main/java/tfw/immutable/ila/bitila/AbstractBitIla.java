@@ -7,6 +7,8 @@ import tfw.check.ClosedManager;
 import tfw.immutable.Bit;
 
 public abstract class AbstractBitIla implements BitIla {
+    private static final String LENGTH = "length";
+
     protected abstract void closeImpl() throws IOException;
 
     protected abstract void getImpl(
@@ -37,18 +39,18 @@ public abstract class AbstractBitIla implements BitIla {
         Argument.assertNotLessThan(arrayOffsetInBits, 0, "offset");
         Argument.assertNotGreaterThan(
                 arrayOffsetInBits, Bit.MAX_BITS_IN_ARRAY, "arrayOffsetInBits", "MAX_BITS_IN_ARRAY");
-        Argument.assertNotLessThan(lengthInBits, 0, "length");
+        Argument.assertNotLessThan(lengthInBits, 0, LENGTH);
         Argument.assertNotGreaterThan(lengthInBits, Bit.MAX_BITS_IN_ARRAY, "lengthInBits", "MAX_BITS_IN_ARRAY");
 
         Argument.assertNotGreaterThan(arrayOffsetInBits, arrayLengthInBits, "offset", "arrayLengthInBits");
-        Arguments.checkLessThanOrEqual(lengthInBits, "length", arrayLengthInBits - arrayOffsetInBits);
+        Arguments.checkLessThanOrEqual(lengthInBits, LENGTH, arrayLengthInBits - arrayOffsetInBits);
         Argument.assertNotLessThan(ilaStartInBits, 0, "start");
 
         final long ilaLengthInBits = lengthInBits();
 
         Argument.assertNotGreaterThan(ilaStartInBits, ilaLengthInBits, "start", "Ila.lengthInBits()");
         Arguments.checkLessThanOrEqual(
-                lengthInBits, "length", ilaLengthInBits - ilaStartInBits, "Ila.lengthInBits()-start");
+                lengthInBits, LENGTH, ilaLengthInBits - ilaStartInBits, "Ila.lengthInBits()-start");
 
         if (lengthInBits == 0) {
             return;
