@@ -8,7 +8,7 @@ import tfw.immutable.iba.floatiba.FloatIba;
 
 public final class FloatIbaFactoryFromArrayFuzzer {
     private static final IbaFuzzSpec<float[], FloatIba> SPEC = new IbaFuzzSpec<>(
-            "FloatIbaFactoryFromArray",
+            "FloatIbaFactoryFromFloatArray",
             new ArrayFuzzAdapter<>() {
                 @Override
                 public float[] create(int length) {
@@ -96,7 +96,7 @@ public final class FloatIbaFactoryFromArrayFuzzer {
                     }
                 }
             },
-            array -> FloatIbaFactoryFromArray.create(array).create(),
+            array -> FloatIbaFactoryFromFloatArray.create(array).create(),
             FloatIba::length,
             FloatIba::get);
 

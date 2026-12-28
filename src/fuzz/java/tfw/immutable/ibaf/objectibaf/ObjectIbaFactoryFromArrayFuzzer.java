@@ -8,7 +8,7 @@ import tfw.immutable.iba.objectiba.ObjectIba;
 
 public final class ObjectIbaFactoryFromArrayFuzzer {
     private static final IbaFuzzSpec<Object[], ObjectIba<Object>> SPEC = new IbaFuzzSpec<>(
-            "ObjectIbaFactoryFromArray",
+            "ObjectIbaFactoryFromObjectArray",
             new ArrayFuzzAdapter<>() {
                 @Override
                 public Object[] create(int length) {
@@ -79,7 +79,7 @@ public final class ObjectIbaFactoryFromArrayFuzzer {
                     }
                 }
             },
-            array -> ObjectIbaFactoryFromArray.<Object>create(array).create(),
+            array -> ObjectIbaFactoryFromObjectArray.<Object>create(array).create(),
             ObjectIba::length,
             ObjectIba::get);
 

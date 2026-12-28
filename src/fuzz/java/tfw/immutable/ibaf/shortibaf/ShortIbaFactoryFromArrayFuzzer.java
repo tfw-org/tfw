@@ -8,7 +8,7 @@ import tfw.immutable.iba.shortiba.ShortIba;
 
 public final class ShortIbaFactoryFromArrayFuzzer {
     private static final IbaFuzzSpec<short[], ShortIba> SPEC = new IbaFuzzSpec<>(
-            "ShortIbaFactoryFromArray",
+            "ShortIbaFactoryFromShortArray",
             new ArrayFuzzAdapter<>() {
                 @Override
                 public short[] create(int length) {
@@ -64,7 +64,7 @@ public final class ShortIbaFactoryFromArrayFuzzer {
                     }
                 }
             },
-            array -> ShortIbaFactoryFromArray.create(array).create(),
+            array -> ShortIbaFactoryFromShortArray.create(array).create(),
             ShortIba::length,
             ShortIba::get);
 

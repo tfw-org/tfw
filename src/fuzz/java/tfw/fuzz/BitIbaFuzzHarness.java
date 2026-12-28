@@ -38,7 +38,7 @@ public final class BitIbaFuzzHarness {
 
     private BitIbaFactory createFactory(long[] source, BitIbaFuzzInput input) {
         return tfw.immutable.ibaf.bitibaf.BitIbaFactoryFromLongIbaFactory.create(
-                tfw.immutable.ibaf.longibaf.LongIbaFactoryFromArray.create(source),
+                tfw.immutable.ibaf.longibaf.LongIbaFactoryFromLongArray.create(source),
                 input.firstLongOffsetInBits(),
                 input.bitLength());
     }

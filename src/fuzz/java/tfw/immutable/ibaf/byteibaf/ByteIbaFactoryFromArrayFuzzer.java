@@ -8,7 +8,7 @@ import tfw.immutable.iba.byteiba.ByteIba;
 
 public final class ByteIbaFactoryFromArrayFuzzer {
     private static final IbaFuzzSpec<byte[], ByteIba> SPEC = new IbaFuzzSpec<>(
-            "ByteIbaFactoryFromArray",
+            "ByteIbaFactoryFromByteArray",
             new ArrayFuzzAdapter<>() {
                 @Override
                 public byte[] create(int length) {
@@ -64,7 +64,7 @@ public final class ByteIbaFactoryFromArrayFuzzer {
                     }
                 }
             },
-            array -> ByteIbaFactoryFromArray.create(array).create(),
+            array -> ByteIbaFactoryFromByteArray.create(array).create(),
             ByteIba::length,
             ByteIba::get);
 
