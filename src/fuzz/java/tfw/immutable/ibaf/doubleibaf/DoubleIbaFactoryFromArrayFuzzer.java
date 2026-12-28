@@ -8,7 +8,7 @@ import tfw.immutable.iba.doubleiba.DoubleIba;
 
 public final class DoubleIbaFactoryFromArrayFuzzer {
     private static final IbaFuzzSpec<double[], DoubleIba> SPEC = new IbaFuzzSpec<>(
-            "DoubleIbaFactoryFromArray",
+            "DoubleIbaFactoryFromDoubleArray",
             new ArrayFuzzAdapter<>() {
                 @Override
                 public double[] create(int length) {
@@ -97,7 +97,7 @@ public final class DoubleIbaFactoryFromArrayFuzzer {
                     }
                 }
             },
-            array -> DoubleIbaFactoryFromArray.create(array).create(),
+            array -> DoubleIbaFactoryFromDoubleArray.create(array).create(),
             DoubleIba::length,
             DoubleIba::get);
 

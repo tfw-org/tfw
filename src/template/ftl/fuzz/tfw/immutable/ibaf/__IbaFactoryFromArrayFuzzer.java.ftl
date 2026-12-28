@@ -9,7 +9,7 @@ import tfw.immutable.iba.${LOWER_NAME}iba.${NAME}Iba;
 
 public final class ${NAME}IbaFactoryFromArrayFuzzer {
     private static final IbaFuzzSpec<${TYPE}[], ${NAME}Iba<#if TYPE == "Object"><Object></#if>> SPEC = new IbaFuzzSpec<>(
-            "${NAME}IbaFactoryFromArray",
+            "${NAME}IbaFactoryFrom${NAME}Array",
             new ArrayFuzzAdapter<>() {
                 @Override
                 public ${TYPE}[] create(int length) {
@@ -48,7 +48,7 @@ ${IBAF_FUZZ_RANDOM_INITIALIZE}
 ${FUZZ_ASSERT_ELEMENT_EQUALS}
                 }
             },
-            array -> ${NAME}IbaFactoryFromArray.<#if TYPE == "Object"><Object></#if>create(array).create(),
+            array -> ${NAME}IbaFactoryFrom${NAME}Array.<#if TYPE == "Object"><Object></#if>create(array).create(),
             ${NAME}Iba::length,
             ${NAME}Iba::get);
 

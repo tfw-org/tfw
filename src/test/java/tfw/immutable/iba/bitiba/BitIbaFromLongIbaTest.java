@@ -8,7 +8,7 @@ import java.math.BigInteger;
 import org.junit.jupiter.api.Test;
 import tfw.immutable.Bit;
 import tfw.immutable.iba.longiba.LongIba;
-import tfw.immutable.iba.longiba.LongIbaFromArray;
+import tfw.immutable.iba.longiba.LongIbaFromLongArray;
 
 class BitIbaFromLongIbaTest {
     private static final BigInteger BIG_INTEGER_NEGATIVE_ONE = BigInteger.valueOf(-1);
@@ -24,7 +24,7 @@ class BitIbaFromLongIbaTest {
 
     @Test
     void parameterTest() {
-        final LongIba longIba = LongIbaFromArray.create(new long[1]);
+        final LongIba longIba = LongIbaFromLongArray.create(new long[1]);
 
         assertThatThrownBy(() -> BitIbaFromLongIba.create(null, 0, BIG_INTEGER_ZERO))
                 .isInstanceOf(IllegalArgumentException.class)
@@ -45,7 +45,7 @@ class BitIbaFromLongIbaTest {
 
     @Test
     void closeTest() throws Exception {
-        final LongIba longIba = LongIbaFromArray.create(new long[] {SOURCE_WORD});
+        final LongIba longIba = LongIbaFromLongArray.create(new long[] {SOURCE_WORD});
         final BitIba bitIba = BitIbaFromLongIba.create(longIba, 0, BIG_INTEGER_TEN);
 
         bitIba.close();
@@ -59,7 +59,7 @@ class BitIbaFromLongIbaTest {
     void goodTest() throws Exception {
         final long[] expectedArray = {EXPECTED_WORD};
         final long[] actualArray = new long[1];
-        final LongIba longIba = LongIbaFromArray.create(new long[] {SOURCE_WORD});
+        final LongIba longIba = LongIbaFromLongArray.create(new long[] {SOURCE_WORD});
 
         try (BitIba bitIba = BitIbaFromLongIba.create(longIba, 0, BIG_INTEGER_TEN)) {
             assertThat(bitIba.lengthInBits()).isEqualTo(BIG_INTEGER_TEN);
@@ -74,7 +74,7 @@ class BitIbaFromLongIbaTest {
     void getNonzeroStartTest() throws Exception {
         final long source = 0x0123456789ABCDEFL;
         final long[] actualArray = new long[1];
-        final LongIba longIba = LongIbaFromArray.create(new long[] {source});
+        final LongIba longIba = LongIbaFromLongArray.create(new long[] {source});
 
         try (BitIba bitIba = BitIbaFromLongIba.create(longIba, 0, EIGHT.add(BigInteger.ONE))) {
             bitIba.get(actualArray, 0, BigInteger.ONE, 8);
@@ -87,7 +87,7 @@ class BitIbaFromLongIbaTest {
     void getAcrossLongBoundaryTest() throws Exception {
         final long[] source = {0x0123456789ABCDEFL, 0xFEDCBA9876543210L};
         final long[] actualArray = new long[1];
-        final LongIba longIba = LongIbaFromArray.create(source);
+        final LongIba longIba = LongIbaFromLongArray.create(source);
 
         try (BitIba bitIba = BitIbaFromLongIba.create(longIba, 0, SIXTY_FIVE)) {
             bitIba.get(actualArray, 0, SIXTY_THREE, 2);
@@ -100,7 +100,7 @@ class BitIbaFromLongIbaTest {
     void getEndingAtLongBoundaryTest() throws Exception {
         final long source = 0x0123456789ABCDEFL;
         final long[] actualArray = new long[1];
-        final LongIba longIba = LongIbaFromArray.create(new long[] {source});
+        final LongIba longIba = LongIbaFromLongArray.create(new long[] {source});
 
         try (BitIba bitIba = BitIbaFromLongIba.create(longIba, 0, SIXTY_FOUR)) {
             bitIba.get(actualArray, 0, BigInteger.ZERO, 64);
@@ -113,7 +113,7 @@ class BitIbaFromLongIbaTest {
     void getAcrossLongBoundaryWithFirstLongOffsetTest() throws Exception {
         final long[] source = {0x0000000000000001L, 0x8000000000000000L};
         final long[] actualArray = new long[1];
-        final LongIba longIba = LongIbaFromArray.create(source);
+        final LongIba longIba = LongIbaFromLongArray.create(source);
 
         try (BitIba bitIba = BitIbaFromLongIba.create(longIba, 63, BigInteger.valueOf(2))) {
             bitIba.get(actualArray, 0, BIG_INTEGER_ZERO, 2);
@@ -124,37 +124,37 @@ class BitIbaFromLongIbaTest {
 
     @Test
     void backingCapacityTest() throws Exception {
-        try (BitIba bitIba = BitIbaFromLongIba.create(LongIbaFromArray.create(new long[1]), 0, SIXTY_FOUR)) {
+        try (BitIba bitIba = BitIbaFromLongIba.create(LongIbaFromLongArray.create(new long[1]), 0, SIXTY_FOUR)) {
             assertThat(bitIba.lengthInBits()).isEqualTo(SIXTY_FOUR);
         }
 
-        try (BitIba bitIba = BitIbaFromLongIba.create(LongIbaFromArray.create(new long[1]), 1, SIXTY_THREE)) {
+        try (BitIba bitIba = BitIbaFromLongIba.create(LongIbaFromLongArray.create(new long[1]), 1, SIXTY_THREE)) {
             assertThat(bitIba.lengthInBits()).isEqualTo(SIXTY_THREE);
         }
 
-        try (BitIba bitIba = BitIbaFromLongIba.create(LongIbaFromArray.create(new long[2]), 63, SIXTY_FIVE)) {
+        try (BitIba bitIba = BitIbaFromLongIba.create(LongIbaFromLongArray.create(new long[2]), 63, SIXTY_FIVE)) {
             assertThat(bitIba.lengthInBits()).isEqualTo(SIXTY_FIVE);
         }
 
-        try (BitIba bitIba = BitIbaFromLongIba.create(LongIbaFromArray.create(new long[0]), 0, BIG_INTEGER_ZERO)) {
+        try (BitIba bitIba = BitIbaFromLongIba.create(LongIbaFromLongArray.create(new long[0]), 0, BIG_INTEGER_ZERO)) {
             assertThat(bitIba.lengthInBits()).isEqualTo(BIG_INTEGER_ZERO);
         }
 
-        try (BitIba bitIba = BitIbaFromLongIba.create(LongIbaFromArray.create(new long[0]), 63, BIG_INTEGER_ZERO)) {
+        try (BitIba bitIba = BitIbaFromLongIba.create(LongIbaFromLongArray.create(new long[0]), 63, BIG_INTEGER_ZERO)) {
             assertThat(bitIba.lengthInBits()).isEqualTo(BIG_INTEGER_ZERO);
         }
 
-        try (LongIba longIba = LongIbaFromArray.create(new long[1])) {
+        try (LongIba longIba = LongIbaFromLongArray.create(new long[1])) {
             assertThatThrownBy(() -> BitIbaFromLongIba.create(longIba, 1, SIXTY_FOUR))
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessage("requiredLongCount (=2) > 1 not allowed!");
         }
-        try (LongIba longIba = LongIbaFromArray.create(new long[2])) {
+        try (LongIba longIba = LongIbaFromLongArray.create(new long[2])) {
             assertThatThrownBy(() -> BitIbaFromLongIba.create(longIba, 63, SIXTY_SIX))
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessage("requiredLongCount (=3) > 2 not allowed!");
         }
-        try (LongIba longIba = LongIbaFromArray.create(new long[0])) {
+        try (LongIba longIba = LongIbaFromLongArray.create(new long[0])) {
             assertThatThrownBy(() -> BitIbaFromLongIba.create(longIba, 0, BigInteger.ONE))
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessage("requiredLongCount (=1) > 0 not allowed!");
@@ -165,7 +165,7 @@ class BitIbaFromLongIbaTest {
     void lengthGreaterThanLongMaxValueTest() throws Exception {
         final BigInteger length = BigInteger.valueOf(Long.MAX_VALUE).add(BigInteger.ONE);
 
-        try (LongIba longIba = LongIbaFromArray.create(new long[1])) {
+        try (LongIba longIba = LongIbaFromLongArray.create(new long[1])) {
             assertThatThrownBy(() -> BitIbaFromLongIba.create(longIba, 0, length))
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessage("requiredLongCount (=144115188075855872) > 1 not allowed!");
@@ -254,7 +254,7 @@ class BitIbaFromLongIbaTest {
             }
         }
 
-        try (LongIba longIba = LongIbaFromArray.create(source)) {
+        try (LongIba longIba = LongIbaFromLongArray.create(source)) {
             BitIbaFromLongIba.copyChunks(
                     longIba, actual, 0, sourceStartInLongs, sourceOffsetInBits, lengthInBits, Long.SIZE);
         }

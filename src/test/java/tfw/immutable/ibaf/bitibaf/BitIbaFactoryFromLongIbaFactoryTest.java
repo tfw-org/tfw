@@ -8,9 +8,9 @@ import java.math.BigInteger;
 import org.junit.jupiter.api.Test;
 import tfw.immutable.iba.bitiba.BitIba;
 import tfw.immutable.iba.longiba.LongIba;
-import tfw.immutable.iba.longiba.LongIbaFromArray;
+import tfw.immutable.iba.longiba.LongIbaFromLongArray;
 import tfw.immutable.ibaf.longibaf.LongIbaFactory;
-import tfw.immutable.ibaf.longibaf.LongIbaFactoryFromArray;
+import tfw.immutable.ibaf.longibaf.LongIbaFactoryFromLongArray;
 
 final class BitIbaFactoryFromLongIbaFactoryTest {
     private static final BigInteger NEGATIVE_ONE = BigInteger.valueOf(-1);
@@ -27,7 +27,7 @@ final class BitIbaFactoryFromLongIbaFactoryTest {
 
     @Test
     void parameterTest() {
-        final LongIbaFactory longIbaFactory = LongIbaFactoryFromArray.create(new long[2]);
+        final LongIbaFactory longIbaFactory = LongIbaFactoryFromLongArray.create(new long[2]);
 
         final BitIbaFactory negativeOffsetFactory = BitIbaFactoryFromLongIbaFactory.create(longIbaFactory, -1, TEN);
 
@@ -60,7 +60,7 @@ final class BitIbaFactoryFromLongIbaFactoryTest {
         final long[] source = {0x0123456789ABCDEFL, 0xFEDCBA9876543210L};
         final long[] actual = new long[1];
 
-        final LongIbaFactory longIbaFactory = LongIbaFactoryFromArray.create(source);
+        final LongIbaFactory longIbaFactory = LongIbaFactoryFromLongArray.create(source);
         final BitIbaFactory bitIbaFactory = BitIbaFactoryFromLongIbaFactory.create(longIbaFactory, 0, SIXTY_FIVE);
 
         try (BitIba first = bitIbaFactory.create();
@@ -85,7 +85,7 @@ final class BitIbaFactoryFromLongIbaFactoryTest {
         final LongIba[] createdLongIba = new LongIba[1];
 
         final LongIbaFactory longIbaFactory = () -> {
-            createdLongIba[0] = LongIbaFromArray.create(new long[] {0x0123456789ABCDEFL});
+            createdLongIba[0] = LongIbaFromLongArray.create(new long[] {0x0123456789ABCDEFL});
             return createdLongIba[0];
         };
 
@@ -104,7 +104,7 @@ final class BitIbaFactoryFromLongIbaFactoryTest {
         final LongIba[] createdLongIba = new LongIba[1];
 
         final LongIbaFactory longIbaFactory = () -> {
-            createdLongIba[0] = LongIbaFromArray.create(new long[] {0x0123456789ABCDEFL});
+            createdLongIba[0] = LongIbaFromLongArray.create(new long[] {0x0123456789ABCDEFL});
             return createdLongIba[0];
         };
 
@@ -121,7 +121,7 @@ final class BitIbaFactoryFromLongIbaFactoryTest {
 
     @Test
     void failedCreateWithIOExceptionClosesLongIbaTest() {
-        final LongIba delegate = LongIbaFromArray.create(new long[] {0x0123456789ABCDEFL});
+        final LongIba delegate = LongIbaFromLongArray.create(new long[] {0x0123456789ABCDEFL});
         final IOException lengthException = new IOException("length failed");
 
         final LongIba longIba = new LongIba() {
@@ -154,7 +154,7 @@ final class BitIbaFactoryFromLongIbaFactoryTest {
 
     @Test
     void failedCreateSuppressesSameIOExceptionTest() {
-        final LongIba delegate = LongIbaFromArray.create(new long[] {0x0123456789ABCDEFL});
+        final LongIba delegate = LongIbaFromLongArray.create(new long[] {0x0123456789ABCDEFL});
         final IOException exception = new IOException("length and close failed");
 
         final LongIba longIba = new LongIba() {
@@ -191,7 +191,7 @@ final class BitIbaFactoryFromLongIbaFactoryTest {
 
     @Test
     void failedCreateSuppressesCloseExceptionTest() {
-        final LongIba delegate = LongIbaFromArray.create(new long[] {0x0123456789ABCDEFL});
+        final LongIba delegate = LongIbaFromLongArray.create(new long[] {0x0123456789ABCDEFL});
         final IOException closeException = new IOException("close failed");
 
         final LongIba longIba = new LongIba() {
@@ -235,7 +235,7 @@ final class BitIbaFactoryFromLongIbaFactoryTest {
 
     @Test
     void failedCreateSuppressesRuntimeCloseExceptionTest() {
-        final LongIba delegate = LongIbaFromArray.create(new long[] {0x0123456789ABCDEFL});
+        final LongIba delegate = LongIbaFromLongArray.create(new long[] {0x0123456789ABCDEFL});
         final RuntimeException closeException = new RuntimeException("close failed");
 
         final LongIba longIba = new LongIba() {

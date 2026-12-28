@@ -8,7 +8,7 @@ import tfw.immutable.iba.chariba.CharIba;
 
 public final class CharIbaFactoryFromArrayFuzzer {
     private static final IbaFuzzSpec<char[], CharIba> SPEC = new IbaFuzzSpec<>(
-            "CharIbaFactoryFromArray",
+            "CharIbaFactoryFromCharArray",
             new ArrayFuzzAdapter<>() {
                 @Override
                 public char[] create(int length) {
@@ -77,7 +77,7 @@ public final class CharIbaFactoryFromArrayFuzzer {
                     }
                 }
             },
-            array -> CharIbaFactoryFromArray.create(array).create(),
+            array -> CharIbaFactoryFromCharArray.create(array).create(),
             CharIba::length,
             CharIba::get);
 

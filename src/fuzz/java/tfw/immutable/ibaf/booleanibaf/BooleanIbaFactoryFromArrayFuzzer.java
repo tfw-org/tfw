@@ -8,7 +8,7 @@ import tfw.immutable.iba.booleaniba.BooleanIba;
 
 public final class BooleanIbaFactoryFromArrayFuzzer {
     private static final IbaFuzzSpec<boolean[], BooleanIba> SPEC = new IbaFuzzSpec<>(
-            "BooleanIbaFactoryFromArray",
+            "BooleanIbaFactoryFromBooleanArray",
             new ArrayFuzzAdapter<>() {
                 @Override
                 public boolean[] create(int length) {
@@ -59,7 +59,7 @@ public final class BooleanIbaFactoryFromArrayFuzzer {
                     }
                 }
             },
-            array -> BooleanIbaFactoryFromArray.create(array).create(),
+            array -> BooleanIbaFactoryFromBooleanArray.create(array).create(),
             BooleanIba::length,
             BooleanIba::get);
 
