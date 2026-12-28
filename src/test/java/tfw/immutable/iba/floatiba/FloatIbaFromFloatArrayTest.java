@@ -7,7 +7,7 @@ import java.math.BigInteger;
 import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
-class FloatIbaFrom__ArrayTest {
+class FloatIbaFromFloatArrayTest {
     @Test
     void validTest() throws Exception {
         final float[] source = new float[10];

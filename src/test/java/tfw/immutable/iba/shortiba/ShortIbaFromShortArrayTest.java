@@ -7,7 +7,7 @@ import java.math.BigInteger;
 import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
-class ShortIbaFrom__ArrayTest {
+class ShortIbaFromShortArrayTest {
     @Test
     void validTest() throws Exception {
         final short[] source = new short[10];

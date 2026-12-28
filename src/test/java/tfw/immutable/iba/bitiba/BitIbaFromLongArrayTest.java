@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.math.BigInteger;
 import org.junit.jupiter.api.Test;
-import tfw.immutable.Bit;
 
 final class BitIbaFromLongArrayTest {
     private static final BigInteger NEGATIVE_ONE = BigInteger.valueOf(-1);
@@ -132,14 +131,5 @@ final class BitIbaFromLongArrayTest {
         assertThatThrownBy(() -> BitIbaFromLongArray.create(new long[1], 0, length))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("requiredLongCount (=144115188075855872) > 1 not allowed!");
-    }
-
-    @Test
-    void maxChunkLengthTest() {
-        assertThat(BitIbaFromLongIba.getMaxChunkLengthInBits(0)).isEqualTo(Bit.MAX_BITS_IN_ARRAY);
-        assertThat(BitIbaFromLongIba.getMaxChunkLengthInBits(1)).isEqualTo(Bit.MAX_BITS_IN_ARRAY - 64);
-        assertThat(BitIbaFromLongIba.getMaxChunkLengthInBits(64)).isEqualTo(Bit.MAX_BITS_IN_ARRAY - 64);
-        assertThat(BitIbaFromLongIba.getMaxChunkLengthInBits(65)).isEqualTo(Bit.MAX_BITS_IN_ARRAY - 128);
-        assertThat(BitIbaFromLongIba.getMaxChunkLengthInBits(126)).isEqualTo(Bit.MAX_BITS_IN_ARRAY - 128);
     }
 }

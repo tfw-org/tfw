@@ -7,7 +7,7 @@ import java.math.BigInteger;
 import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
-class CharIbaFrom__ArrayTest {
+class CharIbaFromCharArrayTest {
     @Test
     void validTest() throws Exception {
         final char[] source = new char[10];

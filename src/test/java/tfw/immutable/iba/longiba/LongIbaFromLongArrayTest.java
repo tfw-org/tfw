@@ -7,7 +7,7 @@ import java.math.BigInteger;
 import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
-class LongIbaFrom__ArrayTest {
+class LongIbaFromLongArrayTest {
     @Test
     void validTest() throws Exception {
         final long[] source = new long[10];

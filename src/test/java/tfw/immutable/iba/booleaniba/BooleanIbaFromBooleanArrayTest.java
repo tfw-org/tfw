@@ -7,7 +7,7 @@ import java.math.BigInteger;
 import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
-class BooleanIbaFrom__ArrayTest {
+class BooleanIbaFromBooleanArrayTest {
     @Test
     void validTest() throws Exception {
         final boolean[] source = new boolean[10];

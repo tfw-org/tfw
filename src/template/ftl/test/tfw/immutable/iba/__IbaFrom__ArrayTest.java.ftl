@@ -8,7 +8,7 @@ import java.math.BigInteger;
 import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
-class ${NAME}IbaFrom__ArrayTest {
+class ${NAME}IbaFrom${NAME}ArrayTest {
     @Test
     void validTest() throws Exception {
         final ${TYPE}[] source = new ${TYPE}[10];

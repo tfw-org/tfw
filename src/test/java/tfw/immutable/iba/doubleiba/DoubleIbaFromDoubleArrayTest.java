@@ -7,7 +7,7 @@ import java.math.BigInteger;
 import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
-class DoubleIbaFrom__ArrayTest {
+class DoubleIbaFromDoubleArrayTest {
     @Test
     void validTest() throws Exception {
         final double[] source = new double[10];

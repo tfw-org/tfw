@@ -7,7 +7,7 @@ import java.math.BigInteger;
 import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
-class ByteIbaFrom__ArrayTest {
+class ByteIbaFromByteArrayTest {
     @Test
     void validTest() throws Exception {
         final byte[] source = new byte[10];
