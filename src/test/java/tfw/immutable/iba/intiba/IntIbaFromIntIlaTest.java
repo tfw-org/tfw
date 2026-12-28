@@ -44,6 +44,8 @@ final class IntIbaFromIntIlaTest {
     void boundaryTest() throws IOException {
         final int[] source = new int[3];
         final int[] destination = new int[3];
+        final BigInteger invalidArrayOffsetLength = BigInteger.valueOf(3);
+        final BigInteger invalidIbaStartLength = BigInteger.valueOf(4);
 
         try (IntIba iba = IntIbaFromIntIla.create(IntIlaFromArray.create(source))) {
             iba.get(destination, destination.length, BigInteger.valueOf(3), 0);
@@ -51,11 +53,11 @@ final class IntIbaFromIntIlaTest {
 
             assertThat(destination).isEqualTo(source);
 
-            assertThatThrownBy(() -> iba.get(destination, destination.length + 1, BigInteger.valueOf(3), 0))
+            assertThatThrownBy(() -> iba.get(destination, destination.length + 1, invalidArrayOffsetLength, 0))
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessage("length (=0) > arrayLength-arrayOffset (=-1) not allowed!");
 
-            assertThatThrownBy(() -> iba.get(destination, 0, BigInteger.valueOf(4), 0))
+            assertThatThrownBy(() -> iba.get(destination, 0, invalidIbaStartLength, 0))
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessage("length (=0) > ibaLength-ibaStart (=-1) not allowed!");
         }

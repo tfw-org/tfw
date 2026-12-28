@@ -14,28 +14,29 @@ final class BitIbaFactoryFromLongArrayTest {
 
     @Test
     void parameterTest() {
-        assertThatThrownBy(
-                        () -> BitIbaFactoryFromLongArray.create(null, 0, EIGHT).create())
+        final BitIbaFactory nullArrayFactory = BitIbaFactoryFromLongArray.create(null, 0, EIGHT);
+        final BitIbaFactory negativeOffsetFactory = BitIbaFactoryFromLongArray.create(new long[1], -1, EIGHT);
+        final BitIbaFactory excessiveOffsetFactory = BitIbaFactoryFromLongArray.create(new long[1], 64, EIGHT);
+        final BitIbaFactory nullLengthFactory = BitIbaFactoryFromLongArray.create(new long[1], 0, null);
+        final BitIbaFactory negativeLengthFactory = BitIbaFactoryFromLongArray.create(new long[1], 0, NEGATIVE_ONE);
+
+        assertThatThrownBy(nullArrayFactory::create)
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("array == null not allowed!");
 
-        assertThatThrownBy(() -> BitIbaFactoryFromLongArray.create(new long[1], -1, EIGHT)
-                        .create())
+        assertThatThrownBy(negativeOffsetFactory::create)
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("firstLongOffsetInBits (=-1) < 0 not allowed!");
 
-        assertThatThrownBy(() -> BitIbaFactoryFromLongArray.create(new long[1], 64, EIGHT)
-                        .create())
+        assertThatThrownBy(excessiveOffsetFactory::create)
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("firstLongOffsetInBits (=64) > 63 not allowed!");
 
-        assertThatThrownBy(() ->
-                        BitIbaFactoryFromLongArray.create(new long[1], 0, null).create())
+        assertThatThrownBy(nullLengthFactory::create)
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("lengthInBits (=null) == null not allowed!");
 
-        assertThatThrownBy(() -> BitIbaFactoryFromLongArray.create(new long[1], 0, NEGATIVE_ONE)
-                        .create())
+        assertThatThrownBy(negativeLengthFactory::create)
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("lengthInBits (=-1) < 0 not allowed!");
     }
