@@ -14,7 +14,7 @@ final class AbstractIisTest {
 
         assertThatThrownBy(() -> iis.legacyReadCheck(null, 0, 1))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("array == null not allowed!");
+                .hasMessage("array (=null) == null not allowed!");
 
         assertThatThrownBy(() -> iis.legacyReadCheck(new byte[1], -1, 1))
                 .isInstanceOf(IllegalArgumentException.class)

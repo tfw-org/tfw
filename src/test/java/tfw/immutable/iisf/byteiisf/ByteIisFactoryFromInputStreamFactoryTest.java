@@ -18,7 +18,7 @@ final class ByteIisFactoryFromInputStreamFactoryTest {
     void argumentsTest() {
         assertThatThrownBy(() -> ByteIisFactoryFromInputStreamFactory.create(null))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("inputStreamFactory == null not allowed!");
+                .hasMessage("inputStreamFactory (=null) == null not allowed!");
     }
 
     @Test

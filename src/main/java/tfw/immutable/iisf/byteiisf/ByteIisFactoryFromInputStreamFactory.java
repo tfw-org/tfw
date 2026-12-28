@@ -1,7 +1,7 @@
 package tfw.immutable.iisf.byteiisf;
 
 import java.io.IOException;
-import tfw.check.Argument;
+import tfw.check.Arguments;
 import tfw.immutable.iis.byteiis.ByteIis;
 import tfw.immutable.iis.byteiis.ByteIisFromInputStream;
 import tfw.immutable.iis.byteiis.InputStreamFactory;
@@ -17,7 +17,7 @@ public final class ByteIisFactoryFromInputStreamFactory {
         private final InputStreamFactory inputStreamFactory;
 
         private ByteIisFactoryImpl(final InputStreamFactory inputStreamFactory) {
-            Argument.assertNotNull(inputStreamFactory, "inputStreamFactory");
+            Arguments.checkNotNull(inputStreamFactory, "inputStreamFactory");
 
             this.inputStreamFactory = inputStreamFactory;
         }

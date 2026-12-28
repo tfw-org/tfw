@@ -1,7 +1,7 @@
 package tfw.immutable.iisf.chariisf;
 
 import java.io.IOException;
-import tfw.check.Argument;
+import tfw.check.Arguments;
 import tfw.immutable.iis.chariis.CharIis;
 import tfw.immutable.iis.chariis.CharIisFromCharIla;
 import tfw.immutable.ila.charila.CharIla;
@@ -17,7 +17,7 @@ public final class CharIisFactoryFromCharIla {
         private final CharIla ila;
 
         private CharIisFactoryImpl(final CharIla ila) {
-            Argument.assertNotNull(ila, "ila");
+            Arguments.checkNotNull(ila, "ila");
 
             this.ila = ila;
         }

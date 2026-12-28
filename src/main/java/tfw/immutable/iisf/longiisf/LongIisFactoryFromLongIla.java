@@ -1,7 +1,7 @@
 package tfw.immutable.iisf.longiisf;
 
 import java.io.IOException;
-import tfw.check.Argument;
+import tfw.check.Arguments;
 import tfw.immutable.iis.longiis.LongIis;
 import tfw.immutable.iis.longiis.LongIisFromLongIla;
 import tfw.immutable.ila.longila.LongIla;
@@ -17,7 +17,7 @@ public final class LongIisFactoryFromLongIla {
         private final LongIla ila;
 
         private LongIisFactoryImpl(final LongIla ila) {
-            Argument.assertNotNull(ila, "ila");
+            Arguments.checkNotNull(ila, "ila");
 
             this.ila = ila;
         }
