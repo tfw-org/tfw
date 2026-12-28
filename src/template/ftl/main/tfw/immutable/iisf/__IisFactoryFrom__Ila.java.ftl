@@ -2,7 +2,7 @@
 package ${PACKAGE};
 
 import java.io.IOException;
-import tfw.check.Argument;
+import tfw.check.Arguments;
 import tfw.immutable.iis.${LOWERCASE}iis.${NAME}Iis;
 import tfw.immutable.iis.${LOWERCASE}iis.${NAME}IisFrom${NAME}Ila;
 import tfw.immutable.ila.${LOWERCASE}ila.${NAME}Ila;
@@ -18,7 +18,7 @@ public final class ${NAME}IisFactoryFrom${NAME}Ila {
         private final ${NAME}Ila${TEMPLATE} ila;
 
         private ${NAME}IisFactoryImpl(final ${NAME}Ila${TEMPLATE} ila) {
-            Argument.assertNotNull(ila, "ila");
+            Arguments.checkNotNull(ila, "ila");
 
             this.ila = ila;
         }

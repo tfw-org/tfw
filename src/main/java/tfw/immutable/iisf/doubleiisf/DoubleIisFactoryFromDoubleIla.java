@@ -1,7 +1,7 @@
 package tfw.immutable.iisf.doubleiisf;
 
 import java.io.IOException;
-import tfw.check.Argument;
+import tfw.check.Arguments;
 import tfw.immutable.iis.doubleiis.DoubleIis;
 import tfw.immutable.iis.doubleiis.DoubleIisFromDoubleIla;
 import tfw.immutable.ila.doubleila.DoubleIla;
@@ -17,7 +17,7 @@ public final class DoubleIisFactoryFromDoubleIla {
         private final DoubleIla ila;
 
         private DoubleIisFactoryImpl(final DoubleIla ila) {
-            Argument.assertNotNull(ila, "ila");
+            Arguments.checkNotNull(ila, "ila");
 
             this.ila = ila;
         }

@@ -1,7 +1,7 @@
 package tfw.immutable.iisf.intiisf;
 
 import java.io.IOException;
-import tfw.check.Argument;
+import tfw.check.Arguments;
 import tfw.immutable.iis.intiis.IntIis;
 import tfw.immutable.iis.intiis.IntIisFromIntIla;
 import tfw.immutable.ila.intila.IntIla;
@@ -17,7 +17,7 @@ public final class IntIisFactoryFromIntIla {
         private final IntIla ila;
 
         private IntIisFactoryImpl(final IntIla ila) {
-            Argument.assertNotNull(ila, "ila");
+            Arguments.checkNotNull(ila, "ila");
 
             this.ila = ila;
         }

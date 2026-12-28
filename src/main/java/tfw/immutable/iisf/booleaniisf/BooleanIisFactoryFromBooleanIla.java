@@ -1,7 +1,7 @@
 package tfw.immutable.iisf.booleaniisf;
 
 import java.io.IOException;
-import tfw.check.Argument;
+import tfw.check.Arguments;
 import tfw.immutable.iis.booleaniis.BooleanIis;
 import tfw.immutable.iis.booleaniis.BooleanIisFromBooleanIla;
 import tfw.immutable.ila.booleanila.BooleanIla;
@@ -17,7 +17,7 @@ public final class BooleanIisFactoryFromBooleanIla {
         private final BooleanIla ila;
 
         private BooleanIisFactoryImpl(final BooleanIla ila) {
-            Argument.assertNotNull(ila, "ila");
+            Arguments.checkNotNull(ila, "ila");
 
             this.ila = ila;
         }

@@ -1,7 +1,7 @@
 package tfw.immutable.iisf.shortiisf;
 
 import java.io.IOException;
-import tfw.check.Argument;
+import tfw.check.Arguments;
 import tfw.immutable.iis.shortiis.ShortIis;
 import tfw.immutable.iis.shortiis.ShortIisFromShortIla;
 import tfw.immutable.ila.shortila.ShortIla;
@@ -17,7 +17,7 @@ public final class ShortIisFactoryFromShortIla {
         private final ShortIla ila;
 
         private ShortIisFactoryImpl(final ShortIla ila) {
-            Argument.assertNotNull(ila, "ila");
+            Arguments.checkNotNull(ila, "ila");
 
             this.ila = ila;
         }

@@ -1,7 +1,7 @@
 package tfw.immutable.iisf.floatiisf;
 
 import java.io.IOException;
-import tfw.check.Argument;
+import tfw.check.Arguments;
 import tfw.immutable.iis.floatiis.FloatIis;
 import tfw.immutable.iis.floatiis.FloatIisFromFloatIla;
 import tfw.immutable.ila.floatila.FloatIla;
@@ -17,7 +17,7 @@ public final class FloatIisFactoryFromFloatIla {
         private final FloatIla ila;
 
         private FloatIisFactoryImpl(final FloatIla ila) {
-            Argument.assertNotNull(ila, "ila");
+            Arguments.checkNotNull(ila, "ila");
 
             this.ila = ila;
         }

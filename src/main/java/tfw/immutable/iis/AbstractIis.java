@@ -2,7 +2,6 @@ package tfw.immutable.iis;
 
 import java.io.IOException;
 import java.math.BigInteger;
-import tfw.check.Argument;
 import tfw.check.Arguments;
 import tfw.check.ClosedManager;
 
@@ -37,10 +36,10 @@ public abstract class AbstractIis {
     }
 
     protected final BigInteger readCheck(final int arrayLength, final int offset, final int length) {
-        Argument.assertNotLessThan(arrayLength, 0, "arrayLength");
-        Argument.assertNotLessThan(offset, 0, OFFSET);
-        Argument.assertNotLessThan(length, 0, LENGTH);
-        Argument.assertNotGreaterThan(offset, arrayLength, OFFSET);
+        Arguments.checkGreaterThanOrEqual(arrayLength, "arrayLength", 0);
+        Arguments.checkGreaterThanOrEqual(offset, OFFSET, 0);
+        Arguments.checkGreaterThanOrEqual(length, LENGTH, 0);
+        Arguments.checkLessThanOrEqual(offset, OFFSET, arrayLength);
         Arguments.checkLessThanOrEqual(length, LENGTH, arrayLength - offset);
 
         return readStateCheck(length);
@@ -55,9 +54,9 @@ public abstract class AbstractIis {
      * @return the read result when no elements should be read, or null otherwise.
      */
     protected final BigInteger readCheck(final Object array, final int offset, final int length) {
-        Argument.assertNotNull(array, "array");
-        Argument.assertNotLessThan(offset, 0, OFFSET);
-        Argument.assertNotLessThan(length, 0, LENGTH);
+        Arguments.checkNotNull(array, "array");
+        Arguments.checkGreaterThanOrEqual(offset, OFFSET, 0);
+        Arguments.checkGreaterThanOrEqual(length, LENGTH, 0);
 
         return readStateCheck(length);
     }

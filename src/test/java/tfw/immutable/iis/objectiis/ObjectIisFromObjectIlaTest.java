@@ -12,7 +12,9 @@ import tfw.immutable.ila.objectila.ObjectIlaFromArray;
 final class ObjectIisFromObjectIlaTest {
     @Test
     void argumentsTest() {
-        assertThatThrownBy(() -> ObjectIisFromObjectIla.create(null)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> ObjectIisFromObjectIla.create(null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("ila == null not allowed!");
     }
 
     @Test
@@ -96,8 +98,12 @@ final class ObjectIisFromObjectIlaTest {
 
         try (ObjectIis<Object> iis = ObjectIisFromObjectIla.create(ila)) {
             assertThat(iis.read(new Object[1], 1, 0)).isZero();
-            assertThatThrownBy(() -> iis.read(new Object[1], 2, 0)).isInstanceOf(IllegalArgumentException.class);
-            assertThatThrownBy(() -> iis.read(new Object[1], 0, 2)).isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() -> iis.read(new Object[1], 2, 0))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("offset (=2) > 1 not allowed!");
+            assertThatThrownBy(() -> iis.read(new Object[1], 0, 2))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("length (=2) > 1 not allowed!");
         }
     }
 }

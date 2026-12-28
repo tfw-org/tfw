@@ -1,7 +1,6 @@
 package tfw.immutable.iis.bitiis;
 
 import java.io.IOException;
-import tfw.check.Argument;
 import tfw.check.Arguments;
 import tfw.check.ClosedManager;
 import tfw.immutable.Bit;
@@ -59,15 +58,15 @@ public abstract class AbstractBitIis implements BitIis {
     @Override
     public final long read(final long[] array, final long arrayOffsetInBits, final long lengthInBits)
             throws IOException {
-        Argument.assertNotNull(array, "array");
+        Arguments.checkNotNull(array, "array");
 
         final long arrayLengthInBits = validateArrayLength(array.length) * (long) Long.SIZE;
 
-        Argument.assertNotLessThan(arrayOffsetInBits, 0, ARRAY_OFFSET_IN_BITS);
-        Argument.assertNotGreaterThan(
-                arrayOffsetInBits, Bit.MAX_BITS_IN_ARRAY, ARRAY_OFFSET_IN_BITS, "MAX_BITS_IN_ARRAY");
-        Argument.assertNotLessThan(lengthInBits, 0, LENGTH_IN_BITS);
-        Argument.assertNotGreaterThan(lengthInBits, Bit.MAX_BITS_IN_ARRAY, LENGTH_IN_BITS, "MAX_BITS_IN_ARRAY");
+        Arguments.checkGreaterThanOrEqual(arrayOffsetInBits, ARRAY_OFFSET_IN_BITS, 0);
+        Arguments.checkLessThanOrEqual(
+                arrayOffsetInBits, ARRAY_OFFSET_IN_BITS, Bit.MAX_BITS_IN_ARRAY, "MAX_BITS_IN_ARRAY");
+        Arguments.checkGreaterThanOrEqual(lengthInBits, LENGTH_IN_BITS, 0);
+        Arguments.checkLessThanOrEqual(lengthInBits, LENGTH_IN_BITS, Bit.MAX_BITS_IN_ARRAY, "MAX_BITS_IN_ARRAY");
 
         Arguments.checkLessThanOrEqual(arrayOffsetInBits, ARRAY_OFFSET_IN_BITS, arrayLengthInBits);
         Arguments.checkLessThanOrEqual(lengthInBits, LENGTH_IN_BITS, arrayLengthInBits - arrayOffsetInBits);

@@ -12,9 +12,15 @@ final class AbstractBooleanIisTest {
         try (TestBooleanIis ti = new TestBooleanIis()) {
             final boolean[] array = new boolean[11];
 
-            assertThatThrownBy(() -> ti.read(null, 0, 1)).isInstanceOf(IllegalArgumentException.class);
-            assertThatThrownBy(() -> ti.read(array, -1, 1)).isInstanceOf(IllegalArgumentException.class);
-            assertThatThrownBy(() -> ti.read(array, 0, -1)).isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() -> ti.read(null, 0, 1))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("array (=null) == null not allowed!");
+            assertThatThrownBy(() -> ti.read(array, -1, 1))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("offset (=-1) < 0 not allowed!");
+            assertThatThrownBy(() -> ti.read(array, 0, -1))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("length (=-1) < 0 not allowed!");
             assertThat(ti.read(array, 0, 0)).isZero();
             assertThat(ti.isReadCalled()).isFalse();
             assertThat(ti.read(array, 0, 1)).isEqualTo(1);

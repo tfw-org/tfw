@@ -13,11 +13,17 @@ final class AbstractBitIisTest {
         try (TestBitIis ti = new TestBitIis()) {
             final long[] array = new long[11];
 
-            assertThatThrownBy(() -> ti.read(null, 0, 1)).isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() -> ti.read(null, 0, 1))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("array (=null) == null not allowed!");
 
-            assertThatThrownBy(() -> ti.read(array, -1, 1)).isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() -> ti.read(array, -1, 1))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("arrayOffsetInBits (=-1) < 0 not allowed!");
 
-            assertThatThrownBy(() -> ti.read(array, 0, -1)).isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() -> ti.read(array, 0, -1))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("lengthInBits (=-1) < 0 not allowed!");
 
             assertThatThrownBy(() -> ti.read(array, BitIis.MAX_BITS_IN_ARRAY + 1, 0))
                     .isInstanceOf(IllegalArgumentException.class)
@@ -42,7 +48,8 @@ final class AbstractBitIisTest {
             assertThat(ti.skip(0)).isZero();
             assertThat(ti.skip(1)).isEqualTo(1);
             assertThatThrownBy(() -> ti.read(array, Long.SIZE, Long.SIZE * 10L + 1))
-                    .isInstanceOf(IllegalArgumentException.class);
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("lengthInBits (=641) > 640 not allowed!");
         }
     }
 
