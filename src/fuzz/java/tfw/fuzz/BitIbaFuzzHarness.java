@@ -8,9 +8,16 @@ import tfw.immutable.ibaf.bitibaf.BitIbaFactory;
 
 public final class BitIbaFuzzHarness {
     private final String name;
+    private final BitIbaFactoryCreator factoryCreator;
 
-    public BitIbaFuzzHarness(String name) {
+    @FunctionalInterface
+    public interface BitIbaFactoryCreator {
+        BitIbaFactory create(long[] source, BitIbaFuzzInput input);
+    }
+
+    public BitIbaFuzzHarness(String name, BitIbaFactoryCreator factoryCreator) {
         this.name = name;
+        this.factoryCreator = factoryCreator;
     }
 
     public void fuzz(com.code_intelligence.jazzer.api.FuzzedDataProvider data) throws IOException {
@@ -37,10 +44,7 @@ public final class BitIbaFuzzHarness {
     }
 
     private BitIbaFactory createFactory(long[] source, BitIbaFuzzInput input) {
-        return tfw.immutable.ibaf.bitibaf.BitIbaFactoryFromLongIbaFactory.create(
-                tfw.immutable.ibaf.longibaf.LongIbaFactoryFromLongArray.create(source),
-                input.firstLongOffsetInBits(),
-                input.bitLength());
+        return factoryCreator.create(source, input);
     }
 
     private boolean isValidFactory(BitIbaFuzzInput input) {
