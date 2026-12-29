@@ -28,6 +28,8 @@ public final class BitIbaFromLongIla {
      * @return the created BitIba
      * @throws IOException if an I/O error occurs
      */
+    // java:S2095 - longIla transfers to the returned BitIba; CreationHelper closes it if creation fails.
+    @SuppressWarnings("java:S2095")
     public static BitIba create(final LongIla longIla, final int firstLongOffsetInBits, final BigInteger lengthInBits)
             throws IOException {
         final LongIba longIba = LongIbaFromLongIla.create(longIla);

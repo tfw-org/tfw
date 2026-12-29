@@ -35,8 +35,9 @@ final class BitIbaFromLongIlaTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("lengthInBits (=null) == null not allowed!");
 
+        final BigInteger negativeOne = BigInteger.valueOf(-1);
         final LongIla negativeLengthLongIla = LongIlaFromArray.create(new long[1]);
-        assertThatThrownBy(() -> BitIbaFromLongIla.create(negativeLengthLongIla, 0, BigInteger.valueOf(-1)))
+        assertThatThrownBy(() -> BitIbaFromLongIla.create(negativeLengthLongIla, 0, negativeOne))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("lengthInBits (=-1) < 0 not allowed!");
     }
