@@ -26,23 +26,24 @@ final class BitIbaFactoryFromLongIlaFactoryTest {
     void parameterTest() {
         final LongIlaFactory longIlaFactory = LongIlaFactoryFromArray.create(new long[2]);
 
-        assertThatThrownBy(() -> BitIbaFactoryFromLongIlaFactory.create(longIlaFactory, -1, TEN)
-                        .create())
+        final BitIbaFactory negativeOffsetFactory = BitIbaFactoryFromLongIlaFactory.create(longIlaFactory, -1, TEN);
+        assertThatThrownBy(negativeOffsetFactory::create)
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("firstLongOffsetInBits (=-1) < 0 not allowed!");
 
-        assertThatThrownBy(() -> BitIbaFactoryFromLongIlaFactory.create(longIlaFactory, 64, TEN)
-                        .create())
+        final BitIbaFactory excessiveOffsetFactory = BitIbaFactoryFromLongIlaFactory.create(longIlaFactory, 64, TEN);
+        assertThatThrownBy(excessiveOffsetFactory::create)
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("firstLongOffsetInBits (=64) > 63 not allowed!");
 
-        assertThatThrownBy(() -> BitIbaFactoryFromLongIlaFactory.create(longIlaFactory, 0, null)
-                        .create())
+        final BitIbaFactory nullLengthFactory = BitIbaFactoryFromLongIlaFactory.create(longIlaFactory, 0, null);
+        assertThatThrownBy(nullLengthFactory::create)
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("lengthInBits (=null) == null not allowed!");
 
-        assertThatThrownBy(() -> BitIbaFactoryFromLongIlaFactory.create(longIlaFactory, 0, BigInteger.valueOf(-1))
-                        .create())
+        final BitIbaFactory negativeLengthFactory =
+                BitIbaFactoryFromLongIlaFactory.create(longIlaFactory, 0, BigInteger.valueOf(-1));
+        assertThatThrownBy(negativeLengthFactory::create)
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("lengthInBits (=-1) < 0 not allowed!");
     }

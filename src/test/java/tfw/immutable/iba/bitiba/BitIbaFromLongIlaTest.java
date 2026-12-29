@@ -20,20 +20,23 @@ final class BitIbaFromLongIlaTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("ila (=null) == null not allowed!");
 
-        assertThatThrownBy(() -> BitIbaFromLongIla.create(LongIlaFromArray.create(new long[1]), -1, TEN))
+        final LongIla negativeOffsetLongIla = LongIlaFromArray.create(new long[1]);
+        assertThatThrownBy(() -> BitIbaFromLongIla.create(negativeOffsetLongIla, -1, TEN))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("firstLongOffsetInBits (=-1) < 0 not allowed!");
 
-        assertThatThrownBy(() -> BitIbaFromLongIla.create(LongIlaFromArray.create(new long[1]), 64, TEN))
+        final LongIla excessiveOffsetLongIla = LongIlaFromArray.create(new long[1]);
+        assertThatThrownBy(() -> BitIbaFromLongIla.create(excessiveOffsetLongIla, 64, TEN))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("firstLongOffsetInBits (=64) > 63 not allowed!");
 
-        assertThatThrownBy(() -> BitIbaFromLongIla.create(LongIlaFromArray.create(new long[1]), 0, null))
+        final LongIla nullLengthLongIla = LongIlaFromArray.create(new long[1]);
+        assertThatThrownBy(() -> BitIbaFromLongIla.create(nullLengthLongIla, 0, null))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("lengthInBits (=null) == null not allowed!");
 
-        assertThatThrownBy(
-                        () -> BitIbaFromLongIla.create(LongIlaFromArray.create(new long[1]), 0, BigInteger.valueOf(-1)))
+        final LongIla negativeLengthLongIla = LongIlaFromArray.create(new long[1]);
+        assertThatThrownBy(() -> BitIbaFromLongIla.create(negativeLengthLongIla, 0, BigInteger.valueOf(-1)))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("lengthInBits (=-1) < 0 not allowed!");
     }
