@@ -14,6 +14,7 @@ updates:
         patterns:
           - "tech.picnic.error-prone-support:error-prone-contrib"
           - "tech.picnic.error-prone-support:refaster-runner"
+          - "com.google.errorprone:error_prone_core"
     cooldown:
       default-days: 7
   - package-ecosystem: "github-actions"
